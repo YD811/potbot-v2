@@ -380,7 +380,7 @@ function AssetPanel({ asset, canAdd, addHint, onAdd }: { asset: AssetSnapshot; c
                   <td className="py-2 pr-3 text-pot-muted">{p.dex ?? NA}</td>
                   <td className="py-2 pr-3 text-right font-mono">{usdCompact(p.reserveUsd)}</td>
                   <td className="py-2 pr-3 text-right font-mono">{usdCompact(p.volume24hUsd)}</td>
-                  <td className="py-2 pr-3 text-right font-mono">{p.reserveUsd && p.volume24hUsd !== null ? pct(p.volume24hUsd / p.reserveUsd, 1) : NA}</td>
+                  <td className="py-2 pr-3 text-right font-mono">{p.reserveUsd && p.volume24hUsd !== null ? pct(p.volume24hUsd / p.reserveUsd, p.volume24hUsd / p.reserveUsd < 0.01 ? 2 : 1) : NA}</td>
                   <td className="py-2 pr-3 text-right font-mono text-pot-muted">{age(p.createdAt, asset.observedAt)}</td>
                   <td className="py-2">
                     {p.flags.length === 0 ? (
