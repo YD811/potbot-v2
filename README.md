@@ -17,6 +17,8 @@ Pick up to 5 assets and weights. Holders deposit USDC and get a token that mirro
 
 **Now in beta on mainnet: [BAG](https://potbot.fun/bag)**, Bitcoin · Anthropic · Gold bought in your own wallet through Jupiter. Details: [docs/bag](docs/bag/README.md). The POTFolio index-token program below runs on devnet and goes to mainnet after an external audit.
 
+**CoinGecko × Superteam Long Tail hackathon (Dec 2026): Portfolio Lab.** New feature built from Dec 5: size a basket of Solana tokens from mint addresses with CoinGecko onchain token, pool and holder data, see exact split, HHI and liquidity risk, then check real routes on Jupiter (read-only). Route `/lab` · details and setup: **[docs/long-tail](docs/long-tail/README.md)**
+
 **Colosseum Crypto World's Fair entry (Sept 14 to Oct 12, 2026).** What was built during the Fair, where it lives and how to verify it in two minutes: **[HACKATHON.md](HACKATHON.md)** · [judges page](https://potbot.fun/worldsfair)
 
 </div>
