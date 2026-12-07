@@ -2,12 +2,13 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  allocateBasket, concentration, parseUsdToCents, parsePctToBps, bpsToPct, equalWeightsBps, formatCents, liquidityContext,
+  allocateBasket, concentration, parseUsdToCents, parsePctToBps, bpsToPct, equalWeightsBps, formatCents, liquidityContext, quoteCheck,
 } from './portfolio'
 import { mapAsset, mapPools, poolFlags, num } from './normalize'
 import { discoverAsset, MarketDataError, normalizeMint, __resetCache } from './coingecko.server'
 import { snapshotPayload, SNAPSHOT_DEMO_MINTS } from './fixtures'
 import { createLimiter } from './rate-limit'
+import { parseOrder, quoteLeg, QuoteError, USDC_MINT } from './jupiter-quote.server'
 
 const SOL = 'So11111111111111111111111111111111111111112'
 const JUP = 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN'
@@ -220,4 +221,36 @@ test('rate limiter: fixed window per key', () => {
   assert.equal(third.retryAfterSeconds, 60)
   assert.ok(allow('b', 2).ok)
   assert.ok(allow('a', 60_001).ok)
+})
+
+// ── Jupiter read-only quote ────────────────────────────────────────────────
+test('quote check: executable price and deviation vs CoinGecko', () => {
+  // $1,000 -> 4,974.07941 JUP (6 decimals) at CoinGecko price $0.2004497516
+  const r = quoteCheck(100000n, '4974079410', 6, 0.2004497516)
+  assert.ok(Math.abs(r.executablePriceUsd! - 0.201042) < 1e-6)
+  assert.ok(Math.abs(r.deviation! - 0.00295) < 1e-4)
+  assert.deepEqual(quoteCheck(100000n, '0', 6, 1), { executablePriceUsd: null, deviation: null })
+  assert.equal(quoteCheck(100000n, '1000000', 6, null).deviation, null)
+})
+
+test('parseOrder: reads impact and route, refuses a transaction', () => {
+  const body = { outputMint: JUP, outAmount: '4974079410', priceImpactPct: '0.00038', transaction: null, routePlan: [{ swapInfo: { label: 'JupiterZ' } }, { swapInfo: { label: 'JupiterZ' } }, { swapInfo: { label: 'Whirlpool' } }] }
+  const q = parseOrder(body, JUP, '1000000000', 't')
+  assert.equal(q.priceImpact, 0.00038)
+  assert.deepEqual(q.routeLabels, ['JupiterZ', 'Whirlpool'])
+  assert.throws(() => parseOrder({ ...body, transaction: 'AAAA' }, JUP, '1', 't'), /Unexpected transaction/)
+  assert.throws(() => parseOrder({ ...body, outAmount: '0' }, JUP, '1', 't'), /no output/)
+  assert.throws(() => parseOrder({ ...body, outputMint: SOL }, JUP, '1', 't'), /mismatch/)
+})
+
+test('quoteLeg: USDC in, no taker, maps 429 and timeout', async () => {
+  let url = ''
+  const ok = await quoteLeg(JUP, 100000n, fakeFetch(u => { url = u; return json({ outputMint: JUP, outAmount: '5', priceImpactPct: '0', transaction: null, routePlan: [] }) }))
+  assert.equal(ok.inAmountUsdcAtomic, '1000000000')
+  assert.ok(url.includes(`inputMint=${USDC_MINT}`) && url.includes(`outputMint=${JUP}`) && url.includes('amount=1000000000'))
+  assert.ok(!url.includes('taker'))
+  await assert.rejects(quoteLeg(JUP, 100n, fakeFetch(() => json({}, 429, { 'retry-after': '5' }))), (e: unknown) => e instanceof QuoteError && e.status === 429 && e.retryAfterSeconds === 5)
+  await assert.rejects(quoteLeg(JUP, 100n, fakeFetch(() => { const e = new Error('t'); e.name = 'TimeoutError'; throw e })), (e: unknown) => e instanceof QuoteError && e.status === 504)
+  await assert.rejects(quoteLeg(USDC_MINT, 100n, fakeFetch(() => json({}))), (e: unknown) => e instanceof QuoteError && e.status === 400)
+  await assert.rejects(quoteLeg(JUP, 0n, fakeFetch(() => json({}))), (e: unknown) => e instanceof QuoteError && e.status === 400)
 })

@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { AssetSnapshot, LabStatus, PoolFlag } from '@/lib/long-tail/types'
+import type { LegQuote } from '@/lib/long-tail/jupiter-quote.server'
 import {
   allocateBasket, bpsToPct, concentration, equalWeightsBps, formatCents, liquidityContext, LIQUIDITY_RULES,
-  MAX_LEGS, MIN_LEGS, parsePctToBps, parseUsdToCents, type LiquidityLevel,
+  MAX_LEGS, MIN_LEGS, parsePctToBps, parseUsdToCents, quoteCheck, type LiquidityLevel,
 } from '@/lib/long-tail/portfolio'
 import { POOL_RULES } from '@/lib/long-tail/normalize'
 import { age, NA, pct, price, shortMint, usdCompact, utc } from './format'
@@ -242,6 +243,7 @@ export function PortfolioLab() {
 
       {/* 4. Result */}
       <ResultPanel sim={sim} legs={legs} status={status} />
+      {sim.ok && <RouteCheck sim={sim} legs={legs} />}
     </div>
   )
 }
@@ -465,6 +467,99 @@ function ResultPanel({ sim, legs, status }: { sim: Sim; legs: Leg[]; status: Lab
         Liquidity context compares each amount with the deepest pool that has no data-quality flag
         ({pct(LIQUIDITY_RULES.watchShare, 1)}+ = Watch, {pct(LIQUIDITY_RULES.highShare, 0)}+ = Large vs pool).
       </p>
+    </section>
+  )
+}
+
+/* ───────────────────────────── Jupiter route check ───────────────────────────── */
+
+const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
+type QuoteState = { key: string; state: 'loading' } | { key: string; state: 'error'; message: string } | { key: string; state: 'done'; quote: LegQuote }
+
+function RouteCheck({ sim, legs }: { sim: Extract<Sim, { ok: true }>; legs: Leg[] }) {
+  const [quotes, setQuotes] = useState<Record<string, QuoteState>>({})
+  const keys = legs.map((l, i) => `${l.asset.mint}:${sim.rows[i].amountMinor}`)
+  const running = keys.some(k => quotes[k]?.state === 'loading')
+  const anyCurrent = keys.some(k => quotes[k])
+
+  const run = async () => {
+    const jobs = legs.map((l, i) => ({ key: keys[i], mint: l.asset.mint, cents: sim.rows[i].amountMinor }))
+    setQuotes(prev => ({ ...prev, ...Object.fromEntries(jobs.filter(j => j.mint !== USDC).map(j => [j.key, { key: j.key, state: 'loading' as const }])) }))
+    for (const j of jobs) {
+      if (j.mint === USDC) continue
+      let next: QuoteState
+      try {
+        const res = await fetch(`/api/long-tail/quote?mint=${encodeURIComponent(j.mint)}&usdCents=${j.cents}`, { cache: 'no-store', signal: AbortSignal.timeout(15_000) })
+        const body = await res.json().catch(() => ({}))
+        next = res.ok ? { key: j.key, state: 'done', quote: body as LegQuote } : { key: j.key, state: 'error', message: (body as { error?: string }).error ?? `HTTP ${res.status}` }
+      } catch (e) {
+        next = { key: j.key, state: 'error', message: e instanceof Error && e.name === 'TimeoutError' ? 'Timed out' : 'Network error' }
+      }
+      setQuotes(prev => ({ ...prev, [j.key]: next }))
+    }
+  }
+
+  return (
+    <section className="card p-5 sm:p-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 className="font-display text-2xl font-semibold text-white">5. Check real routes</h2>
+          <p className="mt-1 max-w-[40em] text-sm text-pot-muted">
+            Ask Jupiter on Solana mainnet how each leg would fill from USDC at its simulated size. Read-only: quotes are requested without a wallet, so no transaction exists to sign.
+          </p>
+        </div>
+        <button type="button" className="btn-secondary whitespace-nowrap" disabled={running} onClick={() => void run()}>
+          {running ? 'Quoting…' : anyCurrent ? 'Re-check routes' : 'Check routes on Jupiter'}
+        </button>
+      </div>
+      {anyCurrent && (
+        <div className="mt-5 overflow-x-auto">
+          <table className="w-full min-w-[640px] text-sm">
+            <thead className="text-left text-xs uppercase tracking-wider text-pot-muted">
+              <tr>
+                <th className="py-2 pr-3 font-normal">Asset</th>
+                <th className="py-2 pr-3 text-right font-normal">Amount</th>
+                <th className="py-2 pr-3 text-right font-normal">Price impact</th>
+                <th className="py-2 pr-3 text-right font-normal" title="USD spent divided by tokens received">Route price</th>
+                <th className="py-2 pr-3 text-right font-normal" title="Route price compared with the CoinGecko price shown above">vs CoinGecko</th>
+                <th className="py-2 font-normal">Route</th>
+              </tr>
+            </thead>
+            <tbody>
+              {legs.map((l, i) => {
+                const q = quotes[keys[i]]
+                const check = q?.state === 'done' ? quoteCheck(sim.rows[i].amountMinor, q.quote.outAmountAtomic, l.asset.decimals, l.asset.priceUsd) : null
+                const impact = q?.state === 'done' ? q.quote.priceImpact : null
+                return (
+                  <tr key={l.asset.mint} className="border-t border-pot-border">
+                    <td className="py-2.5 pr-3 font-semibold text-white">{l.asset.symbol ?? shortMint(l.asset.mint)}</td>
+                    <td className="py-2.5 pr-3 text-right font-mono">{formatCents(sim.rows[i].amountMinor)}</td>
+                    {l.asset.mint === USDC ? (
+                      <td colSpan={4} className="py-2.5 text-pot-muted">No swap needed: the budget is already USDC.</td>
+                    ) : !q ? (
+                      <td colSpan={4} className="py-2.5 text-pot-muted">Amount changed. Re-check routes.</td>
+                    ) : q.state === 'loading' ? (
+                      <td colSpan={4} className="py-2.5 text-pot-muted">Quoting…</td>
+                    ) : q.state === 'error' ? (
+                      <td colSpan={4} className="py-2.5 text-pot-accent">{q.message}</td>
+                    ) : (
+                      <>
+                        <td className={`py-2.5 pr-3 text-right font-mono ${impact !== null && impact >= 0.01 ? 'text-pot-accent' : impact !== null && impact >= 0.002 ? 'text-pot-amber' : 'text-pot-green'}`}>{pct(impact, 3)}</td>
+                        <td className="py-2.5 pr-3 text-right font-mono">{price(check?.executablePriceUsd ?? null)}</td>
+                        <td className="py-2.5 pr-3 text-right font-mono">{check?.deviation == null ? NA : (check.deviation >= 0 ? '+' : '') + pct(check.deviation, 2)}</td>
+                        <td className="py-2.5 text-xs text-pot-muted">{q.quote.routeLabels.join(' → ') || NA}</td>
+                      </>
+                    )}
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+          <p className="mt-3 text-xs text-pot-muted">
+            Quotes: Jupiter Swap API (read-only, mainnet), valid only at the moment requested. "vs CoinGecko" compares with the CoinGecko price observed for that token{legs.some(l => l.asset.source === 'coingecko-onchain-snapshot') ? ', which in snapshot mode is older than the quote, so the gap includes price movement' : ''}.
+          </p>
+        </div>
+      )}
     </section>
   )
 }
