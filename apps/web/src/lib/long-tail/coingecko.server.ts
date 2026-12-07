@@ -41,7 +41,7 @@ export function labStatus(): LabStatus {
 const BASE_URL = 'https://pro-api.coingecko.com/api/v3/onchain/networks/solana/'
 const TTL_MS = 60_000
 const CACHE_LIMIT = 128
-const MAX_IN_FLIGHT = 8
+const MAX_IN_FLIGHT = 16
 export const UPSTREAM_TIMEOUT_MS = 8_000
 
 const cache = new Map<string, { expires: number; value: unknown; fetchedAt: string }>()
@@ -117,19 +117,21 @@ export async function discoverAsset(input: string, opts: { fetchImpl?: typeof fe
         observedAt: SNAPSHOT_CAPTURED_AT,
         servedAt,
         cacheTtlSeconds: 0,
-      })
+      }, recorded.info ?? null)
     }
-    // Two independent calls, fetched in parallel; each is cached for TTL_MS.
-    const [token, pools] = await Promise.all([
+    // Three independent calls, fetched in parallel; each is cached for TTL_MS.
+    // Token safety info is optional: if only that call fails, the lookup still returns market and pool data.
+    const [token, pools, info] = await Promise.all([
       request('tokens/' + mint, opts.fetchImpl),
       request('tokens/' + mint + '/pools?include=dex', opts.fetchImpl),
+      request('tokens/' + mint + '/info', opts.fetchImpl).catch(() => null),
     ])
     return mapAsset(mint, token.value, pools.value, {
       source: 'coingecko-onchain',
       observedAt: token.fetchedAt,
       servedAt,
       cacheTtlSeconds: TTL_MS / 1000,
-    })
+    }, info?.value ?? null)
   } catch (e) {
     if (e instanceof MappingError) throw new MarketDataError(502, e.message)
     throw e

@@ -1,6 +1,6 @@
 import snapshot from './fixtures/snapshot.json'
 
-type Recorded = { token: unknown; pools: unknown }
+type Recorded = { token: unknown; pools: unknown; info?: unknown }
 const tokens = snapshot.tokens as Record<string, Recorded>
 
 /** UTC capture time of the recorded CoinGecko Onchain responses. */

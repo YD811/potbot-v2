@@ -14,6 +14,18 @@ export type PoolInfo = {
   flags: PoolFlag[]
 }
 
+export type TokenSafety = {
+  /** CoinGecko onchain (GeckoTerminal) trust score, 0-100. */
+  gtScore: number | null
+  gtVerified: boolean | null
+  /** 'yes' means someone can still mint new supply or freeze holder accounts. */
+  mintAuthority: 'yes' | 'no' | null
+  freezeAuthority: 'yes' | 'no' | null
+  isHoneypot: boolean | null
+  holdersCount: number | null
+  top10HoldersPct: number | null
+}
+
 export type AssetSnapshot = {
   source: DataSource
   network: 'solana'
@@ -28,6 +40,8 @@ export type AssetSnapshot = {
   totalReserveUsd: number | null
   lastTradeTimestamp: number | null
   pools: PoolInfo[]
+  /** null when the info endpoint failed or returned nothing; the lookup still succeeds. */
+  safety: TokenSafety | null
   /** When the source data was observed: capture time for snapshots, fetch time for live calls. */
   observedAt: string
   servedAt: string

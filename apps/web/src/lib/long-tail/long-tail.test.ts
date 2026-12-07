@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {
   allocateBasket, concentration, parseUsdToCents, parsePctToBps, bpsToPct, equalWeightsBps, formatCents, liquidityContext, quoteCheck,
 } from './portfolio'
-import { mapAsset, mapPools, poolFlags, num } from './normalize'
+import { mapAsset, mapPools, mapSafety, poolFlags, num } from './normalize'
 import { discoverAsset, MarketDataError, normalizeMint, __resetCache } from './coingecko.server'
 import { snapshotPayload, SNAPSHOT_DEMO_MINTS } from './fixtures'
 import { createLimiter } from './rate-limit'
@@ -152,6 +152,7 @@ test('live: calls token and pools endpoints with the server key header', () => w
   assert.equal(a.pools[0].dex, 'Orca')
   assert.deepEqual(seen.map(s => s.url).sort(), [
     `https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/${JUP}`,
+    `https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/${JUP}/info`,
     `https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/${JUP}/pools?include=dex`,
   ])
   assert.ok(seen.every(s => s.key === 'test-key'))
@@ -186,7 +187,7 @@ test('live: responses are cached for the TTL', () => withKey(async () => {
   const f = fakeFetch(url => { calls++; return url.includes('/pools') ? json(poolsBody) : json(tokenBody(JUP)) })
   await discoverAsset(JUP, { mode: 'live', fetchImpl: f })
   await discoverAsset(JUP, { mode: 'live', fetchImpl: f })
-  assert.equal(calls, 2)
+  assert.equal(calls, 3)
 }))
 
 test('live without a key fails closed', async () => {
@@ -253,4 +254,27 @@ test('quoteLeg: USDC in, no taker, maps 429 and timeout', async () => {
   await assert.rejects(quoteLeg(JUP, 100n, fakeFetch(() => { const e = new Error('t'); e.name = 'TimeoutError'; throw e })), (e: unknown) => e instanceof QuoteError && e.status === 504)
   await assert.rejects(quoteLeg(USDC_MINT, 100n, fakeFetch(() => json({}))), (e: unknown) => e instanceof QuoteError && e.status === 400)
   await assert.rejects(quoteLeg(JUP, 0n, fakeFetch(() => json({}))), (e: unknown) => e instanceof QuoteError && e.status === 400)
+})
+
+// ── token safety (info endpoint) ───────────────────────────────────────────
+test('safety: maps info fields, rejects other mints, failure does not break lookup', () => withKey(async () => {
+  const info = { data: { attributes: { address: JUP, gt_score: 88.5, gt_verified: true, mint_authority: 'no', freeze_authority: 'yes', is_honeypot: 'unknown', holders: { count: 900000, distribution_percentage: { top_10: '41.2' } } } } }
+  assert.deepEqual(mapSafety(info, JUP), { gtScore: 88.5, gtVerified: true, mintAuthority: 'no', freezeAuthority: 'yes', isHoneypot: null, holdersCount: 900000, top10HoldersPct: 41.2 })
+  assert.equal(mapSafety(info, SOL), null)
+  const a = await discoverAsset(JUP, { mode: 'live', fetchImpl: fakeFetch(url => url.endsWith('/info') ? json({}, 500) : url.includes('/pools') ? json(poolsBody) : json(tokenBody(JUP))) })
+  assert.equal(a.safety, null)
+  assert.equal(a.pools.length, 1)
+  __resetCache()
+  const b = await discoverAsset(JUP, { mode: 'live', fetchImpl: fakeFetch(url => url.endsWith('/info') ? json(info) : url.includes('/pools') ? json(poolsBody) : json(tokenBody(JUP))) })
+  assert.equal(b.safety?.freezeAuthority, 'yes')
+}))
+
+test('snapshot carries token info for every demo mint', async () => {
+  for (const { mint } of SNAPSHOT_DEMO_MINTS) {
+    const a = await discoverAsset(mint, { mode: 'snapshot' })
+    assert.ok(a.safety, `safety for ${mint}`)
+    assert.ok(a.safety!.gtScore !== null)
+  }
+  const usdc = await discoverAsset(USDC_MINT, { mode: 'snapshot' })
+  assert.equal(usdc.safety!.mintAuthority, 'yes')
 })

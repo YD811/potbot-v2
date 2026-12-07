@@ -1,4 +1,4 @@
-import type { AssetSnapshot, DataSource, PoolFlag, PoolInfo } from './types'
+import type { AssetSnapshot, DataSource, PoolFlag, PoolInfo, TokenSafety } from './types'
 
 /**
  * Pure mapping from CoinGecko Onchain (GeckoTerminal) JSON:API payloads to the Portfolio Lab shape.
@@ -69,11 +69,31 @@ export function mapPools(raw: unknown, observedAt: string, limit = 10): PoolInfo
   return pools
 }
 
+const yesNo = (v: unknown): 'yes' | 'no' | null => (v === 'yes' || v === 'no' ? v : null)
+
+/** GET /onchain/networks/solana/tokens/{address}/info. Returns null for anything that is not this mint's info. */
+export function mapSafety(raw: unknown, mint: string): TokenSafety | null {
+  const a = obj(obj(obj(raw).data).attributes)
+  if (a.address !== mint) return null
+  const holders = obj(a.holders)
+  const gt = num(a.gt_score)
+  return {
+    gtScore: gt !== null && gt <= 100 ? gt : null,
+    gtVerified: typeof a.gt_verified === 'boolean' ? a.gt_verified : null,
+    mintAuthority: yesNo(a.mint_authority),
+    freezeAuthority: yesNo(a.freeze_authority),
+    isHoneypot: typeof a.is_honeypot === 'boolean' ? a.is_honeypot : null,
+    holdersCount: num(holders.count),
+    top10HoldersPct: num(obj(holders.distribution_percentage).top_10),
+  }
+}
+
 export function mapAsset(
   mint: string,
   tokenRaw: unknown,
   poolsRaw: unknown,
   meta: { source: DataSource; observedAt: string; servedAt: string; cacheTtlSeconds: number },
+  infoRaw: unknown = null,
 ): AssetSnapshot {
   const a = obj(obj(obj(tokenRaw).data).attributes)
   if (a.address !== mint) throw new MappingError('Market data mint mismatch')
@@ -93,6 +113,7 @@ export function mapAsset(
     totalReserveUsd: num(a.total_reserve_in_usd),
     lastTradeTimestamp: num(a.last_trade_timestamp),
     pools: mapPools(poolsRaw, meta.observedAt),
+    safety: infoRaw ? mapSafety(infoRaw, mint) : null,
     observedAt: meta.observedAt,
     servedAt: meta.servedAt,
     cacheTtlSeconds: meta.cacheTtlSeconds,
