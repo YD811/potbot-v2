@@ -95,3 +95,15 @@ export function liquidityContext(amountUsd: number, pools: readonly PoolInfo[]) 
   const level: LiquidityLevel = share >= LIQUIDITY_RULES.highShare ? 'high' : share >= LIQUIDITY_RULES.watchShare ? 'watch' : 'ok'
   return { level, share, pool: deepest, flaggedPools: pools.length - clean.length }
 }
+
+/**
+ * Cross-check a read-only Jupiter quote against the CoinGecko price.
+ * executablePriceUsd = USD spent / tokens received. deviation > 0 means the route pays more than the CoinGecko price.
+ */
+export function quoteCheck(amountCents: bigint, outAmountAtomic: string, decimals: number | null, coingeckoPriceUsd: number | null) {
+  if (decimals === null || !/^\d+$/.test(outAmountAtomic) || outAmountAtomic === '0') return { executablePriceUsd: null, deviation: null }
+  const tokens = Number(outAmountAtomic) / 10 ** decimals
+  const executablePriceUsd = Number(amountCents) / 100 / tokens
+  const deviation = coingeckoPriceUsd && coingeckoPriceUsd > 0 ? executablePriceUsd / coingeckoPriceUsd - 1 : null
+  return { executablePriceUsd, deviation }
+}
