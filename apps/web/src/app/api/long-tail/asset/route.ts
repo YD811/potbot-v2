@@ -1,23 +1,40 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { discoverAsset, MarketDataError } from '../../../../lib/long-tail/coingecko.server'
+import { discoverAsset, labMode, MarketDataError } from '@/lib/long-tail/coingecko.server'
+import { createLimiter } from '@/lib/long-tail/rate-limit'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
+// Each lookup costs two upstream calls in live mode. 20 lookups per client per minute stays far
+// below the Analyst plan's 500 calls/minute while one person explores a basket.
+const allow = createLimiter(Number(process.env.LONG_TAIL_LOOKUPS_PER_MINUTE) || 20)
+
+function clientKey(request: NextRequest) {
+  return request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'anonymous'
+}
+
 export async function GET(request: NextRequest) {
-  // Enable only in a controlled preview until gateway rate limiting is configured.
-  if (process.env.LONG_TAIL_API_ENABLED !== 'true') {
-    return NextResponse.json({ error: 'Asset discovery disabled' }, { status: 503 })
-  }
   const mint = request.nextUrl.searchParams.get('mint')
-  if (!mint || mint.length > 44) {
+  if (!mint || mint.length > 64) {
     return NextResponse.json({ error: 'Provide a Solana mint address' }, { status: 400 })
   }
+  const gate = allow(clientKey(request))
+  if (!gate.ok) {
+    return NextResponse.json(
+      { error: 'Too many lookups, retry shortly' },
+      { status: 429, headers: { 'Retry-After': String(gate.retryAfterSeconds) } },
+    )
+  }
   try {
-    return NextResponse.json(await discoverAsset(mint), { headers: { 'Cache-Control': 'no-store' } })
+    const asset = await discoverAsset(mint)
+    return NextResponse.json(asset, { headers: { 'Cache-Control': 'no-store', 'X-Long-Tail-Mode': labMode() } })
   } catch (error) {
-    const status = error instanceof MarketDataError ? error.status : 500
-    const message = error instanceof MarketDataError ? error.message : 'Asset discovery failed'
-    return NextResponse.json({ error: message }, { status })
+    if (error instanceof MarketDataError) {
+      const headers: Record<string, string> = { 'Cache-Control': 'no-store' }
+      if (error.retryAfterSeconds) headers['Retry-After'] = String(error.retryAfterSeconds)
+      return NextResponse.json({ error: error.message, mode: labMode() }, { status: error.status, headers })
+    }
+    console.error('[long-tail] discovery failed', error instanceof Error ? error.message : error)
+    return NextResponse.json({ error: 'Asset discovery failed' }, { status: 500 })
   }
 }

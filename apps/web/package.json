@@ -11,7 +11,8 @@
     "pot-index:init": "NODE_OPTIONS=--require=./scripts/_no-jito.cjs tsx scripts/pot-index-devnet-init.ts",
     "pot-index:keeper": "NODE_OPTIONS=--require=./scripts/_no-jito.cjs tsx scripts/pot-index-devnet-keeper.ts",
     "pot-index:flow": "NODE_OPTIONS=--require=./scripts/_no-jito.cjs tsx scripts/pot-index-devnet-flow.ts",
-    "pot-index:metadata": "NODE_OPTIONS=--require=./scripts/_no-jito.cjs tsx scripts/pot-index-devnet-metadata.ts"
+    "pot-index:metadata": "NODE_OPTIONS=--require=./scripts/_no-jito.cjs tsx scripts/pot-index-devnet-metadata.ts",
+    "test:long-tail": "tsx --conditions=react-server --test src/lib/long-tail/long-tail.test.ts"
   },
   "dependencies": {
     "@bonfida/spl-name-service": "^3.0.21",

@@ -1,71 +1,137 @@
 import 'server-only'
 import { PublicKey } from '@solana/web3.js'
-
-type RecordValue = Record<string, unknown>
-const obj = (v: unknown): RecordValue => v !== null && typeof v === 'object' && !Array.isArray(v) ? v as RecordValue : {}
-const str = (v: unknown): string | null => typeof v === 'string' && v.length ? v : null
-const num = (v: unknown): number | null => {
-  if (typeof v !== 'number' && (typeof v !== 'string' || !v.trim())) return null
-  const n = Number(v)
-  return Number.isFinite(n) && n >= 0 ? n : null
-}
+import { mapAsset, MappingError, obj } from './normalize'
+import { SNAPSHOT_CAPTURED_AT, SNAPSHOT_DEMO_MINTS, snapshotPayload } from './fixtures'
+import type { AssetSnapshot, LabStatus } from './types'
 
 export class MarketDataError extends Error {
-  constructor(public readonly status: number, message: string) { super(message) }
-}
-export function normalizeMint(input: string): string {
-  try { return new PublicKey(input).toBase58() } catch { throw new MarketDataError(400, 'Invalid Solana mint address') }
+  constructor(public readonly status: number, message: string, public readonly retryAfterSeconds?: number) {
+    super(message)
+  }
 }
 
-const cache = new Map<string, { expires: number; value: unknown }>()
-const pending = new Map<string, Promise<unknown>>()
-const TTL = 60_000
-const LIMIT = 128
-async function request(path: string): Promise<unknown> {
+export function normalizeMint(input: string): string {
+  const trimmed = input.trim()
+  if (trimmed.length < 32 || trimmed.length > 44) throw new MarketDataError(400, 'Invalid Solana mint address')
+  try {
+    return new PublicKey(trimmed).toBase58()
+  } catch {
+    throw new MarketDataError(400, 'Invalid Solana mint address')
+  }
+}
+
+/**
+ * Live mode needs both the switch and the server-only key. Anything else serves the recorded,
+ * clearly labelled snapshot so previews keep working without exposing or requiring a key.
+ */
+export function labMode(): 'live' | 'snapshot' {
+  return process.env.LONG_TAIL_API_ENABLED === 'true' && !!process.env.COINGECKO_PRO_API_KEY ? 'live' : 'snapshot'
+}
+
+export function labStatus(): LabStatus {
+  const mode = labMode()
+  return {
+    mode,
+    source: mode === 'live' ? 'coingecko-onchain' : 'coingecko-onchain-snapshot',
+    snapshotCapturedAt: mode === 'snapshot' ? SNAPSHOT_CAPTURED_AT : null,
+    demoMints: SNAPSHOT_DEMO_MINTS,
+  }
+}
+
+const BASE_URL = 'https://pro-api.coingecko.com/api/v3/onchain/networks/solana/'
+const TTL_MS = 60_000
+const CACHE_LIMIT = 128
+const MAX_IN_FLIGHT = 8
+export const UPSTREAM_TIMEOUT_MS = 8_000
+
+const cache = new Map<string, { expires: number; value: unknown; fetchedAt: string }>()
+const pending = new Map<string, Promise<{ value: unknown; fetchedAt: string }>>()
+
+/** Exposed for tests only. */
+export function __resetCache() {
+  cache.clear()
+  pending.clear()
+}
+
+async function request(path: string, fetchImpl: typeof fetch = fetch): Promise<{ value: unknown; fetchedAt: string }> {
   const key = process.env.COINGECKO_PRO_API_KEY
   if (!key) throw new MarketDataError(503, 'Market data provider not configured')
   const hit = cache.get(path)
-  if (hit && hit.expires > Date.now()) return hit.value
+  if (hit && hit.expires > Date.now()) return hit
   const active = pending.get(path)
   if (active) return active
-  if (pending.size >= 8) throw new MarketDataError(503, 'Market data service busy')
+  if (pending.size >= MAX_IN_FLIGHT) throw new MarketDataError(503, 'Market data service busy, retry shortly')
   const task = (async () => {
     let response: Response
     try {
-      response = await fetch('https://pro-api.coingecko.com/api/v3/onchain/networks/solana/' + path, {
+      response = await fetchImpl(BASE_URL + path, {
         headers: { accept: 'application/json', 'x-cg-pro-api-key': key },
-        cache: 'no-store', signal: AbortSignal.timeout(8000),
+        cache: 'no-store',
+        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       })
-    } catch { throw new MarketDataError(503, 'Market data provider unavailable') }
-    if (!response.ok) throw new MarketDataError(response.status === 404 ? 404 : response.status === 429 ? 429 : 503, 'Market data request failed')
+    } catch (e) {
+      const timedOut = e instanceof Error && (e.name === 'TimeoutError' || e.name === 'AbortError')
+      throw new MarketDataError(504, timedOut ? 'CoinGecko did not respond in time' : 'CoinGecko is unreachable')
+    }
+    if (!response.ok) {
+      if (response.status === 404) throw new MarketDataError(404, 'Token not found in CoinGecko onchain data for Solana')
+      if (response.status === 429) {
+        const ra = Number(response.headers.get('retry-after'))
+        throw new MarketDataError(429, 'CoinGecko rate limit reached, retry shortly', Number.isFinite(ra) && ra > 0 ? ra : 30)
+      }
+      if (response.status === 401 || response.status === 403) throw new MarketDataError(503, 'Market data provider rejected the server credentials')
+      throw new MarketDataError(502, 'CoinGecko returned an error')
+    }
     let value: unknown
-    try { value = await response.json() } catch { throw new MarketDataError(502, 'Invalid market data response') }
+    try {
+      value = await response.json()
+    } catch {
+      throw new MarketDataError(502, 'Invalid market data response')
+    }
     if (!('data' in obj(value))) throw new MarketDataError(502, 'Missing market data')
-    if (cache.size >= LIMIT) cache.delete(cache.keys().next().value!)
-    cache.set(path, { expires: Date.now() + TTL, value })
-    return value
+    const fetchedAt = new Date().toISOString()
+    if (cache.size >= CACHE_LIMIT) cache.delete(cache.keys().next().value!)
+    cache.set(path, { expires: Date.now() + TTL_MS, value, fetchedAt })
+    return { value, fetchedAt }
   })()
   pending.set(path, task)
-  try { return await task } finally { pending.delete(path) }
+  try {
+    return await task
+  } finally {
+    pending.delete(path)
+  }
 }
 
-export async function discoverAsset(input: string) {
+export async function discoverAsset(input: string, opts: { fetchImpl?: typeof fetch; mode?: 'live' | 'snapshot' } = {}): Promise<AssetSnapshot> {
   const mint = normalizeMint(input)
-  const raw = obj(await request('tokens/' + mint))
-  const a = obj(obj(raw.data).attributes)
-  if (a.address !== mint) throw new MarketDataError(502, 'Market data mint mismatch')
-  const poolRaw = obj(await request('tokens/' + mint + '/pools'))
-  if (!Array.isArray(poolRaw.data)) throw new MarketDataError(502, 'Invalid pool data')
-  const pools = poolRaw.data.slice(0, 10).map(p => {
-    const x = obj(obj(p).attributes)
-    return { address: str(x.address), name: str(x.name), reserveUsd: num(x.reserve_in_usd), volume24hUsd: num(obj(x.volume_usd).h24) }
-  }).filter(p => p.address !== null)
-  return {
-    source: 'coingecko-onchain' as const, network: 'solana' as const, mint,
-    name: str(a.name), symbol: str(a.symbol), priceUsd: num(a.price_usd),
-    marketCapUsd: num(a.market_cap_usd), volume24hUsd: num(obj(a.volume_usd).h24),
-    totalReserveUsd: num(a.total_reserve_in_usd), lastTradeTimestamp: num(a.last_trade_timestamp),
-    pools, servedAt: new Date().toISOString(), cacheTtlSeconds: TTL / 1000,
-    protocolEligibility: 'unverified' as const, usage: 'analytics-only' as const,
+  const mode = opts.mode ?? labMode()
+  const servedAt = new Date().toISOString()
+  try {
+    if (mode === 'snapshot') {
+      const recorded = snapshotPayload(mint)
+      if (!recorded) {
+        throw new MarketDataError(404, 'Live CoinGecko data is not enabled on this deployment. Snapshot mode covers the demo tokens only.')
+      }
+      return mapAsset(mint, recorded.token, recorded.pools, {
+        source: 'coingecko-onchain-snapshot',
+        observedAt: SNAPSHOT_CAPTURED_AT,
+        servedAt,
+        cacheTtlSeconds: 0,
+      })
+    }
+    // Two independent calls, fetched in parallel; each is cached for TTL_MS.
+    const [token, pools] = await Promise.all([
+      request('tokens/' + mint, opts.fetchImpl),
+      request('tokens/' + mint + '/pools?include=dex', opts.fetchImpl),
+    ])
+    return mapAsset(mint, token.value, pools.value, {
+      source: 'coingecko-onchain',
+      observedAt: token.fetchedAt,
+      servedAt,
+      cacheTtlSeconds: TTL_MS / 1000,
+    })
+  } catch (e) {
+    if (e instanceof MappingError) throw new MarketDataError(502, e.message)
+    throw e
   }
 }
