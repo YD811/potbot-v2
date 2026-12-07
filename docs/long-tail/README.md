@@ -1,27 +1,92 @@
-# PotBot Long Tail Engine
+# PotBot Long Tail Engine · Portfolio Lab
 
-Baseline: 1d091d29d3146a9b125dd626d830ffcd5085398c (2026-11-19). New hackathon work begins on this branch on December 5, 2026.
+CoinGecko × Superteam Long Tail Hackathon, track Trading & Financial Markets.
 
-## Existing versus new
-Existing: display quotes from Pyth/CoinGecko, token information, BAG execution and POTFolio devnet.
-New: read-only Solana mint discovery adapter and API route using CoinGecko Onchain token and pool data.
+**Question it answers:** "How do I put these Solana tokens into one basket, and how do my weights change concentration and liquidity risk?"
 
-## Controlled preview
-Set COINGECKO_PRO_API_KEY in the server environment and LONG_TAIL_API_ENABLED=true only in a controlled preview with upstream access controls and rate limiting. Never commit credentials. By default the endpoint is disabled.
-GET /api/long-tail/asset?mint=So11111111111111111111111111111111111111112
+Route: `/lab` · API: `/api/long-tail/asset`, `/api/long-tail/status`
 
-The response is analytics-only. Protocol eligibility is explicitly unverified. servedAt is response creation time, not the source price timestamp. Pool reserves must not be interpreted as executable liquidity. No changes to custody, oracle trust, or transaction execution.
+## What was built from December 1, 2026
 
-## Verification pending
-- Run repository build, lint and type-check.
-- Validate API response schemas and plan entitlements against live CoinGecko.
-- Test invalid mint, missing API key, 429, upstream timeout, malformed response, null fields and cache behavior.
-- Add gateway rate limiting and review caching before enabling public access.
+PotBot existed before the hackathon (BAG on mainnet, POTFolio index-token program on devnet). The Long Tail Engine is a separate feature, started on December 5, 2026 from baseline `1d091d29d3146a9b125dd626d830ffcd5085398c`:
 
-## Hackathon backlog
-P0: discovery UI, 2–5 asset portfolio builder, weight validation, liquidity indicators, reproducible demo.
-P1: historical simulation, risk factors, Jupiter read-only quote previews.
-P2: further analytics and reviewed protocol integration.
+- `apps/web/src/lib/long-tail/`: CoinGecko onchain adapter, pure mapping, pool data-quality checks, exact basket allocation, concentration and liquidity context, per-client rate limiter, recorded snapshot, tests.
+- `apps/web/src/app/api/long-tail/`: read-only discovery and status endpoints.
+- `apps/web/src/components/long-tail/` and `apps/web/src/app/lab/`: the Portfolio Lab UI.
 
-## Mainnet gates
-Shadow CTO and engineer review of account constraints, oracle freshness and confidence, mint/redeem invariants, keeper and CPI security, upgrade authority, monitoring and incident response. External audit and remediation before production custody changes. No mainnet deployment authorized by this branch.
+Nothing in this feature touches wallets, custody, the POTFolio program, oracles or transactions.
+
+## User flow
+
+1. Paste a Solana mint address (or pick a token chip).
+2. See CoinGecko token data: price, market cap, FDV, 24h volume, total reserve.
+3. Compare the token's top pools: pair, DEX, reserve, 24h volume, turnover, age, data-quality checks.
+4. Add 2 to 5 unique assets, set a USD budget and weights (two decimals, must total exactly 100%).
+5. Get the split per asset, the largest weight, HHI, effective number of assets, and each position's size against the deepest pool without data-quality flags.
+
+## How CoinGecko API is used
+
+Server-side only, through `apps/web/src/lib/long-tail/coingecko.server.ts`:
+
+| Endpoint (Pro API, `x-cg-pro-api-key` header) | Used for |
+|---|---|
+| `GET /onchain/networks/solana/tokens/{address}` | name, symbol, decimals, price, market cap, FDV, 24h volume, total reserve |
+| `GET /onchain/networks/solana/tokens/{address}/pools?include=dex` | top pools: pair name, DEX name, reserve, 24h volume, creation time |
+
+Handling:
+- Both calls run in parallel and are cached for 60 s per path; identical in-flight requests are shared; at most 8 upstream requests in flight per instance.
+- Errors map to clear messages: 404 token not found, 429 rate limit (with `Retry-After`), 504 timeout (8 s), 503 missing or rejected key, 502 malformed or mismatched data.
+- Missing metrics stay `null` and show as "n/a". Market cap is `null` for unverified tokens per CoinGecko docs and is never replaced with FDV.
+- Every data panel shows "Data provided by CoinGecko", the observation time, and a GeckoTerminal link.
+
+### Pool data-quality checks
+
+CoinGecko returns pools as reported onchain. Some carry reserves that do not look like real markets. On the day of the snapshot, four of the five top pools for SOL were `MONERO / SOL` pools less than 3 days old reporting $1.7B to $1.9B reserves with 0.2% daily turnover. Portfolio Lab flags such pools and leaves them out of the liquidity context:
+
+| Flag | Rule |
+|---|---|
+| New | pool created less than 7 days before the data was observed |
+| Thin | reserve below $50,000 |
+| Check reserve | reserve of $1M or more with 24h volume below 0.2% of it |
+
+Liquidity context per asset = simulated amount ÷ reserve of the deepest unflagged pool. Fits below 0.5%, Watch from 0.5%, Large vs pool from 2%, Unknown if no unflagged pool exists. This is context, not a quote: reserves are not executable liquidity.
+
+## How Solana is used
+
+- Inputs are Solana SPL mint addresses, validated as base58 public keys with `@solana/web3.js`.
+- All market data comes from Solana DEX pools (Raydium, Orca, Meteora and others) indexed by CoinGecko onchain.
+- The basket is the same shape as a PotBot POTFolio (2 to 5 assets, integer basis-point weights). Portfolio Lab is the sizing step before a POTFolio is created on the devnet program; it does not send transactions.
+
+## Data modes
+
+| Mode | When | Label in UI |
+|---|---|---|
+| Live | `LONG_TAIL_API_ENABLED=true` and `COINGECKO_PRO_API_KEY` set on the server | "Live · CoinGecko onchain API" |
+| Snapshot | otherwise (default) | "Snapshot · CoinGecko onchain data recorded 2026-12-07 23:15 UTC" |
+
+The snapshot (`apps/web/src/lib/long-tail/fixtures/snapshot.json`) holds real CoinGecko onchain responses for SOL, JUP, BONK, WIF, USDC and POPCAT, recorded on 2026-12-07 between 23:08 and 23:15 UTC through the public GeckoTerminal API (same JSON:API schema), trimmed to the mapped fields and top 5 pools. It keeps the preview usable without a key. Other mints return a clear "live data not enabled" message.
+
+## Run locally
+
+```bash
+npm install
+cd apps/web
+cp .env.example .env.local     # optional: add COINGECKO_PRO_API_KEY and LONG_TAIL_API_ENABLED=true for live data
+npm run dev                    # open http://localhost:3000/lab
+npm run test:long-tail         # 19 unit tests: allocation, parsing, mapping, flags, 429, timeout, cache, modes
+```
+
+## Rate limits and safety
+
+- The key lives only in server env; it is never sent to the browser or logged.
+- `/api/long-tail/asset` allows 20 lookups per client per minute per instance (`LONG_TAIL_LOOKUPS_PER_MINUTE`). Each live lookup costs 2 upstream calls, so one heavy user stays far below the Analyst plan's 500 calls/minute. The limiter is in-memory per serverless instance; add platform firewall rules before wide public traffic.
+- Analytics only. No wallet connection, no trades, no vault changes, no mint/redeem, no mainnet deployment.
+
+## Backlog after the main flow
+
+- P1: read-only Jupiter quote preview per leg (price impact for the simulated amount), or a historical simulation from CoinGecko OHLCV.
+- P2: hand the basket to the POTFolio create flow on devnet.
+
+## Mainnet gates (unchanged)
+
+External audit and remediation before any production custody change. No mainnet deployment is authorized by this branch.
