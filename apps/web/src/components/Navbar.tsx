@@ -44,6 +44,7 @@ function LivePriceTicker() {
 const NAV_LINKS: { href: string; emoji: string; term: string; hot?: boolean; tag?: string }[] = [
   { href: '/bag',         emoji: '',     term: 'BAG', hot: true },
   { href: '/portfolios',  emoji: '',     term: 'POTFolios' },
+  { href: '/lab',         emoji: '',     term: 'Lab' },
   { href: '/learn',       emoji: '',     term: 'Learn' },
   { href: '/roadmap',     emoji: '',     term: 'Roadmap' },
 ]
