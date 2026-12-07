@@ -105,7 +105,6 @@ async function request(path: string, fetchImpl: typeof fetch = fetch): Promise<{
 export async function discoverAsset(input: string, opts: { fetchImpl?: typeof fetch; mode?: 'live' | 'snapshot' } = {}): Promise<AssetSnapshot> {
   const mint = normalizeMint(input)
   const mode = opts.mode ?? labMode()
-  const servedAt = new Date().toISOString()
   try {
     if (mode === 'snapshot') {
       const recorded = snapshotPayload(mint)
@@ -115,7 +114,7 @@ export async function discoverAsset(input: string, opts: { fetchImpl?: typeof fe
       return mapAsset(mint, recorded.token, recorded.pools, {
         source: 'coingecko-onchain-snapshot',
         observedAt: SNAPSHOT_CAPTURED_AT,
-        servedAt,
+        servedAt: new Date().toISOString(),
         cacheTtlSeconds: 0,
       }, recorded.info ?? null)
     }
@@ -129,7 +128,7 @@ export async function discoverAsset(input: string, opts: { fetchImpl?: typeof fe
     return mapAsset(mint, token.value, pools.value, {
       source: 'coingecko-onchain',
       observedAt: token.fetchedAt,
-      servedAt,
+      servedAt: new Date().toISOString(),
       cacheTtlSeconds: TTL_MS / 1000,
     }, info?.value ?? null)
   } catch (e) {
