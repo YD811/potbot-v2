@@ -3,7 +3,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { PortfolioLab } from '@/components/long-tail/PortfolioLab'
 
 export const metadata: Metadata = {
-  title: 'Portfolio Lab · PotBot',
+  title: 'Portfolio Lab',
   description: 'Build a basket of Solana tokens from mint addresses, compare pools with CoinGecko onchain data, and see how weights change concentration. Simulation only.',
 }
 

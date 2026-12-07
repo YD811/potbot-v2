@@ -352,6 +352,8 @@ function AssetPanel({ asset, canAdd, addHint, onAdd }: { asset: AssetSnapshot; c
         <Metric label="Total reserve" value={usdCompact(asset.totalReserveUsd)} hint="Sum across all pools reported by CoinGecko, including flagged ones." />
       </div>
 
+      <SafetyRow asset={asset} />
+
       <h3 className="mt-6 text-sm font-semibold text-white">Top pools <span className="font-normal text-pot-muted">· reserve and volume are pool information, not executable liquidity</span></h3>
       {asset.pools.length === 0 ? (
         <p className="mt-3 rounded-lg border border-dashed border-pot-border p-4 text-sm text-pot-muted">
@@ -402,9 +404,52 @@ function AssetPanel({ asset, canAdd, addHint, onAdd }: { asset: AssetSnapshot; c
           )}
         </div>
       )}
-      <div className="mt-4"><Attribution asset={asset} /></div>
+      <p className="mt-3 text-xs text-pot-muted">Checks, flags and liquidity labels are computed by PotBot from CoinGecko data. They are not CoinGecko fields and not advice.</p>
+      <div className="mt-2"><Attribution asset={asset} /></div>
     </section>
   )
+}
+
+function SafetyRow({ asset }: { asset: AssetSnapshot }) {
+  const s = asset.safety
+  if (!s) {
+    return <p className="mt-4 text-xs text-pot-muted">Token checks (mint and freeze authority, holders, GT Score) are unavailable for this token right now.</p>
+  }
+  const auth = (v: 'yes' | 'no' | null) => (v === null ? NA : v === 'yes' ? 'Enabled' : 'Renounced')
+  const warn = 'border-pot-accent/60'
+  return (
+    <div className="mt-4">
+      <h3 className="text-sm font-semibold text-white">Token checks <span className="font-normal text-pot-muted">· CoinGecko onchain token info</span></h3>
+      <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <div className={`rounded-lg border p-3 ${s.mintAuthority === 'yes' ? warn : 'border-pot-border'}`} title="Enabled means new supply can still be minted, diluting holders.">
+          <p className="text-xs uppercase tracking-wider text-pot-muted">Mint authority</p>
+          <p className={`mt-1 font-mono text-lg ${s.mintAuthority === 'yes' ? 'text-pot-accent' : 'text-white'}`}>{auth(s.mintAuthority)}</p>
+        </div>
+        <div className={`rounded-lg border p-3 ${s.freezeAuthority === 'yes' ? warn : 'border-pot-border'}`} title="Enabled means holder token accounts can be frozen.">
+          <p className="text-xs uppercase tracking-wider text-pot-muted">Freeze authority</p>
+          <p className={`mt-1 font-mono text-lg ${s.freezeAuthority === 'yes' ? 'text-pot-accent' : 'text-white'}`}>{auth(s.freezeAuthority)}</p>
+        </div>
+        <Metric label="Holders" value={s.holdersCount === null ? NA : s.holdersCount.toLocaleString('en-US')} />
+        <div className={`rounded-lg border p-3 ${s.top10HoldersPct !== null && s.top10HoldersPct >= TOP10_WARN_PCT ? 'border-pot-amber/60' : 'border-pot-border'}`} title="Share of supply held by the 10 largest holder accounts, which include pools, exchanges and program accounts.">
+          <p className="text-xs uppercase tracking-wider text-pot-muted">Top 10 holders</p>
+          <p className="mt-1 font-mono text-lg text-white">{s.top10HoldersPct === null ? NA : s.top10HoldersPct.toFixed(1) + '%'}</p>
+        </div>
+        <Metric label="GT Score" value={s.gtScore === null ? NA : s.gtScore.toFixed(1) + ' / 100'} hint="GeckoTerminal trust score from CoinGecko onchain data." />
+      </div>
+    </div>
+  )
+}
+
+// Top-10 holders include pools, exchanges and program accounts, so only very high concentration is called out.
+const TOP10_WARN_PCT = 80
+
+function legWarnings(a: AssetSnapshot): string[] {
+  const w: string[] = []
+  if (a.safety?.mintAuthority === 'yes') w.push('mint authority enabled')
+  if (a.safety?.freezeAuthority === 'yes') w.push('freeze authority enabled')
+  if (a.safety?.isHoneypot === true) w.push('flagged as honeypot')
+  if (a.safety?.top10HoldersPct != null && a.safety.top10HoldersPct >= TOP10_WARN_PCT) w.push(`top 10 holders own ${a.safety.top10HoldersPct.toFixed(0)}%`)
+  return w
 }
 
 function WeightSum({ legs }: { legs: Leg[] }) {
@@ -458,6 +503,9 @@ function ResultPanel({ sim, legs, status }: { sim: Sim; legs: Leg[]; status: Lab
             {highLegs} asset{highLegs > 1 ? 's are' : ' is'} at least {pct(LIQUIDITY_RULES.highShare, 0)} of its deepest clean pool reserve. A real buy would likely move the price.
           </li>
         )}
+        {legs.map(l => ({ l, w: legWarnings(l.asset) })).filter(x => x.w.length > 0).map(({ l, w }) => (
+          <li key={l.asset.mint} className="text-pot-amber">{l.asset.symbol ?? shortMint(l.asset.mint)}: {w.join(', ')}.</li>
+        ))}
         {unknownLegs > 0 && <li className="text-pot-amber">{unknownLegs} asset{unknownLegs > 1 ? 's have' : ' has'} no pool without flags, so liquidity is unknown.</li>}
       </ul>
       <p className="mt-4 text-xs text-pot-muted">

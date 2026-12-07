@@ -1,5 +1,5 @@
 {
- "_note": "Recorded CoinGecko Onchain (GeckoTerminal) responses for Solana, captured 2026-12-07 between 23:08 and 23:15 UTC and trimmed to the fields Portfolio Lab maps (top 5 pools per token). Same JSON:API schema as the Pro endpoints /onchain/networks/solana/tokens/{address} and /tokens/{address}/pools?include=dex. Used only when live mode is off and always labelled as a snapshot in the UI.",
+ "_note": "Recorded CoinGecko Onchain (GeckoTerminal) responses for Solana, market and pool data captured 2026-12-07 between 23:08 and 23:15 UTC, token info between 23:28 and 23:31 UTC, and trimmed to the fields Portfolio Lab maps (top 5 pools per token). Same JSON:API schema as the Pro endpoints /onchain/networks/solana/tokens/{address} and /tokens/{address}/pools?include=dex and /tokens/{address}/info. Used only when live mode is off and always labelled as a snapshot in the UI.",
  "capturedAt": "2026-12-07T23:15:00Z",
  "tokens": {
   "So11111111111111111111111111111111111111112": {
@@ -147,6 +147,30 @@
       }
      }
     ]
+   },
+   "info": {
+    "data": {
+     "id": "solana_So11111111111111111111111111111111111111112",
+     "type": "token",
+     "attributes": {
+      "address": "So11111111111111111111111111111111111111112",
+      "gt_score": 89.6103896103896,
+      "gt_verified": true,
+      "mint_authority": "no",
+      "freeze_authority": "no",
+      "is_honeypot": "unknown",
+      "holders": {
+       "count": 4364988,
+       "distribution_percentage": {
+        "top_10": "59.4396",
+        "11_20": "4.1054",
+        "21_40": "3.9033",
+        "rest": "32.5517"
+       },
+       "last_updated": "2026-12-07T23:23:21Z"
+      }
+     }
+    }
    }
   },
   "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN": {
@@ -301,6 +325,30 @@
       }
      }
     ]
+   },
+   "info": {
+    "data": {
+     "id": "solana_JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+     "type": "token",
+     "attributes": {
+      "address": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+      "gt_score": 89.6103896103896,
+      "gt_verified": true,
+      "mint_authority": "no",
+      "freeze_authority": "no",
+      "is_honeypot": "unknown",
+      "holders": {
+       "count": 824918,
+       "distribution_percentage": {
+        "top_10": "64.687",
+        "11_20": "6.4325",
+        "21_40": "5.616",
+        "rest": "23.2645"
+       },
+       "last_updated": "2026-12-07T23:26:12Z"
+      }
+     }
+    }
    }
   },
   "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263": {
@@ -455,6 +503,30 @@
       }
      }
     ]
+   },
+   "info": {
+    "data": {
+     "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+     "type": "token",
+     "attributes": {
+      "address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "gt_score": 59.420811688311694,
+      "gt_verified": true,
+      "mint_authority": "no",
+      "freeze_authority": "no",
+      "is_honeypot": "unknown",
+      "holders": {
+       "count": 1015296,
+       "distribution_percentage": {
+        "top_10": "40.7785",
+        "11_20": "9.9642",
+        "21_40": "11.3057",
+        "rest": "37.9516"
+       },
+       "last_updated": "2026-12-07T23:13:33Z"
+      }
+     }
+    }
    }
   },
   "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm": {
@@ -609,6 +681,30 @@
       }
      }
     ]
+   },
+   "info": {
+    "data": {
+     "id": "solana_EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+     "type": "token",
+     "attributes": {
+      "address": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+      "gt_score": 86.49350649350649,
+      "gt_verified": true,
+      "mint_authority": "no",
+      "freeze_authority": "no",
+      "is_honeypot": "unknown",
+      "holders": {
+       "count": 264969,
+       "distribution_percentage": {
+        "top_10": "44.8587",
+        "11_20": "11.1023",
+        "21_40": "14.0584",
+        "rest": "29.9806"
+       },
+       "last_updated": "2026-12-07T23:27:11Z"
+      }
+     }
+    }
    }
   },
   "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": {
@@ -749,6 +845,30 @@
       }
      }
     ]
+   },
+   "info": {
+    "data": {
+     "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+     "type": "token",
+     "attributes": {
+      "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "gt_score": 79.22077922077922,
+      "gt_verified": true,
+      "mint_authority": "yes",
+      "freeze_authority": "yes",
+      "is_honeypot": "unknown",
+      "holders": {
+       "count": 9684184,
+       "distribution_percentage": {
+        "top_10": "40.5938",
+        "11_20": "5.6689",
+        "21_40": "4.931",
+        "rest": "48.8063"
+       },
+       "last_updated": "2026-12-07T23:15:15Z"
+      }
+     }
+    }
    }
   },
   "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr": {
@@ -896,6 +1016,30 @@
       }
      }
     ]
+   },
+   "info": {
+    "data": {
+     "id": "solana_7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+     "type": "token",
+     "attributes": {
+      "address": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+      "gt_score": 89.1948051948052,
+      "gt_verified": true,
+      "mint_authority": "no",
+      "freeze_authority": "no",
+      "is_honeypot": "unknown",
+      "holders": {
+       "count": 137153,
+       "distribution_percentage": {
+        "top_10": "41.6304",
+        "11_20": "11.8193",
+        "21_40": "12.4365",
+        "rest": "34.1138"
+       },
+       "last_updated": "2026-12-07T23:25:57Z"
+      }
+     }
+    }
    }
   }
  }

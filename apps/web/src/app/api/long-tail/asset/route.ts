@@ -5,7 +5,7 @@ import { createLimiter } from '@/lib/long-tail/rate-limit'
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-// Each lookup costs two upstream calls in live mode. 20 lookups per client per minute stays far
+// Each lookup costs three upstream calls in live mode (token, pools, info). 20 lookups per client per minute (60 calls) stays far
 // below the Analyst plan's 500 calls/minute while one person explores a basket.
 const allow = createLimiter(Number(process.env.LONG_TAIL_LOOKUPS_PER_MINUTE) || 20)
 
