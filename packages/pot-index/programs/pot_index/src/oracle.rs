@@ -85,6 +85,10 @@ pub fn read_price(
     clock: &Clock,
     max_age_secs: u64,
 ) -> Result<(i64, u64, i32)> {
+    // Devnet build only: our own price account, written by the keeper (see `DevPrice`).
+    if DEV_ORACLE_ENABLED && *info.owner == crate::ID {
+        return read_dev_price(info, feed_id, clock, max_age_secs);
+    }
     require_keys_eq!(*info.owner, pyth_solana_receiver_sdk::ID, PotError::BadOracleOwner);
     let data = info.try_borrow_data()?;
     let update = PriceUpdateV2::try_deserialize(&mut &data[..])?;
@@ -97,14 +101,31 @@ pub fn read_price(
         update.posted_slot.saturating_add(MAX_POSTED_SLOT_AGE) >= clock.slot,
         PotError::StalePrice
     );
-    require!(p.price > 0, PotError::NonPositivePrice);
+    check_price(p.price, p.conf)?;
+    Ok((p.price, p.conf, p.exponent))
+}
+
+fn check_price(price: i64, conf: u64) -> Result<()> {
+    require!(price > 0, PotError::NonPositivePrice);
     // conf / price <= MAX_CONF_BPS / BPS
-    let lhs = (p.conf as u128).checked_mul(BPS as u128).ok_or(PotError::MathOverflow)?;
-    let rhs = (p.price as u128)
+    let lhs = (conf as u128).checked_mul(BPS as u128).ok_or(PotError::MathOverflow)?;
+    let rhs = (price as u128)
         .checked_mul(MAX_CONF_BPS as u128)
         .ok_or(PotError::MathOverflow)?;
     require!(lhs <= rhs, PotError::OracleConfidence);
-    Ok((p.price, p.conf, p.exponent))
+    Ok(())
+}
+
+/// Devnet `DevPrice`: same feed, age, posting-slot and confidence rules as a Pyth update.
+fn read_dev_price(info: &AccountInfo, feed_id: &[u8; 32], clock: &Clock, max_age_secs: u64) -> Result<(i64, u64, i32)> {
+    let data = info.try_borrow_data()?;
+    let p = crate::state::DevPrice::try_deserialize(&mut &data[..])?;
+    require!(p.feed_id == *feed_id, PotError::FeedMismatch);
+    let age = clock.unix_timestamp.saturating_sub(p.publish_time);
+    require!(age >= 0 && (age as u64) <= max_age_secs, PotError::StalePrice);
+    require!(p.posted_slot.saturating_add(MAX_POSTED_SLOT_AGE) >= clock.slot, PotError::StalePrice);
+    check_price(p.price, p.conf)?;
+    Ok((p.price, p.conf, p.expo))
 }
 
 /// Walk `remaining` as `[vault_i, price_update_i, mint_i]` triples in leg order and price every leg.

@@ -118,3 +118,21 @@ pub struct LegClaim {
     pub amount: u64,
     pub bump: u8,
 }
+
+/// Devnet-only price for one feed, written by `authority` (the keeper) from public market data,
+/// so v2 runs on devnet without a paid Pyth key. Read by `oracle::read_price` with the same age,
+/// posting-slot and confidence checks as a Pyth update. The mainnet build never accepts it.
+/// PDA: ["devprice", feed_id].
+#[account]
+#[derive(InitSpace)]
+pub struct DevPrice {
+    pub feed_id: [u8; 32],
+    pub authority: Pubkey,
+    /// Same encoding as Pyth: value = price * 10^expo.
+    pub price: i64,
+    pub conf: u64,
+    pub expo: i32,
+    pub publish_time: i64,
+    pub posted_slot: u64,
+    pub bump: u8,
+}

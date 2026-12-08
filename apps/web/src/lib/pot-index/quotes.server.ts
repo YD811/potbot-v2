@@ -1,6 +1,7 @@
 import 'server-only'
 import registry from './assets.devnet.json'
 import { fetchHermesPrices } from './pyth-post'
+import { marketPricesUsd, PRICE_SOURCE } from './dev-oracle'
 
 /**
  * Display prices for listed assets. Pyth Hermes first; if the key is not entitled (or Hermes is
@@ -9,7 +10,7 @@ import { fetchHermesPrices } from './pyth-post'
  */
 
 export type Quote = { price: number; conf: number; publishTime: number }
-export type Quotes = { prices: Record<string, Quote>; source: 'pyth' | 'coingecko' }
+export type Quotes = { prices: Record<string, Quote>; source: 'pyth' | 'coingecko' | 'devnet' }
 
 // Same ids as token-info: devnet legs are test mints that track the real asset.
 const COINGECKO_IDS: Record<string, string> = {
@@ -50,6 +51,18 @@ async function coingecko(): Promise<Record<string, number>> {
 export async function fetchQuotes(feedIds: string[]): Promise<Quotes> {
   const ids = Array.from(new Set(feedIds.map((f) => f.toLowerCase())))
   if (ids.length === 0) return { prices: {}, source: 'pyth' }
+  // Devnet oracle: the same market prices the operator writes on-chain before each transaction.
+  if (PRICE_SOURCE === 'dev') {
+    const syms = ids.map((id) => FEED_TO_SYMBOL[id]).filter((s): s is string => !!s)
+    const usd = await marketPricesUsd(syms).catch(() => coingecko())
+    const now = Math.floor(Date.now() / 1000)
+    const prices: Record<string, Quote> = {}
+    for (const id of ids) {
+      const p = FEED_TO_SYMBOL[id] ? usd[FEED_TO_SYMBOL[id]] : undefined
+      if (p) prices[id] = { price: p, conf: p * 0.001, publishTime: now }
+    }
+    return { prices, source: 'devnet' }
+  }
   if (Date.now() > pythDownUntil) {
     try {
       const prices = await fetchHermesPrices(ids)

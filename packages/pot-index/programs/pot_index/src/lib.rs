@@ -51,6 +51,16 @@ pub mod pot_index {
         instructions::admin::handle_update_asset(ctx, update)
     }
 
+    /// Devnet only: create a feed's `DevPrice` and name its writer (admin).
+    pub fn dev_init_price(ctx: Context<DevInitPrice>, feed_id: [u8; 32], authority: Pubkey) -> Result<()> {
+        instructions::dev_oracle::handle_dev_init_price(ctx, feed_id, authority)
+    }
+
+    /// Devnet only: the writer posts a price for its feed.
+    pub fn dev_post_price(ctx: Context<DevPostPrice>, price: i64, conf: u64, expo: i32) -> Result<()> {
+        instructions::dev_oracle::handle_dev_post_price(ctx, price, conf, expo)
+    }
+
     // ---- pot lifecycle (creator)
     pub fn create_pot(ctx: Context<CreatePot>, params: CreatePotParams) -> Result<()> {
         instructions::pot::handle_create_pot(ctx, params)

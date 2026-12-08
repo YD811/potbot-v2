@@ -227,6 +227,11 @@ export default function PotPage() {
                 {p.paused ? 'Deposits paused by the creator · redeeming works' : feedDown ? 'On devnet · deposits reopen with the new price feed · redeeming works' : 'Market closed · deposits reopen with live prices · redeeming works'}
               </p>
             )}
+            {publishTimes.data?.source === 'devnet' && !p.paused && !stalePrices && (
+              <p className="mt-5 border-t border-pot-border pt-4 font-mono text-[11px] uppercase tracking-[0.12em] text-pot-muted">
+                Devnet · prices from CoinGecko and Jupiter, posted onchain before each transaction · mainnet uses Pyth
+              </p>
+            )}
           </header>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

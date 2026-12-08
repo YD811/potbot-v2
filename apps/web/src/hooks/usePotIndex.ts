@@ -83,7 +83,7 @@ export function usePot(indexMint: string | null) {
 }
 
 /** Display quotes from the server: Pyth, or CoinGecko while the Pyth key is not entitled. */
-async function fetchQuotes(): Promise<{ prices: Record<string, { price: number; conf: number; publishTime: number }>; source: 'pyth' | 'coingecko' }> {
+async function fetchQuotes(): Promise<{ prices: Record<string, { price: number; conf: number; publishTime: number }>; source: 'pyth' | 'coingecko' | 'devnet' }> {
   const r = await fetch('/api/pot-index/quotes')
   if (!r.ok) throw new Error('quotes unavailable')
   return r.json()

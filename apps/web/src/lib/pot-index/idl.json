@@ -576,6 +576,137 @@
       ]
     },
     {
+      "name": "dev_init_price",
+      "docs": [
+        "Devnet only: create a feed's `DevPrice` and name its writer (admin)."
+      ],
+      "discriminator": [
+        56,
+        173,
+        121,
+        135,
+        160,
+        66,
+        15,
+        100
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "dev_price",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  118,
+                  112,
+                  114,
+                  105,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "feed_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "feed_id",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "dev_post_price",
+      "docs": [
+        "Devnet only: the writer posts a price for its feed."
+      ],
+      "discriminator": [
+        60,
+        37,
+        14,
+        208,
+        158,
+        20,
+        45,
+        151
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "dev_price"
+          ]
+        },
+        {
+          "name": "dev_price",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "price",
+          "type": "i64"
+        },
+        {
+          "name": "conf",
+          "type": "u64"
+        },
+        {
+          "name": "expo",
+          "type": "i32"
+        }
+      ]
+    },
+    {
       "name": "exit",
       "discriminator": [
         234,
@@ -1839,6 +1970,19 @@
       ]
     },
     {
+      "name": "DevPrice",
+      "discriminator": [
+        118,
+        21,
+        53,
+        87,
+        205,
+        13,
+        102,
+        242
+      ]
+    },
+    {
       "name": "LegClaim",
       "discriminator": [
         100,
@@ -2344,6 +2488,16 @@
       "code": 6058,
       "name": "BadMultiplier",
       "msg": "Issuer multiplier is not a positive finite number"
+    },
+    {
+      "code": 6059,
+      "name": "DevOracleDisabled",
+      "msg": "The devnet price oracle does not exist in this build"
+    },
+    {
+      "code": 6060,
+      "name": "FeedMismatch",
+      "msg": "Price account is for a different feed"
     }
   ],
   "types": [
@@ -2674,6 +2828,60 @@
           {
             "name": "nav_before",
             "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "DevPrice",
+      "docs": [
+        "Devnet-only price for one feed, written by `authority` (the keeper) from public market data,",
+        "so v2 runs on devnet without a paid Pyth key. Read by `oracle::read_price` with the same age,",
+        "posting-slot and confidence checks as a Pyth update. The mainnet build never accepts it.",
+        "PDA: [\"devprice\", feed_id]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "feed_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "price",
+            "docs": [
+              "Same encoding as Pyth: value = price * 10^expo."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "conf",
+            "type": "u64"
+          },
+          {
+            "name": "expo",
+            "type": "i32"
+          },
+          {
+            "name": "publish_time",
+            "type": "i64"
+          },
+          {
+            "name": "posted_slot",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
           }
         ]
       }
