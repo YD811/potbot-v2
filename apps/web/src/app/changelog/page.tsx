@@ -13,8 +13,10 @@ const V2_TX = 'https://explorer.solana.com/tx/4Bnz5QZwc2R6oQ5rCG19efqbMYKdYaiEWr
 
 const ROWS: { k: string; before: string; after: string }[] = [
   { k: 'Deployed', before: 'Oct 12, 2026, devnet', after: 'Dec 8, 2026, devnet, new address' },
-  { k: 'Instructions', before: '18', after: '21' },
-  { k: 'Tests', before: '46', after: '54, on the mainnet and the devnet build' },
+  { k: 'Instructions', before: '18', after: '23 (two of them devnet-only)' },
+  { k: 'Tests', before: '46', after: '56, on the mainnet and the devnet build' },
+  { k: 'Prices on devnet', before: 'Pyth Hermes (now needs a paid key)', after: 'Our devnet oracle: CoinGecko and Jupiter, posted onchain before each transaction' },
+  { k: 'Prices on mainnet', before: 'Pyth', after: 'Pyth; the devnet oracle is compiled out of the mainnet build' },
   { k: 'Enter with', before: 'USDC', after: 'USDC' },
   { k: 'Exit to', before: 'The assets themselves, or USDC', after: 'The assets, USDC, or SOL' },
   { k: 'Exit to SOL', before: 'Not possible', after: 'Two routes: a minimum checked by the program against Pyth, or via USDC' },
@@ -28,6 +30,7 @@ const CHANGES = [
   { k: 'Dec 8', t: 'Exit straight into SOL', b: 'New exit_asset_open and exit_asset_close. The holder sets a minimum in SOL; the program prices the basket with Pyth, refuses anything below the minimum, and takes the 0.10% fee in SOL. Or the holder exits to USDC and swaps, whichever route is better.' },
   { k: 'Dec 8', t: 'Tokenized stocks', b: 'Baskets can hold Token-2022 assets. Listing checks every mint extension against an allowlist (metadata, scaled UI amount, pausable, permanent delegate, a transfer hook only while it is switched off). Anything else is refused.' },
   { k: 'Dec 8', t: 'Claims for blocked assets', b: 'If a stock issuer pauses its token or freezes an account, an exit still goes through: the holder gets everything else, and a claim account records the blocked part. claim_leg pays it once the asset moves again.' },
+  { k: 'Dec 9', t: 'Devnet prices without a paid key', b: 'Pyth now charges for its price service. On devnet the program reads its own price accounts, written from CoinGecko and Jupiter right before each transaction, with the same freshness and confidence checks as Pyth. The mainnet build does not contain this path.' },
   { k: 'Dec 8', t: 'Live on a new devnet address', b: 'v2 runs at GZFp…. v1.2 stays live at 7bUL…, so the build that was judged at Colosseum can still be checked.' },
 ]
 
