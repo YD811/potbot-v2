@@ -36,6 +36,9 @@ function safePubkey(s: string | null): PublicKey | null {
   }
 }
 
+/** Exit to SOL needs the program build with exit_asset_open/close; off until that build is deployed. */
+const EXIT_SOL_ENABLED = process.env.NEXT_PUBLIC_POT_INDEX_EXIT_SOL === '1'
+
 export default function PotPage() {
   const params = useParams<{ mint: string }>()
   const search = useSearchParams()
@@ -71,12 +74,13 @@ export default function PotPage() {
   }, [pot.data, publishTimes.data])
   const myShares = useMyIndexBalance(pot.data)
   const myUsdc = useMyUsdcBalance()
-  const { deposit, exit, exitUsdc, connected, pubkey } = usePotIndexActions()
+  const { deposit, exit, exitUsdc, exitSol, connected, pubkey } = usePotIndexActions()
 
   const [tab, setTab] = useState<'deposit' | 'exit'>('deposit')
   const [amount, setAmount] = useState('100')
   const [exitPct, setExitPct] = useState(100)
-  const [exitMode, setExitMode] = useState<'assets' | 'usdc'>('usdc')
+  const [exitMode, setExitMode] = useState<'assets' | 'usdc' | 'sol'>('usdc')
+  const [solRoute, setSolRoute] = useState<'program' | 'swap'>('program')
   const position = useWalletPosition(pot.data)
   const navHist = useNavHistory(pot.data?.indexMint.toBase58() ?? '', '7d')
   const nav7d = navHist.data?.stats?.change7d ?? null
@@ -284,6 +288,41 @@ export default function PotPage() {
                   <div className="mt-2 flex justify-between font-mono text-xs tabular-nums text-pot-muted"><span>Entry fee {ENTRY_FEE_BPS / 100}%</span><span>{(amountNum * ENTRY_FEE_BPS / 10_000).toFixed(2)} USDC</span></div>
                   {referrer && <div className="flex justify-between font-mono text-xs text-pot-muted"><span>Referred by</span><span>{referrer.toBase58().slice(0, 4)}…{referrer.toBase58().slice(-4)}</span></div>}
                 </div>
+                {exitPreview && exitMode === 'sol' && (() => {
+                  const sold = exitPreview.usdc + exitPreview.legs.filter((l) => l.symbol !== 'SOL').reduce((a, l) => a + l.usd, 0)
+                  const kept = exitPreview.legs.filter((l) => l.symbol === 'SOL').reduce((a, l) => a + l.usd, 0)
+                  const fee = sold * 0.001
+                  const net = kept + sold - fee
+                  return (
+                    <div>
+                      <div className="font-mono text-xs uppercase tracking-[0.14em] text-pot-muted">You receive</div>
+                      <div className="mt-1 font-mono text-3xl tabular-nums text-white">≈ ${net.toFixed(2)} <span className="text-lg text-pot-muted">in SOL</span></div>
+                      <div className="mt-2 flex justify-between font-mono text-xs tabular-nums text-pot-muted"><span>Conversion fee 0.10%</span><span>−${fee.toFixed(2)}</span></div>
+                      <div className="mt-3 flex gap-2 text-xs">
+                        {(['program', 'swap'] as const).map((r) => (
+                          <button
+                            key={r}
+                            type="button"
+                            onClick={() => setSolRoute(r)}
+                            className={`rounded-full border px-3 py-1 transition ${solRoute === r ? 'border-pot-accent text-white' : 'border-pot-border text-pot-muted hover:text-white'}`}
+                          >
+                            {r === 'program' ? 'Minimum in SOL' : 'Via USDC'}
+                          </button>
+                        ))}
+                      </div>
+                      <PnlLine position={position.data} shares={sharesInNum} valueUsd={net} />
+                      <details className="mt-2 text-sm text-pot-muted">
+                        <summary className="cursor-pointer select-none">Details</summary>
+                        <p className="mt-1">
+                          {solRoute === 'program'
+                            ? 'Your share is sold for SOL in the same transaction, and the program checks the SOL you get against the live price. SOL already in the Pot comes to you as is.'
+                            : 'Your share is sold for USDC with the onchain minimum, then the USDC is swapped to SOL in the same transaction. The last swap is protected by its own minimum.'}
+                          {stalePrices ? ' The market is closed and live prices are needed. Choose "The assets" meanwhile.' : ''}
+                        </p>
+                      </details>
+                    </div>
+                  )
+                })()}
                 {!connected ? (
                   <div className="[&>button]:!w-full [&>button]:!justify-center"><ConnectButton /></div>
                 ) : (
@@ -323,6 +362,13 @@ export default function PotPage() {
                   >
                     USDC
                   </button>
+                  {EXIT_SOL_ENABLED && <button
+                    type="button"
+                    onClick={() => setExitMode('sol')}
+                    className={`rounded-full border px-4 py-1.5 text-sm font-medium transition ${exitMode === 'sol' ? 'border-pot-accent bg-pot-accent text-pot-dark' : 'border-pot-border text-pot-muted hover:text-white'}`}
+                  >
+                    SOL
+                  </button>}
                   <button
                     type="button"
                     onClick={() => setExitMode('assets')}
@@ -395,10 +441,12 @@ export default function PotPage() {
                 <button
                   type="button"
                   className="btn-primary w-full"
-                  disabled={!connected || busy || sharesInNum <= 0 || sharesInNum > myShareNum + 1e-9 || (exitMode === 'usdc' && stalePrices)}
+                  disabled={!connected || busy || sharesInNum <= 0 || sharesInNum > myShareNum + 1e-9 || (exitMode !== 'assets' && stalePrices)}
                   onClick={() =>
                     exitMode === 'usdc'
                       ? run(() => exitUsdc(p, Math.floor(sharesInNum * 1e6)), `Redeemed ${sharesInNum.toFixed(4)} $${p.symbol} for USDC`)
+                      : exitMode === 'sol'
+                      ? run(() => exitSol(p, Math.floor(sharesInNum * 1e6), solRoute), `Redeemed ${sharesInNum.toFixed(4)} $${p.symbol} for SOL`)
                       : run(() => exit(p, Math.floor(sharesInNum * 1e6)), `Redeemed ${sharesInNum.toFixed(4)} $${p.symbol}`)
                   }
                 >

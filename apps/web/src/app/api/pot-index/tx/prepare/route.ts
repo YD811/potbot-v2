@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server'
 import { PACKET_DATA_SIZE, PublicKey, TransactionMessage, VersionedTransaction, type TransactionInstruction } from '@solana/web3.js'
-import { createBurnCheckedInstruction, getAssociatedTokenAddressSync } from '@solana/spl-token'
+import { createAssociatedTokenAccountIdempotentInstruction, createBurnCheckedInstruction, getAssociatedTokenAddressSync } from '@solana/spl-token'
 import registry from '@/lib/pot-index/assets.devnet.json'
-import { buildDeposit, buildExit, buildExitUsdcPair, fetchPot, fetchPotBalances, EXIT_FEE_BPS } from '@/lib/pot-index/client'
+import { buildDeposit, buildExit, buildExitAssetPair, buildExitUsdcPair, fetchPot, fetchPotBalances, EXIT_FEE_BPS } from '@/lib/pot-index/client'
+import { fetchHermesPrices } from '@/lib/pot-index/pyth-post'
 import {
   assertDevnet,
   buildHolderTx,
@@ -13,6 +14,7 @@ import {
   operatorConnection,
   operatorKeypair,
   potProgram,
+  priceAccountFor,
   quoteExitUsdc,
   refreshPrices,
   txSize,
@@ -23,13 +25,19 @@ import {
  *   { kind: 'deposit', wallet, mint, amountUsdc, referrer? }
  *   { kind: 'exit', wallet, mint, shares }          in kind
  *   { kind: 'exit-usdc', wallet, mint, shares }     sold to the devnet market maker
+ *   { kind: 'exit-sol', wallet, mint, shares, mode } paid out in SOL (devnet: the test SOL asset):
+ *       mode 'program' (default): exit_asset_open → sell → exit_asset_close, the program guarantees
+ *                                 the minimum in SOL;
+ *       mode 'swap':              exit_usdc_open → sell → exit_usdc_close → USDC→SOL swap, the
+ *                                 program guarantees the minimum in USDC, the last hop is guarded
+ *                                 by the swap's own minimum (Jupiter on mainnet).
  * Returns ONE transaction for the holder to sign (recent blockhash: about a minute to sign) and a token
  * for /tx/submit. See operator.server.ts for the why.
  */
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
-type Body = { kind?: string; wallet?: string; mint?: string; amountUsdc?: number; shares?: string | number; referrer?: string | null }
+type Body = { kind?: string; wallet?: string; mint?: string; amountUsdc?: number; shares?: string | number; referrer?: string | null; mode?: string }
 
 export async function POST(req: Request) {
   try {
@@ -45,7 +53,7 @@ export async function POST(req: Request) {
     const pot = await fetchPot(connection, mint)
     if (!pot) return NextResponse.json({ error: 'pot not found' }, { status: 404 })
     const program = potProgram(connection, wallet)
-    const feedIds = pot.legs.map((l) => l.feedId)
+    let feedIds = pot.legs.map((l) => l.feedId)
 
     let ixs: TransactionInstruction[]
     let summary: Record<string, string> = {}
@@ -80,6 +88,64 @@ export async function POST(req: Request) {
       })
       ixs = [...pre, open, ...sale, ...mmPayInstruction(op, wallet, usdcMint, payUsdc), close]
       summary = { payUsdc: payUsdc.toString() }
+    } else if (kind === 'exit-sol') {
+      const shares = BigInt(b.shares ?? 0)
+      if (shares <= 0n) return NextResponse.json({ error: 'shares' }, { status: 400 })
+      const mode = b.mode === 'swap' ? 'swap' : 'program'
+      const bal = await fetchPotBalances(connection, pot)
+      if (BigInt(bal.supply) < shares) return NextResponse.json({ error: 'shares exceed supply' }, { status: 400 })
+      const sol = registry.assets.SOL
+      const solMint = new PublicKey(sol.mint)
+      const { legOut, payUsdc } = await quoteExitUsdc(pot, bal, shares, EXIT_FEE_BPS)
+      const solPrice = (await fetchHermesPrices([sol.feedId]))[sol.feedId]?.price ?? 0
+      if (!(solPrice > 0)) return NextResponse.json({ error: 'no SOL price' }, { status: 503 })
+      const usdToLamports = (microUsd: bigint) => BigInt(Math.floor((Number(microUsd) / 1e6 / solPrice) * 10 ** sol.decimals))
+      const total = BigInt(bal.supply)
+      const cashOut =
+        shares === total ? BigInt(bal.cash) : ((BigInt(bal.cash) * shares) / total * BigInt(10_000 - EXIT_FEE_BPS)) / 10_000n
+      const priceUpdates = await refreshPrices(connection, op, [...feedIds, sol.feedId])
+      feedIds = [...feedIds, sol.feedId]
+      // Devnet "sale": the legs, the cash and test USDC are test tokens the market maker mints, so
+      // selling them to it is burning them; it pays by minting test SOL. Mainnet: Jupiter swaps.
+      const burn = (m: PublicKey, amount: bigint, decimals: number) =>
+        amount > 0n ? [createBurnCheckedInstruction(getAssociatedTokenAddressSync(m, wallet), m, wallet, amount, decimals)] : []
+      if (mode === 'program') {
+        const { pre, open, close } = await buildExitAssetPair(program, {
+          pot, user: wallet, usdcMint, treasury, payoutMint: solMint, payoutPriceUpdate: priceAccountFor(op, sol.feedId),
+          shares: Number(shares), minOut: 0, priceUpdates: priceUpdates.slice(0, pot.legs.length),
+        })
+        // The SOL leg (if any) is paid in kind and kept; everything else is sold for SOL at mid.
+        let sellUsd = cashOut
+        const sale: TransactionInstruction[] = [...burn(usdcMint, cashOut, 6)]
+        const prices = await fetchHermesPrices(pot.legs.map((l) => l.feedId))
+        pot.legs.forEach((l, i) => {
+          if (legOut[i] === 0n || l.mint.equals(solMint)) return
+          sale.push(...burn(l.mint, legOut[i], l.decimals))
+          sellUsd += BigInt(Math.floor((Number(legOut[i]) / 10 ** l.decimals) * (prices[l.feedId]?.price ?? 0) * 1e6))
+        })
+        const paySol = usdToLamports(sellUsd)
+        ixs = [...pre, open, ...sale, ...mmPayInstruction(op, wallet, solMint, paySol), close]
+        summary = { paySol: paySol.toString(), mode }
+      } else {
+        const { pre, open, close } = await buildExitUsdcPair(program, {
+          pot, user: wallet, usdcMint, treasury, shares: Number(shares), minUsdcOut: 0, priceUpdates: priceUpdates.slice(0, pot.legs.length),
+        })
+        const sale: TransactionInstruction[] = []
+        pot.legs.forEach((l, i) => sale.push(...burn(l.mint, legOut[i], l.decimals)))
+        // After close the holder has cash + sale − conversion fee (≤ 0.10% of the sale): swap that
+        // much USDC to SOL, leaving at most a few micro-USDC of dust.
+        const hop = cashOut + payUsdc - (payUsdc + 999n) / 1000n - 1n
+        const paySol = hop > 0n ? usdToLamports(hop) : 0n
+        const solAta = getAssociatedTokenAddressSync(solMint, wallet)
+        ixs = [
+          ...pre,
+          createAssociatedTokenAccountIdempotentInstruction(wallet, solAta, wallet, solMint),
+          open, ...sale, ...mmPayInstruction(op, wallet, usdcMint, payUsdc), close,
+          ...(hop > 0n ? burn(usdcMint, hop, 6) : []),
+          ...mmPayInstruction(op, wallet, solMint, paySol),
+        ]
+        summary = { paySol: paySol.toString(), mode }
+      }
     } else return NextResponse.json({ error: 'kind' }, { status: 400 })
 
     // The holder pays the rent of its new token accounts (security.md, O1). The creations ride in
