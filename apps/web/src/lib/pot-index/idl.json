@@ -1,5 +1,5 @@
 {
-  "address": "7bULMGNu443EVE48Cmfp42rvAaW2CJbKLv8fsPZBSRsV",
+  "address": "GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK",
   "metadata": {
     "name": "pot_index",
     "version": "0.1.0",
@@ -1165,7 +1165,7 @@
         },
         {
           "name": "program",
-          "address": "7bULMGNu443EVE48Cmfp42rvAaW2CJbKLv8fsPZBSRsV"
+          "address": "GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK"
         },
         {
           "name": "program_data"
