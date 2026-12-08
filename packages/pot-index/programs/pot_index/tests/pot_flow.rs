@@ -578,7 +578,7 @@ fn substituted_accounts_are_refused() {
     let foreign = set_ata(&mut w.svm, &w.sol, &w.keeper.pubkey(), 1_000_000_000);
     let mut d = deposit_ix(&w, &k, 100_000_000, 0, false);
     let n = d.accounts.len();
-    d.accounts[n - 4] = AccountMeta::new_readonly(foreign, false);
+    d.accounts[n - 6] = AccountMeta::new_readonly(foreign, false);
     let err = send(&mut w.svm, &[d], &w.user, &[]).unwrap_err();
     assert!(err.contains("VaultMismatch"), "{err}");
 
@@ -836,8 +836,10 @@ fn partially_verified_price_is_refused() {
 
 /// F8: a mint with a freeze authority cannot be listed, since a frozen leg vault would block
 /// every exit.
+/// v2: a freezable mint can be listed (a frozen leg becomes a claim on exit, see token2022.rs);
+/// the issuer's power is recorded in the asset's flags for disclosure.
 #[test]
-fn freezable_mint_cannot_be_registered() {
+fn freezable_mint_is_listed_with_its_flag() {
     let mut w = setup();
     let mint = set_mint(&mut w.svm, 9);
     let mut acc = w.svm.get_account(&mint).unwrap();
@@ -856,6 +858,8 @@ fn freezable_mint_cannot_be_registered() {
         },
         vec![],
     );
-    let err = send(&mut w.svm, &[i], &w.admin, &[]).unwrap_err();
-    assert!(err.contains("FreezableMint"), "{err}");
+    send(&mut w.svm, &[i], &w.admin, &[]).unwrap();
+    let a = read_asset(&w, &mint);
+    assert_eq!(a.token_program, TOKEN);
+    assert_eq!(a.flags, pot_index::constants::ASSET_FLAG_FREEZABLE);
 }

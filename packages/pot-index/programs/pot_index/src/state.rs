@@ -33,6 +33,11 @@ pub struct AssetConfig {
     pub decimals: u8,
     pub enabled: bool,
     pub bump: u8,
+    /// Token program that owns the mint: classic SPL Token or Token-2022.
+    pub token_program: Pubkey,
+    /// What the mint's issuer can do, read from its Token-2022 extensions at registration
+    /// (`ASSET_FLAG_*`). Disclosure for clients; the program re-reads the mint where it matters.
+    pub flags: u8,
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, InitSpace, Debug, PartialEq, Eq)]
@@ -43,6 +48,10 @@ pub struct Leg {
     pub feed_id: [u8; 32],
     pub weight_bps: u16,
     pub decimals: u8,
+    /// Tokens of this leg still in the vault but owed to holders who exited while the leg could not
+    /// be moved (issuer pause or freeze). They belong to those holders: NAV and every later exit
+    /// count `vault.amount - claimed` only. Paid out by `claim_leg`.
+    pub claimed: u64,
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, InitSpace, Debug, Default, PartialEq, Eq)]
@@ -96,4 +105,16 @@ impl Pot {
     pub fn leg(&self, idx: u8) -> Option<&Leg> {
         self.legs.get(idx as usize)
     }
+}
+
+/// What one holder is owed of one leg after exiting while that leg could not be moved.
+/// PDA: ["claim", pot, owner, mint].
+#[account]
+#[derive(InitSpace)]
+pub struct LegClaim {
+    pub pot: Pubkey,
+    pub owner: Pubkey,
+    pub mint: Pubkey,
+    pub amount: u64,
+    pub bump: u8,
 }

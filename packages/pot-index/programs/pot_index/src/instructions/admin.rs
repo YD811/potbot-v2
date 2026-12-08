@@ -1,8 +1,8 @@
 use anchor_lang::prelude::*;
 use anchor_lang::system_program::{self, Transfer};
-use anchor_spl::token::Mint;
+use anchor_spl::{token::Mint, token_interface::Mint as AnyMint};
 
-use crate::{constants::*, errors::PotError, oracle, program::PotIndex, state::*};
+use crate::{constants::*, errors::PotError, oracle, program::PotIndex, state::*, token_util};
 
 /// Shared by `init_config` and `set_config` so the bounds cannot drift apart.
 fn validate_price_age(secs: u64) -> Result<()> {
@@ -172,7 +172,8 @@ pub struct RegisterAsset<'info> {
     pub admin: Signer<'info>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump, has_one = admin @ PotError::Unauthorized)]
     pub config: Account<'info, Config>,
-    pub mint: Account<'info, Mint>,
+    /// Classic SPL Token or Token-2022; extensions are vetted in the handler.
+    pub mint: InterfaceAccount<'info, AnyMint>,
     /// CHECK: a Pyth `PriceUpdateV2` for `feed_id`; owner, feed id, age and confidence are
     /// checked by `oracle::read_price` in the handler.
     pub price_update: UncheckedAccount<'info>,
@@ -191,9 +192,12 @@ pub fn handle_register_asset(ctx: Context<RegisterAsset>, feed_id: [u8; 32]) -> 
     // The cash currency can never be a leg: its vault would be the Pot's cash vault and NAV / exit
     // would count it twice. (Review F5.)
     require_keys_neq!(ctx.accounts.mint.key(), ctx.accounts.config.usdc_mint, PotError::InvalidLeg);
-    // A freeze on any leg vault would block every exit, since exits pay every leg (review F8). v1
-    // lists only assets nobody can freeze; freezable ones need a product whose exit can skip a leg.
-    require!(ctx.accounts.mint.freeze_authority.is_none(), PotError::FreezableMint);
+    // Issuer powers: classic freeze authority, or Token-2022 extensions (tokenized stocks). Only a
+    // vetted set of extensions is accepted (token_util::check_mint_extensions). A freeze or pause
+    // no longer blocks exits: the in-kind exit turns a blocked leg's share into a claim (review F8,
+    // v2), so freezable mints can be listed; their powers are recorded in `flags` for disclosure.
+    let mint_info = ctx.accounts.mint.to_account_info();
+    let flags = token_util::check_mint_extensions(&mint_info)?;
     // The feed must have a live price now. A mistyped or unentitled feed id would otherwise surface
     // only at the first deposit, after a creator has finalized a Pot whose legs cannot change.
     // This proves the feed exists, not that it prices this mint (review F2).
@@ -209,6 +213,8 @@ pub fn handle_register_asset(ctx: Context<RegisterAsset>, feed_id: [u8; 32]) -> 
     a.decimals = ctx.accounts.mint.decimals;
     a.enabled = true;
     a.bump = ctx.bumps.asset;
+    a.token_program = *mint_info.owner;
+    a.flags = flags;
     emit!(AssetRegistered { mint: a.mint, feed_id });
     Ok(())
 }

@@ -29,7 +29,7 @@ use anchor_lang::{
 };
 use anchor_spl::token::{self, Burn, Mint, Token, TokenAccount, TransferChecked};
 
-use crate::{constants::*, errors::PotError, oracle, state::*};
+use crate::{constants::*, errors::PotError, oracle, state::*, token_util};
 
 /// remaining_accounts: for each leg i, in order: `[vault_i, pyth_price_update_i, user_ata_i, mint_i]`
 /// (same as `exit_usdc_open`).
@@ -68,6 +68,9 @@ pub struct ExitAssetOpen<'info> {
     #[account(mut, token::mint = payout_mint, token::authority = user)]
     pub user_payout: Account<'info, TokenAccount>,
     pub token_program: Program<'info, Token>,
+    /// CHECK: Token-2022, needed in the transaction only when a leg is a Token-2022 mint; the
+    /// program invoked for a leg is always its mint's owner (token_util::transfer).
+    pub token_2022_program: Option<UncheckedAccount<'info>>,
     /// CHECK: the Instructions sysvar, address-checked.
     #[account(address = anchor_lang::compat::solana_instructions_sysvar::ID)]
     pub instructions: UncheckedAccount<'info>,
@@ -135,7 +138,13 @@ pub fn handle_exit_asset_open<'info>(
 
     // --- Prices: every leg (price − conf for what the holder sells) and the payout asset.
     let price_accounts: Vec<AccountInfo<'info>> = (0..pot.legs.len())
-        .flat_map(|i| [ctx.remaining_accounts[i * 4].clone(), ctx.remaining_accounts[i * 4 + 1].clone()])
+        .flat_map(|i| {
+            [
+                ctx.remaining_accounts[i * 4].clone(),
+                ctx.remaining_accounts[i * 4 + 1].clone(),
+                ctx.remaining_accounts[i * 4 + 3].clone(),
+            ]
+        })
         .collect();
     let legs = oracle::snapshot_legs(pot, &price_accounts, &clock, config.max_price_age_secs)?;
     let (p_price, p_conf, p_expo) = oracle::read_price(
@@ -195,7 +204,10 @@ pub fn handle_exit_asset_open<'info>(
         if out == 0 {
             continue;
         }
-        let user_ata = Account::<TokenAccount>::try_from(user_info)?;
+        // A leg the issuer has made immovable cannot be sold here: the holder exits in kind
+        // (`exit`), where that leg's share becomes a claim.
+        require!(!token_util::leg_blocked(mint_info, vault_info, Some(user_info))?, PotError::LegBlocked);
+        let user_ata = token_util::token_account_of(user_info)?;
         require_keys_eq!(user_ata.mint, leg.mint, PotError::TokenMintMismatch);
         require_keys_eq!(user_ata.owner, user_key, PotError::TokenOwnerMismatch);
         require_keys_eq!(mint_info.key(), leg.mint, PotError::TokenMintMismatch);
@@ -203,23 +215,10 @@ pub fn handle_exit_asset_open<'info>(
             payout_in_kind = payout_in_kind.checked_add(out).ok_or(PotError::MathOverflow)?;
         } else {
             value_to_convert = value_to_convert
-                .checked_add(oracle::token_value_usd(out, leg.decimals, legs[i].price_lo, legs[i].expo)?)
+                .checked_add(legs[i].value_of(out, legs[i].price_lo)?)
                 .ok_or(PotError::MathOverflow)?;
         }
-        token::transfer_checked(
-            CpiContext::new_with_signer(
-                ctx.accounts.token_program.key(),
-                TransferChecked {
-                    from: vault_info.clone(),
-                    mint: mint_info.clone(),
-                    to: user_info.clone(),
-                    authority: pot.to_account_info(),
-                },
-                signer,
-            ),
-            out,
-            leg.decimals,
-        )?;
+        token_util::transfer(mint_info, vault_info, user_info, &pot.to_account_info(), signer, out, leg.decimals)?;
     }
 
     // 4. Minimum payout the sale must produce, in payout base units.

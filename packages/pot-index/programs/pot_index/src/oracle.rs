@@ -1,10 +1,9 @@
 //! NAV math: Pyth prices → micro-USD values, with staleness and confidence checks.
 
 use anchor_lang::prelude::*;
-use anchor_spl::token::TokenAccount;
 use pyth_solana_receiver_sdk::price_update::PriceUpdateV2;
 
-use crate::{constants::*, errors::PotError, state::Pot};
+use crate::{constants::*, errors::PotError, state::Pot, token_util};
 
 /// A priced non-cash leg, read from remaining accounts.
 #[derive(Clone, Copy, Debug)]
@@ -18,8 +17,34 @@ pub struct LegSnapshot {
     pub price_lo: i64,
     pub expo: i32,
     pub decimals: u8,
+    /// Issuer multiplier (Token-2022 ScaledUiAmount) in `SCALE_ONE` units; `SCALE_ONE` otherwise.
+    pub scale: u128,
     /// Conservative value of `amount` in micro-USD (at `price_hi`).
     pub value_usd: u128,
+}
+
+impl LegSnapshot {
+    /// Value of `amount` raw units of this leg at `price`, multiplier applied.
+    pub fn value_of(&self, amount: u64, price: i64) -> Result<u128> {
+        scaled_value_usd(amount, self.decimals, price, self.expo, self.scale)
+    }
+    /// Raw units of this leg worth `value_usd` at `price`, multiplier applied.
+    pub fn amount_for(&self, value_usd: u128, price: i64) -> Result<u64> {
+        let unscaled = value_usd
+            .checked_mul(SCALE_ONE)
+            .ok_or(PotError::MathOverflow)?
+            / self.scale;
+        usd_to_token_amount(unscaled, self.decimals, price, self.expo)
+    }
+}
+
+/// `token_value_usd` with an issuer multiplier (`SCALE_ONE` = 1.0). Rounds down.
+pub fn scaled_value_usd(amount: u64, decimals: u8, price: i64, expo: i32, scale: u128) -> Result<u128> {
+    let v = token_value_usd(amount, decimals, price, expo)?;
+    if scale == SCALE_ONE {
+        return Ok(v);
+    }
+    Ok(v.checked_mul(scale).ok_or(PotError::MathOverflow)? / SCALE_ONE)
 }
 
 /// Convert `amount` of a token with `decimals` at Pyth `price * 10^expo` to micro-USD.
@@ -82,9 +107,11 @@ pub fn read_price(
     Ok((p.price, p.conf, p.exponent))
 }
 
-/// Walk `remaining` as `[vault_i, price_update_i]` pairs in leg order and price every leg.
-/// Every vault key is checked against the Pot; every price account is checked for owner,
-/// feed id, age and confidence. Nothing here is trusted from the client.
+/// Walk `remaining` as `[vault_i, price_update_i, mint_i]` triples in leg order and price every leg.
+/// Every vault and mint key is checked against the Pot; every price account is checked for owner,
+/// feed id, age and confidence. The balance used is `vault.amount - leg.claimed`: tokens owed to
+/// holders who exited while the leg was blocked are not the Pot's. The mint is read for the
+/// Token-2022 ScaledUiAmount multiplier. Nothing here is trusted from the client.
 pub fn snapshot_legs<'info>(
     pot: &Pot,
     remaining: &[AccountInfo<'info>],
@@ -92,33 +119,36 @@ pub fn snapshot_legs<'info>(
     max_age_secs: u64,
 ) -> Result<Vec<LegSnapshot>> {
     require!(
-        remaining.len() == pot.legs.len() * 2,
+        remaining.len() == pot.legs.len() * 3,
         PotError::RemainingAccountsMismatch
     );
     let mut out = Vec::with_capacity(pot.legs.len());
     for (i, leg) in pot.legs.iter().enumerate() {
-        let vault_info = &remaining[i * 2];
-        let price_info = &remaining[i * 2 + 1];
+        let vault_info = &remaining[i * 3];
+        let price_info = &remaining[i * 3 + 1];
+        let mint_info = &remaining[i * 3 + 2];
         require_keys_eq!(vault_info.key(), leg.vault, PotError::VaultMismatch);
-        require_keys_eq!(*vault_info.owner, anchor_spl::token::ID, PotError::TokenOwnerMismatch);
-        let vault = {
-            let data = vault_info.try_borrow_data()?;
-            TokenAccount::try_deserialize(&mut &data[..])?
-        };
+        require_keys_eq!(mint_info.key(), leg.mint, PotError::TokenMintMismatch);
+        let program = token_util::token_program_of(mint_info)?;
+        require_keys_eq!(*vault_info.owner, program, PotError::TokenOwnerMismatch);
+        let vault = token_util::token_account_of(vault_info)?;
         require_keys_eq!(vault.mint, leg.mint, PotError::TokenMintMismatch);
+        let amount = vault.amount.saturating_sub(leg.claimed);
+        let scale = token_util::mint_scale(mint_info, clock.unix_timestamp)?;
         let (price, conf, expo) = read_price(price_info, &leg.feed_id, clock, max_age_secs)?;
         let conf_i = i64::try_from(conf).map_err(|_| PotError::MathOverflow)?;
         let price_hi = price.checked_add(conf_i).ok_or(PotError::MathOverflow)?;
         let price_lo = price.checked_sub(conf_i).ok_or(PotError::MathOverflow)?;
         require!(price_lo > 0, PotError::NonPositivePrice);
-        let value_usd = token_value_usd(vault.amount, leg.decimals, price_hi, expo)?;
+        let value_usd = scaled_value_usd(amount, leg.decimals, price_hi, expo, scale)?;
         out.push(LegSnapshot {
-            amount: vault.amount,
+            amount,
             price,
             price_hi,
             price_lo,
             expo,
             decimals: leg.decimals,
+            scale,
             value_usd,
         });
     }

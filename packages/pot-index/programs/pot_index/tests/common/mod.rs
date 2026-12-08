@@ -11,7 +11,7 @@ pub use {
     litesvm::LiteSVM,
     pot_index::{
         constants::{ASSET_SEED, CONFIG_SEED, PENDING_ADMIN_TTL_SLOTS, POT_SEED, USDC_MINT},
-        state::{AssetConfig, Config, Pot},
+        state::{AssetConfig, Config, LegClaim, Pot},
     },
     pyth_solana_receiver_sdk::price_update::{PriceFeedMessage, PriceUpdateV2, VerificationLevel},
     solana_account::Account as RawAccount,
@@ -324,8 +324,10 @@ pub fn price_remaining(w: &World, k: &PotKeys) -> Vec<AccountMeta> {
     vec![
         AccountMeta::new_readonly(k.sol_vault, false),
         AccountMeta::new_readonly(w.sol_price, false),
+        AccountMeta::new_readonly(w.sol, false),
         AccountMeta::new_readonly(k.jup_vault, false),
         AccountMeta::new_readonly(w.jup_price, false),
+        AccountMeta::new_readonly(w.jup, false),
     ]
 }
 
@@ -372,6 +374,8 @@ pub fn exit_ix_for(w: &World, k: &PotKeys, user: &Pubkey, shares: u64, min_usdc_
             cash_vault: k.cash_vault,
             user_usdc: ata(&user, &w.usdc),
             token_program: TOKEN,
+            token_2022_program: None,
+            system_program: SYSTEM,
         },
         vec![
             AccountMeta::new(k.sol_vault, false),
@@ -404,6 +408,7 @@ pub fn open_ix(w: &World, k: &PotKeys, leg_out: u8, leg_in: u8, amount_out: u64)
             keeper_out_ata: ata(&keeper, &out_mint),
             in_vault,
             token_program: TOKEN,
+            token_2022_program: None,
             instructions: INSTRUCTIONS_SYSVAR,
         },
         price_remaining(w, k),
@@ -433,6 +438,7 @@ pub fn exit_usdc_open_ix(w: &World, k: &PotKeys, shares: u64, min_usdc_out: u64)
             cash_vault: k.cash_vault,
             user_usdc: ata(&user, &w.usdc),
             token_program: TOKEN,
+            token_2022_program: None,
             instructions: INSTRUCTIONS_SYSVAR,
         },
         vec![
@@ -669,6 +675,7 @@ pub fn exit_asset_open_ix(
             payout_price_update: payout_price,
             user_payout,
             token_program: TOKEN,
+            token_2022_program: None,
             instructions: INSTRUCTIONS_SYSVAR,
         },
         vec![
@@ -698,4 +705,9 @@ pub fn exit_asset_close_ix(w: &World, k: &PotKeys, payout_mint: Pubkey, user_pay
         },
         vec![],
     )
+}
+
+pub fn read_asset(w: &World, mint: &Pubkey) -> AssetConfig {
+    let acc = w.svm.get_account(&pda(&[ASSET_SEED, mint.as_ref()])).unwrap();
+    AssetConfig::try_deserialize(&mut &acc.data[..]).unwrap()
 }
