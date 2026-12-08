@@ -186,7 +186,7 @@ export default async function LongTailPage() {
           <li>Pot analytics (<Link href="/portfolios/Pot6gaQTW8NeMckGDWg4MRGvMaq5QNYimj1xRwQKVka#analytics" className="underline">example</Link>): each POTfolio&apos;s legs priced on CoinGecko market data, with weights, recent moves and price history.</li>
           <li>This page, the API at <span className="font-mono text-xs">/api/garden</span> and the tests behind both.</li>
         </ul>
-        <p className="mt-3">Already existed before December: PotBot&apos;s Solana program, POTfolios and BAG. The old Garden mode of potbot.fun is a separate, earlier feature; Solana Garden reuses only its visual style.</p>
+        <p className="mt-3">Already existed before December: PotBot&apos;s Solana program, POTfolios and BAG. The old Garden mode of potbot.fun is a separate, earlier feature; Solana Garden reuses only its visual style. What changed in the POTfolio program itself, v1.2 next to v2: <Link href="/changelog" className="underline">/changelog</Link>.</p>
       </Section>
 
       <Section title="Honest limits">
