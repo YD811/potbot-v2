@@ -1,0 +1,118 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { capWeights, conditionFor, dailyPotSeries, rawStage, stageProgress, stageWithHysteresis, weightedChange, plantImage } from './state'
+import { buildPots, buildTreasury, gardenNote, type MarketRow } from './build'
+import { POTS } from './config'
+import { buildLiveGarden } from './garden.server'
+
+test('raw stage thresholds', () => {
+  assert.equal(rawStage(10e6), 1)
+  assert.equal(rawStage(50e6), 2)
+  assert.equal(rawStage(300e6), 3)
+  assert.equal(rawStage(1e9), 4)
+  assert.equal(rawStage(6e9), 5)
+  assert.equal(rawStage(30e9), 6)
+})
+
+test('stage goes up only after 3 days above the next floor', () => {
+  assert.equal(stageWithHysteresis([900e6, 1.1e9, 1.1e9]), 3)
+  assert.equal(stageWithHysteresis([900e6, 1.1e9, 1.1e9, 1.1e9]), 4)
+  assert.equal(stageWithHysteresis([900e6, 1.1e9, 0.95e9, 1.1e9, 1.1e9]), 3)
+})
+
+test('stage drops only after 3 days 10% below its floor', () => {
+  assert.equal(stageWithHysteresis([1.2e9, 0.95e9, 0.95e9, 0.95e9]), 4)
+  assert.equal(stageWithHysteresis([1.2e9, 0.85e9, 0.85e9, 0.85e9]), 3)
+})
+
+test('conditions: wilting first, then rising, frozen, healthy', () => {
+  assert.equal(conditionFor(-0.12, 0.01).condition, 'wilting')
+  assert.equal(conditionFor(0.2, 0.0).condition, 'rising')
+  assert.equal(conditionFor(0.03, 0.02).condition, 'frozen')
+  assert.equal(conditionFor(0.06, 0.09).condition, 'healthy')
+  assert.equal(conditionFor(-0.05, -0.08).condition, 'healthy')
+  assert.equal(conditionFor(null, null).condition, 'healthy')
+})
+
+test('weights are capped at 40% and sum to 1', () => {
+  const w = capWeights([900, 50, 30, 20])
+  assert.ok(Math.abs(w.reduce((a, b) => a + b, 0) - 1) < 1e-9)
+  assert.ok(w[0] <= 0.4 + 1e-9)
+  assert.ok(w[1] > w[2] && w[2] > w[3])
+})
+
+test('weighted change ignores tokens without data', () => {
+  assert.equal(weightedChange([100, 100], [0.1, null]), 0.1)
+  assert.equal(weightedChange([100], [null]), null)
+})
+
+test('daily series rescales market cap with the price sparkline', () => {
+  const spark = Array.from({ length: 169 }, (_, i) => 1 + i / 168) // price 1 -> 2 over 7 days
+  const d = dailyPotSeries([{ marketCapUsd: 200, sparkline: spark }])
+  assert.equal(d.length, 8)
+  assert.ok(Math.abs(d[0] - 100) < 1e-9)
+  assert.equal(d[7], 200)
+})
+
+test('progress and art fallback', () => {
+  assert.equal(stageProgress(6, 99e9), 1)
+  assert.ok(Math.abs(stageProgress(4, 3e9) - 0.5) < 1e-9)
+  assert.deepEqual(plantImage(4, 'frozen', new Set(['stage-4-frozen'])), { src: '/garden-v1/stage-4-frozen.webp', effect: null })
+  assert.deepEqual(plantImage(2, 'frozen', new Set()), { src: '/garden-v1/stage-2-healthy.webp', effect: 'frozen' })
+})
+
+const row = (id: string, mcap: number, p7: number, p14: number): MarketRow => ({
+  id, symbol: id, name: id, market_cap: mcap, total_volume: 1e6,
+  price_change_percentage_7d_in_currency: p7, price_change_percentage_14d_in_currency: p14,
+})
+
+test('one primary bed per token, stablecoins excluded, too few tokens = nodata', () => {
+  const memesCat = POTS[0].categories[0]
+  const aiCat = POTS[1].categories[0]
+  const rows = [row('bonk', 2e9, 20, 30), row('wif', 1e9, 20, 30), row('popcat', 3e8, 20, 30), row('aiboth', 5e8, 0, 0), row('usdc', 9e9, 0, 0)]
+  const cats = new Map([[memesCat, new Set(['bonk', 'wif', 'popcat', 'aiboth', 'usdc'])], [aiCat, new Set(['aiboth'])]])
+  const resolved = new Map<string, string | null>(POTS.map(p => [p.id, p.id === 'memes' ? memesCat : p.id === 'ai' ? aiCat : null]))
+  const pots = buildPots(rows, cats, resolved, new Set(['usdc']))
+  const memes = pots.find(p => p.id === 'memes')!
+  const ai = pots.find(p => p.id === 'ai')!
+  assert.equal(memes.status, 'ok')
+  assert.deepEqual(memes.members.map(m => m.id), ['bonk', 'wif', 'aiboth', 'popcat'])
+  assert.equal(memes.condition, 'rising')
+  assert.equal(ai.status, 'nodata')
+  assert.equal(ai.members.length, 0)
+  assert.ok(gardenNote(pots)[0].startsWith('Memes leads'))
+})
+
+test('treasury uses holdings value and SOL momentum', () => {
+  const t = buildTreasury({ total_holdings: 1e7, total_value_usd: 2e9, companies: [{ name: 'A', total_holdings: 5e6 }] }, row('solana', 1e11, -15, -20))!
+  assert.equal(t.stage, 4)
+  assert.equal(t.condition, 'wilting')
+  assert.equal(t.top[0].name, 'A')
+  assert.equal(buildTreasury({}, undefined), null)
+})
+
+test('live builder: resolves categories, makes the expected calls, keeps the key in a header', async () => {
+  process.env.COINGECKO_PRO_API_KEY = 'test-key'
+  const calls: string[] = []
+  const fake = (async (url: string, init: RequestInit) => {
+    calls.push(url)
+    assert.equal((init.headers as Record<string, string>)['x-cg-pro-api-key'], 'test-key')
+    assert.ok(!url.includes('test-key'))
+    const u = new URL(url)
+    const json = (v: unknown) => new Response(JSON.stringify(v), { status: 200 })
+    if (u.pathname.endsWith('/coins/categories/list')) return json([{ category_id: 'solana-ecosystem' }, { category_id: 'solana-meme-coins' }, { category_id: 'stablecoins' }])
+    if (u.pathname.endsWith('/public_treasury/solana')) return json({ total_holdings: 1e6, total_value_usd: 2e8, companies: [] })
+    const cat = u.searchParams.get('category')
+    if (cat === 'solana-ecosystem') return json(u.searchParams.get('page') === '1' ? [row('solana', 1e11, 1, 2), row('bonk', 2e9, 1, 2), row('wif', 1e9, 1, 2), row('popcat', 3e8, 1, 2)] : [])
+    if (cat === 'solana-meme-coins') return json([row('bonk', 0, 0, 0), row('wif', 0, 0, 0), row('popcat', 0, 0, 0)])
+    if (cat === 'stablecoins') return json([row('usdc', 1, 0, 0)])
+    return json([])
+  }) as unknown as typeof fetch
+  const g = await buildLiveGarden(fake)
+  assert.equal(g.mode, 'live')
+  assert.equal(g.pots.find(p => p.id === 'memes')!.status, 'ok')
+  assert.equal(g.pots.find(p => p.id === 'memes')!.condition, 'frozen')
+  assert.ok(g.warnings.some(w => w.includes('AI')))
+  assert.ok(g.treasury)
+  assert.ok(calls.length <= 20)
+})
