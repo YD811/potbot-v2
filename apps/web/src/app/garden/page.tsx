@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { PageHeader } from '@/components/PageHeader'
 import { SolanaGarden } from '@/components/garden/SolanaGarden'
 import { getGarden } from '@/lib/garden/garden.server'
@@ -26,6 +27,10 @@ export default async function GardenPage() {
         title="Which Solana narratives are blooming?"
         lede="Every narrative is a Pot of its top Solana tokens, drawn as a plant. The bigger the plant, the bigger the market cap. Its condition shows what that market cap did lately."
       />
+      <p className="-mt-4 mb-6 text-sm text-pot-muted">
+        Built for the CoinGecko × Superteam Long Tail hackathon.{' '}
+        <Link href="/long-tail" className="text-pot-accent underline">How every plant is decided</Link>
+      </p>
       <SolanaGarden garden={garden} error={error} />
     </div>
   )
