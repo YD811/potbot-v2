@@ -5,7 +5,7 @@ Anchor 1.2 workspace; the legacy `pot_vault` program in `packages/program` is un
 
 ## What it does
 
-A **Pot** is a non-custodial basket of Solana assets with fixed target weights.
+A **Pot** is a non-custodial basket of Solana assets with fixed target weights. Legs may be classic SPL tokens or Token-2022 tokenized stocks (xStocks extension set; see decision 22 in `docs/potfolio/decisions.md`).
 
 | Action | Who | What happens |
 | --- | --- | --- |
@@ -14,6 +14,7 @@ A **Pot** is a non-custodial basket of Solana assets with fixed target weights.
 | `exit(shares, min_usdc_out)` | holder | Burn index tokens, receive a pro-rata share of **every** leg in kind. 0.50% stays in the Pot for the remaining holders; the last holder (burning the whole supply) pays none. Never pausable, needs no oracle. |
 | `exit_usdc_open(shares, min_usdc_out)` + `exit_usdc_close` | holder | Same burn and in-kind payout, then the holder sells the legs in the SAME transaction (Jupiter on mainnet, devnet market maker here). `open` records the minimum USDC the sale must produce (Pyth price − conf, minus `slippage_bps`, minus the 0.10% conversion fee) and requires a matching `close`; `close` checks the holder's USDC grew by at least that and pays the conversion fee to the treasury. Under-delivery reverts everything. |
 | `exit_asset_open(shares, min_out)` + `exit_asset_close` | holder | Exit into one allowlisted asset (SOL via wSOL). Same flash-exit pattern; the minimum is priced by Pyth in the payout asset (price + conf), the 0.10% conversion fee is paid in it, and a leg that already is the payout asset is paid in kind and not charged. |
+| `claim_leg` | holder | Pays out a `LegClaim`: when a leg could not move at exit time (issuer pause, freeze or transfer hook), the in-kind exit records the holder's share of that leg instead of failing; it is paid here once the leg moves again. |
 | `rebalance_open` + `rebalance_close` | anyone (keeper) | Same-transaction "flash trade" bounded on-chain: only overweight → underweight, never past target, ≤ `max_trade_bps` of NAV, received ≥ Pyth value × (1 − `slippage_bps`). `rebalance_open` introspects the transaction and refuses unless a matching `rebalance_close` follows. Deploying cash (a fresh deposit) has no cooldown, so one deposit is allocated leg by leg in one wallet prompt; asset→asset rotations keep the ~1 minute cooldown. |
 | `set_pot_params` | creator | Pause deposits, change the deposit cap. Weights are immutable. |
 | `init_config`, `set_config`, `accept_admin`, `register_asset`, `update_asset` | admin | Protocol settings, two-step admin transfer, and the asset allowlist (mint + Pyth feed id). `init_config` only by the program upgrade authority; `register_asset` / `update_asset` need a live price for the feed. |

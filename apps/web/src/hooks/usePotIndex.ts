@@ -341,7 +341,7 @@ export function usePotIndexActions() {
    * holder signs in the same prompt and pays for. See operator.server.ts.
    */
   const viaOperator = useCallback(
-    async (kind: 'deposit' | 'exit' | 'exit-usdc' | 'exit-sol', body: Record<string, unknown>) => {
+    async (kind: 'deposit' | 'exit' | 'exit-usdc' | 'exit-sol' | 'claim', body: Record<string, unknown>) => {
       if (!wallet || !pubkey) throw new Error('Connect a wallet first')
       // Two attempts: if the wallet prompt outlived the blockhash, rebuild once and ask again.
       for (let attempt = 0; attempt < 2; attempt++) {
@@ -419,7 +419,16 @@ export function usePotIndexActions() {
     [viaOperator],
   )
 
-  return { createPot, deposit, exit, exitUsdc, exitSol, connected: !!pubkey, pubkey }
+  /** Pay out a claim on a leg the issuer had paused or frozen when the holder exited. */
+  const claimLeg = useCallback(
+    async (pot: PotView, legMint: PublicKey) => {
+      const res = await viaOperator('claim', { mint: pot.indexMint.toBase58(), legMint: legMint.toBase58() })
+      return res.sig!
+    },
+    [viaOperator],
+  )
+
+  return { createPot, deposit, exit, exitUsdc, exitSol, claimLeg, connected: !!pubkey, pubkey }
 }
 
 export { assetByMint, POT_INDEX_ASSETS, POT_INDEX_SETTINGS }
