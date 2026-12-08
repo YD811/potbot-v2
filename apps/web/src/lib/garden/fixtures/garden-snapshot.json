@@ -1,0 +1,9 @@
+{
+  "mode": "snapshot",
+  "observedAt": "1970-01-01T00:00:00Z",
+  "servedAt": "1970-01-01T00:00:00Z",
+  "pots": [],
+  "treasury": null,
+  "note": [],
+  "warnings": ["No recorded snapshot yet. Enable live CoinGecko data on this deployment."]
+}
