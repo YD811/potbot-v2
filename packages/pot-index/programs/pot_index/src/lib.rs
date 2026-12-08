@@ -23,7 +23,7 @@ pub use errors::*;
 pub use instructions::*;
 pub use state::*;
 
-declare_id!("7bULMGNu443EVE48Cmfp42rvAaW2CJbKLv8fsPZBSRsV");
+declare_id!("GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK");
 
 #[program]
 pub mod pot_index {
