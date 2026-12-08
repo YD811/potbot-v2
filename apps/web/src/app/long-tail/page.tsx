@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { ATTRIBUTION, POTS, RULES, STAGES, type Condition } from '@/lib/garden/config'
 import { getGarden } from '@/lib/garden/garden.server'
 import { usdCompact, utc } from '@/components/long-tail/format'
+
+const floor = (v: number) => (v >= 1e9 ? `$${v / 1e9}B` : v >= 1e6 ? `$${v / 1e6}M` : `$${v / 1e3}K`)
 import { Plant } from '@/components/garden/Plant'
 
 export const metadata: Metadata = {
@@ -59,7 +61,7 @@ export default async function LongTailPage() {
 
       {live.length ? (
         <Section title="Right now">
-          <p>Live from CoinGecko, updated {garden ? utc(garden.observedAt) : ''}.</p>
+          <p>{garden?.mode === 'live' ? 'Live from CoinGecko' : 'Recorded CoinGecko snapshot'}, updated {garden ? utc(garden.observedAt) : ''}.</p>
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {live.slice(0, 8).map(p => (
               <Link key={p.id} href="/garden" className="flex flex-col items-center rounded-2xl border border-pot-border bg-pot-card p-3 transition hover:border-pot-accent/60">
@@ -94,7 +96,7 @@ export default async function LongTailPage() {
               <div key={s.id} className="flex flex-col items-center">
                 <Plant stage={s.id} condition="healthy" label="POT" color="#9A8E7A" alt={s.name} size="sm" />
                 <span className="mt-1 text-sm font-semibold text-pot-ink">{s.name}</span>
-                <span className="text-xs">{s.minUsd ? `${usdCompact(s.minUsd)}+` : 'under $50M'}</span>
+                <span className="text-xs">{s.minUsd ? `${floor(s.minUsd)}+` : 'under $50M'}</span>
               </div>
             ))}
           </div>
@@ -126,7 +128,7 @@ export default async function LongTailPage() {
             <thead>
               <tr>
                 <th />
-                {STAGES.map(s => <th key={s.id} className="px-1 pb-2 font-semibold text-pot-ink">{s.name}<div className="font-normal text-pot-muted">{s.minUsd ? `${usdCompact(s.minUsd)}+` : '<$50M'}</div></th>)}
+                {STAGES.map(s => <th key={s.id} className="px-1 pb-2 font-semibold text-pot-ink">{s.name}<div className="font-normal text-pot-muted">{s.minUsd ? `${floor(s.minUsd)}+` : '<$50M'}</div></th>)}
               </tr>
             </thead>
             <tbody>
@@ -143,7 +145,7 @@ export default async function LongTailPage() {
 
       <Section title="The analytics behind it">
         <ul className="list-disc space-y-2 pl-5">
-          <li><span className="text-pot-ink">Pots:</span> the top {RULES.membersPerPot} Solana-native tokens of each CoinGecko narrative category with market cap above {usdCompact(RULES.minMarketCapUsd)} and 24h volume above {usdCompact(RULES.minVolumeUsd)}.</li>
+          <li><span className="text-pot-ink">Pots:</span> the top {RULES.membersPerPot} Solana-native tokens of each CoinGecko narrative category with market cap above {floor(RULES.minMarketCapUsd)} and 24h volume above {floor(RULES.minVolumeUsd)}.</li>
           <li><span className="text-pot-ink">One bed per token:</span> a token counts in one narrative only (narrow narratives first), so no market cap is counted twice.</li>
           <li><span className="text-pot-ink">Solana-native only:</span> bridged copies of other chains&apos; tokens are left out, so the Garden measures Solana, not Ethereum giants with a Solana address.</li>
           <li><span className="text-pot-ink">No single giant:</span> in the 7d and 14d change, no token weighs more than {RULES.tokenWeightCap * 100}% of its Pot.</li>

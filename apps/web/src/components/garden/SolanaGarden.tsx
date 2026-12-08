@@ -42,11 +42,11 @@ function PotCard({ pot, active, onSelect }: { pot: GardenPot; active: boolean; o
       aria-pressed={active}
       className={`flex flex-col items-center rounded-2xl border bg-pot-card p-3 text-left transition hover:border-pot-accent/60 ${active ? 'border-pot-accent' : 'border-pot-border'}`}
     >
-      <div className="flex h-56 items-end justify-center">
+      <div className="flex h-[200px] w-full items-end justify-center sm:h-[276px]">
         {nodata ? (
           <Plant stage={1} condition="healthy" label={pot.label} color={pot.color} alt={`${pot.name}: not enough data`} src="/garden-v1/state-nodata.webp" />
         ) : (
-          <Plant stage={pot.stage} condition={pot.condition} label={pot.label} color={pot.color} alt={`${pot.name}: ${pot.stageName}, ${CONDITION_COPY[pot.condition].label}`} />
+          <Plant stage={pot.stage} condition={pot.condition} label={pot.label} color={pot.color} alt={`${pot.name}: ${pot.stageName}, ${CONDITION_COPY[pot.condition].label}`} scaleByStage />
         )}
       </div>
       <div className="mt-2 w-full">
@@ -54,9 +54,9 @@ function PotCard({ pot, active, onSelect }: { pot: GardenPot; active: boolean; o
           <span className="font-semibold text-pot-ink">{pot.name}</span>
           {nodata ? <span className="text-xs text-pot-muted">no data</span> : <Badge condition={pot.condition} />}
         </div>
-        <div className="mt-1 flex items-center justify-between text-xs text-pot-muted">
-          <span>{nodata ? '—' : `${pot.stageName} · ${usdCompact(pot.marketCapUsd)}`}</span>
-          <span>7d {signed(pot.change7d)}</span>
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 text-xs text-pot-muted">
+          <span>{nodata ? `${pot.members.length} of ${RULES.minMembers} tokens needed` : `Size ${pot.stage}/6 ${pot.stageName} · ${usdCompact(pot.marketCapUsd)}`}</span>
+          {nodata ? null : pot.condition === 'frozen' ? <span>14d {signed(pot.change14d)}</span> : <span>7d {signed(pot.change7d)}</span>}
         </div>
       </div>
     </button>
