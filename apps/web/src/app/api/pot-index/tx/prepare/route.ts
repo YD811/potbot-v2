@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { PACKET_DATA_SIZE, PublicKey, TransactionMessage, VersionedTransaction, type TransactionInstruction } from '@solana/web3.js'
 import { createAssociatedTokenAccountIdempotentInstruction, createBurnCheckedInstruction, getAssociatedTokenAddressSync } from '@solana/spl-token'
 import registry from '@/lib/pot-index/assets.devnet.json'
-import { buildDeposit, buildExit, buildExitAssetPair, buildExitUsdcPair, fetchPot, fetchPotBalances, EXIT_FEE_BPS } from '@/lib/pot-index/client'
+import { blockedLegClaims, buildClaimLeg, buildDeposit, buildExit, buildExitAssetPair, buildExitUsdcPair, fetchPot, fetchPotBalances, legAta, EXIT_FEE_BPS } from '@/lib/pot-index/client'
 import { fetchHermesPrices } from '@/lib/pot-index/pyth-post'
 import {
   assertDevnet,
@@ -25,6 +25,7 @@ import {
  *   { kind: 'deposit', wallet, mint, amountUsdc, referrer? }
  *   { kind: 'exit', wallet, mint, shares }          in kind
  *   { kind: 'exit-usdc', wallet, mint, shares }     sold to the devnet market maker
+ *   { kind: 'claim', wallet, mint, legMint }       pay out a claim on a leg the issuer had paused/frozen
  *   { kind: 'exit-sol', wallet, mint, shares, mode } paid out in SOL (devnet: the test SOL asset):
  *       mode 'program' (default): exit_asset_open → sell → exit_asset_close, the program guarantees
  *                                 the minimum in SOL;
@@ -37,7 +38,7 @@ import {
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
-type Body = { kind?: string; wallet?: string; mint?: string; amountUsdc?: number; shares?: string | number; referrer?: string | null; mode?: string }
+type Body = { kind?: string; wallet?: string; mint?: string; amountUsdc?: number; shares?: string | number; referrer?: string | null; mode?: string; legMint?: string }
 
 export async function POST(req: Request) {
   try {
@@ -68,7 +69,9 @@ export async function POST(req: Request) {
     } else if (kind === 'exit') {
       const shares = Number(b.shares)
       if (!(shares > 0)) return NextResponse.json({ error: 'shares' }, { status: 400 })
-      ixs = await buildExit(program, { pot, user: wallet, usdcMint, shares })
+      // A leg the issuer has paused or frozen becomes a claim (paid later by claim_leg).
+      const claims = await blockedLegClaims(connection, pot, wallet)
+      ixs = await buildExit(program, { pot, user: wallet, usdcMint, shares, claims })
       needsPrices = false
     } else if (kind === 'exit-usdc') {
       const shares = BigInt(b.shares ?? 0)
@@ -84,10 +87,13 @@ export async function POST(req: Request) {
       const sale: TransactionInstruction[] = []
       pot.legs.forEach((l, i) => {
         if (legOut[i] === 0n) return
-        sale.push(createBurnCheckedInstruction(getAssociatedTokenAddressSync(l.mint, wallet), l.mint, wallet, legOut[i], l.decimals))
+        sale.push(createBurnCheckedInstruction(legAta(wallet, l), l.mint, wallet, legOut[i], l.decimals, [], l.tokenProgram))
       })
       ixs = [...pre, open, ...sale, ...mmPayInstruction(op, wallet, usdcMint, payUsdc), close]
       summary = { payUsdc: payUsdc.toString() }
+    } else if (kind === 'claim') {
+      ixs = await buildClaimLeg(program, pot, wallet, new PublicKey(b.legMint ?? ''))
+      needsPrices = false
     } else if (kind === 'exit-sol') {
       const shares = BigInt(b.shares ?? 0)
       if (shares <= 0n) return NextResponse.json({ error: 'shares' }, { status: 400 })
@@ -120,7 +126,7 @@ export async function POST(req: Request) {
         const prices = await fetchHermesPrices(pot.legs.map((l) => l.feedId))
         pot.legs.forEach((l, i) => {
           if (legOut[i] === 0n || l.mint.equals(solMint)) return
-          sale.push(...burn(l.mint, legOut[i], l.decimals))
+          sale.push(createBurnCheckedInstruction(legAta(wallet, l), l.mint, wallet, legOut[i], l.decimals, [], l.tokenProgram))
           sellUsd += BigInt(Math.floor((Number(legOut[i]) / 10 ** l.decimals) * (prices[l.feedId]?.price ?? 0) * 1e6))
         })
         const paySol = usdToLamports(sellUsd)
@@ -131,7 +137,9 @@ export async function POST(req: Request) {
           pot, user: wallet, usdcMint, treasury, shares: Number(shares), minUsdcOut: 0, priceUpdates: priceUpdates.slice(0, pot.legs.length),
         })
         const sale: TransactionInstruction[] = []
-        pot.legs.forEach((l, i) => sale.push(...burn(l.mint, legOut[i], l.decimals)))
+        pot.legs.forEach((l, i) => {
+          if (legOut[i] > 0n) sale.push(createBurnCheckedInstruction(legAta(wallet, l), l.mint, wallet, legOut[i], l.decimals, [], l.tokenProgram))
+        })
         // After close the holder has cash + sale − conversion fee (≤ 0.10% of the sale): swap that
         // much USDC to SOL, leaving at most a few micro-USDC of dust.
         const hop = cashOut + payUsdc - (payUsdc + 999n) / 1000n - 1n

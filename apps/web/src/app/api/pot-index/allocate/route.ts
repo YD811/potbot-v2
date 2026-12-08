@@ -131,7 +131,7 @@ export async function POST(req: Request) {
         // holder pays the market maker the cash the Pot just handed them...
         createTransferCheckedInstruction(userUsdc, usdcMint, mmUsdc, wallet, BigInt(p.amountOut), 6),
         // ...and the market maker fills the Pot's vault with the asset (devnet: minted).
-        createMintToInstruction(leg.mint, leg.vault, mm.publicKey, BigInt(p.amountIn)),
+        createMintToInstruction(leg.mint, leg.vault, mm.publicKey, BigInt(p.amountIn), [], leg.tokenProgram),
         close,
       ]
       const msg = new TransactionMessage({ payerKey: wallet, recentBlockhash: blockhash, instructions: ixs }).compileToV0Message()

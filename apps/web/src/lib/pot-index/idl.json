@@ -114,6 +114,10 @@
         },
         {
           "name": "vault",
+          "docs": [
+            "The vault is the Pot's associated account under the mint's own token program (SPL Token or",
+            "Token-2022)."
+          ],
           "writable": true,
           "pda": {
             "seeds": [
@@ -122,41 +126,8 @@
                 "path": "pot"
               },
               {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
+                "kind": "account",
+                "path": "token_program"
               },
               {
                 "kind": "account",
@@ -203,8 +174,7 @@
           }
         },
         {
-          "name": "token_program",
-          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+          "name": "token_program"
         },
         {
           "name": "associated_token_program",
@@ -221,6 +191,96 @@
           "type": "u16"
         }
       ]
+    },
+    {
+      "name": "claim_leg",
+      "docs": [
+        "Pay out what an earlier in-kind exit recorded as a claim on a blocked leg (issuer pause or",
+        "freeze), once that leg can move again."
+      ],
+      "discriminator": [
+        165,
+        105,
+        83,
+        173,
+        38,
+        49,
+        175,
+        250
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pot",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pot.index_mint",
+                "account": "Pot"
+              }
+            ]
+          }
+        },
+        {
+          "name": "claim",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  108,
+                  97,
+                  105,
+                  109
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pot"
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "user_ata",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
     },
     {
       "name": "create_pot",
@@ -576,6 +636,20 @@
         {
           "name": "token_program",
           "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "token_2022_program",
+          "docs": [
+            "program invoked for a leg is always its mint's owner (token_util::transfer)."
+          ],
+          "optional": true
+        },
+        {
+          "name": "system_program",
+          "docs": [
+            "Pays for claim accounts; only used when a leg is blocked."
+          ],
+          "address": "11111111111111111111111111111111"
         }
       ],
       "args": [
@@ -797,6 +871,13 @@
           "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
         },
         {
+          "name": "token_2022_program",
+          "docs": [
+            "program invoked for a leg is always its mint's owner (token_util::transfer)."
+          ],
+          "optional": true
+        },
+        {
           "name": "instructions",
           "address": "Sysvar1nstructions1111111111111111111111111"
         }
@@ -973,6 +1054,13 @@
         {
           "name": "token_program",
           "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "token_2022_program",
+          "docs": [
+            "program invoked for a leg is always its mint's owner (token_util::transfer)."
+          ],
+          "optional": true
         },
         {
           "name": "instructions",
@@ -1277,7 +1365,17 @@
         },
         {
           "name": "token_program",
+          "docs": [
+            "SPL Token; also the cash leg's program."
+          ],
           "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "token_2022_program",
+          "docs": [
+            "The program actually invoked is the sold mint's owner (token_util::transfer)."
+          ],
+          "optional": true
         },
         {
           "name": "instructions",
@@ -1339,7 +1437,10 @@
           }
         },
         {
-          "name": "mint"
+          "name": "mint",
+          "docs": [
+            "Classic SPL Token or Token-2022; extensions are vetted in the handler."
+          ]
         },
         {
           "name": "price_update",
@@ -1738,6 +1839,19 @@
       ]
     },
     {
+      "name": "LegClaim",
+      "discriminator": [
+        100,
+        197,
+        126,
+        49,
+        71,
+        228,
+        229,
+        122
+      ]
+    },
+    {
       "name": "Pot",
       "discriminator": [
         238,
@@ -1880,6 +1994,32 @@
         48,
         50,
         243
+      ]
+    },
+    {
+      "name": "LegClaimPaid",
+      "discriminator": [
+        139,
+        172,
+        84,
+        109,
+        49,
+        131,
+        124,
+        74
+      ]
+    },
+    {
+      "name": "LegClaimed",
+      "discriminator": [
+        69,
+        35,
+        17,
+        68,
+        116,
+        247,
+        235,
+        185
       ]
     },
     {
@@ -2168,12 +2308,42 @@
     {
       "code": 6051,
       "name": "FreezableMint",
-      "msg": "Mint has a freeze authority; v1 does not list freezable assets"
+      "msg": "Unused since v2: freezable mints are listed and a frozen leg becomes a claim on exit"
     },
     {
       "code": 6052,
       "name": "InsufficientVaultBalance",
       "msg": "Amount exceeds the vault balance"
+    },
+    {
+      "code": 6053,
+      "name": "UnsupportedExtension",
+      "msg": "Mint uses a Token-2022 extension the Pot cannot hold safely"
+    },
+    {
+      "code": 6054,
+      "name": "LegBlocked",
+      "msg": "A leg cannot move right now (issuer pause, freeze or transfer hook); exit in kind, its share becomes a claim"
+    },
+    {
+      "code": 6055,
+      "name": "MissingClaimAccount",
+      "msg": "A blocked leg needs its claim account, in leg order, after the leg accounts"
+    },
+    {
+      "code": 6056,
+      "name": "ClaimMismatch",
+      "msg": "Claim account does not match this Pot, holder and leg"
+    },
+    {
+      "code": 6057,
+      "name": "BadTokenProgram",
+      "msg": "Account is not owned by the SPL Token or Token-2022 program"
+    },
+    {
+      "code": 6058,
+      "name": "BadMultiplier",
+      "msg": "Issuer multiplier is not a positive finite number"
     }
   ],
   "types": [
@@ -2227,6 +2397,21 @@
           },
           {
             "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "token_program",
+            "docs": [
+              "Token program that owns the mint: classic SPL Token or Token-2022."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "flags",
+            "docs": [
+              "What the mint's issuer can do, read from its Token-2022 extensions at registration",
+              "(`ASSET_FLAG_*`). Disclosure for clients; the program re-reads the mint where it matters."
+            ],
             "type": "u8"
           }
         ]
@@ -2681,6 +2866,95 @@
           {
             "name": "decimals",
             "type": "u8"
+          },
+          {
+            "name": "claimed",
+            "docs": [
+              "Tokens of this leg still in the vault but owed to holders who exited while the leg could not",
+              "be moved (issuer pause or freeze). They belong to those holders: NAV and every later exit",
+              "count `vault.amount - claimed` only. Paid out by `claim_leg`."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LegClaim",
+      "docs": [
+        "What one holder is owed of one leg after exiting while that leg could not be moved.",
+        "PDA: [\"claim\", pot, owner, mint]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pot",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LegClaimPaid",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pot",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LegClaimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pot",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
           }
         ]
       }
@@ -2905,6 +3179,11 @@
       "name": "ASSET_SEED",
       "type": "bytes",
       "value": "[97, 115, 115, 101, 116]"
+    },
+    {
+      "name": "CLAIM_SEED",
+      "type": "bytes",
+      "value": "[99, 108, 97, 105, 109]"
     },
     {
       "name": "CONFIG_SEED",

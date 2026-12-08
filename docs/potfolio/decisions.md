@@ -67,6 +67,14 @@ Any front end can call `exit` and swap the legs itself without it. Revenue proje
 **21. Exit to SOL ships both ways (Dec 8).**
 `exit_asset_open/close` lets the program guarantee the minimum in the payout asset (any enabled allowlisted asset; wSOL on mainnet), next to the older route: `exit_usdc` followed by a USDC→SOL swap whose only guard is the swap's own minimum. The holder picks the route in the app. The new window reuses `Pot.rebalance` with its own marker (`EXIT_ASSET_LEG`), so no layout change; `rebalance_close` and `exit_usdc_close` refuse it. The treasury needs a token account for each payout asset (wSOL ATA on mainnet).
 
+**22. Tokenized stocks: Token-2022 legs, claims instead of a freeze ban (Dec 8, supersedes 13 and 14).**
+YD decided stocks go into the first audited version. xStocks carry Pausable, PermanentDelegate, ScaledUiAmount and a disabled TransferHook, and regulated tokens can be frozen. What changed:
+- A leg's token program is its mint's owner (SPL Token or Token-2022), never chosen by the client. `register_asset` accepts only a vetted extension set (`token_util::check_mint_extensions`) and records the issuer's powers in `AssetConfig.flags`; transfer fees, interest-bearing, confidential, non-transferable, close-authority mints and a live transfer hook are refused.
+- Valuation multiplies by the ScaledUiAmount multiplier in force, so a split or stock dividend reprices the leg instead of handing value to the next depositor. Priced instructions take `[vault, price, mint]` per leg for that read.
+- In-kind exit can never be stopped by one leg: a leg that cannot move (paused mint, frozen vault or holder account, hook switched on) is recorded in a `LegClaim` PDA and reserved through `Leg.claimed`; NAV and later exits count only `vault - claimed`; `claim_leg` pays once the leg moves. Exit to USDC / SOL refuses a blocked leg (`LegBlocked`) and points to the in-kind exit.
+- Not fixable in code: PermanentDelegate lets the issuer move or burn tokens out of a Pot vault. Disclosed per asset (flag) and handled by listing policy.
+- Layout: `AssetConfig` appends `token_program` and `flags`; `Leg` gains `claimed` (Pot 727 → 767 bytes); new `LegClaim`. v2 is deployed to a fresh address; v1 Pots are not migrated.
+
 ## Valuation
 
 **19. The virtual offset is one phantom token at $1.**

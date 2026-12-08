@@ -393,7 +393,7 @@ export async function allocateAsKeeper(connection: Connection, op: Keypair, pot:
           createAssociatedTokenAccountIdempotentInstruction(op.publicKey, opUsdc, op.publicKey, usdcMint),
           open,
           // the Pot hands the cash to the keeper (operator) and the operator fills the vault (devnet: minted)
-          createMintToInstruction(leg.mint, leg.vault, op.publicKey, BigInt(p.amountIn)),
+          createMintToInstruction(leg.mint, leg.vault, op.publicKey, BigInt(p.amountIn), [], leg.tokenProgram),
           close,
         ]),
       )
