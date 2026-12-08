@@ -125,7 +125,6 @@ export function plantImage(stage: StageId, condition: Condition, available: Read
 }
 
 /** Art files present in public/garden-v1 (update when new art lands). */
-export const AVAILABLE_ART: ReadonlySet<string> = new Set([
-  'stage-1-healthy', 'stage-2-healthy', 'stage-3-healthy', 'stage-4-healthy', 'stage-5-healthy', 'stage-6-healthy',
-  'stage-4-rising', 'stage-4-frozen', 'stage-4-wilting',
-])
+export const AVAILABLE_ART: ReadonlySet<string> = new Set(
+  [1, 2, 3, 4, 5, 6].flatMap(s => ['healthy', 'rising', 'frozen', 'wilting'].map(c => `stage-${s}-${c}`)),
+)

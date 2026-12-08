@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { capWeights, conditionFor, dailyPotSeries, rawStage, stageProgress, stageWithHysteresis, weightedChange, plantImage } from './state'
-import { buildPots, buildTreasury, gardenNote, type MarketRow } from './build'
+import { buildPots, buildTreasury, gardenNote, solanaNativeIds, type MarketRow } from './build'
 import { POTS } from './config'
 import { buildLiveGarden } from './garden.server'
 
@@ -101,10 +101,11 @@ test('live builder: resolves categories, makes the expected calls, keeps the key
     const u = new URL(url)
     const json = (v: unknown) => new Response(JSON.stringify(v), { status: 200 })
     if (u.pathname.endsWith('/coins/categories/list')) return json([{ category_id: 'solana-ecosystem' }, { category_id: 'solana-meme-coins' }, { category_id: 'stablecoins' }])
+    if (u.pathname.endsWith('/coins/list')) return json([{ id: 'bonk', platforms: { solana: 'x', ethereum: 'y' } }, { id: 'wif', platforms: { solana: 'x' } }, { id: 'popcat', platforms: { solana: 'x' } }, { id: 'link', platforms: { ethereum: 'y', solana: 'x' } }])
     if (u.pathname.endsWith('/public_treasury/solana')) return json({ total_holdings: 1e6, total_value_usd: 2e8, companies: [] })
     const cat = u.searchParams.get('category')
-    if (cat === 'solana-ecosystem') return json(u.searchParams.get('page') === '1' ? [row('solana', 1e11, 1, 2), row('bonk', 2e9, 1, 2), row('wif', 1e9, 1, 2), row('popcat', 3e8, 1, 2)] : [])
-    if (cat === 'solana-meme-coins') return json([row('bonk', 0, 0, 0), row('wif', 0, 0, 0), row('popcat', 0, 0, 0)])
+    if (cat === 'solana-ecosystem') return json(u.searchParams.get('page') === '1' ? [row('solana', 1e11, 1, 2), row('bonk', 2e9, 1, 2), row('wif', 1e9, 1, 2), row('popcat', 3e8, 1, 2), row('link', 5e9, 1, 2)] : [])
+    if (cat === 'solana-meme-coins') return json([row('bonk', 0, 0, 0), row('wif', 0, 0, 0), row('popcat', 0, 0, 0), row('link', 0, 0, 0)])
     if (cat === 'stablecoins') return json([row('usdc', 1, 0, 0)])
     return json([])
   }) as unknown as typeof fetch
@@ -112,7 +113,13 @@ test('live builder: resolves categories, makes the expected calls, keeps the key
   assert.equal(g.mode, 'live')
   assert.equal(g.pots.find(p => p.id === 'memes')!.status, 'ok')
   assert.equal(g.pots.find(p => p.id === 'memes')!.condition, 'frozen')
+  assert.deepEqual(g.pots.find(p => p.id === 'memes')!.members.map(m => m.id), ['bonk', 'wif', 'popcat'])
   assert.ok(g.warnings.some(w => w.includes('AI')))
   assert.ok(g.treasury)
   assert.ok(calls.length <= 20)
+})
+
+test('Solana-native = Solana is the first listed platform', () => {
+  const ids = solanaNativeIds([{ id: 'a', platforms: { solana: 'x', ethereum: 'y' } }, { id: 'b', platforms: { ethereum: 'y', solana: 'x' } }, { id: 'c', platforms: {} }, { id: 'd' }])
+  assert.deepEqual([...ids], ['a'])
 })
