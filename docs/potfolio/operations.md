@@ -38,6 +38,7 @@ Scripts: `scripts/pot-index-operator-flow.ts deposit|exit|exit-usdc|faucet` driv
 | Oct 10 | v1.0.x | | exit to USDC, deposit-and-allocate, second review fixes |
 | Oct 12 | v1.1 | 510076099 | review F1/F5/F7/F14; `max_price_age_secs` set to 30, then 60 after a browser-wallet test (the holder has to sign a 7-tx bundle inside the window); showcase metadata repointed to potbot.fun; sig `3f5ucfuXJSUwtWMR24La9XtAKznpCWvRZ9gMuGJhNonNJ6KUXPVfowhZQ72ShjDFKfX5k6u42ryerAeFTLX889kZ` |
 | Oct 12 | v1.2 | 510340077 | new address `7bULMGNu443EVE48Cmfp42rvAaW2CJbKLv8fsPZBSRsV` (v1.1 stays at `DfKK…` as a backup); review follow-ups (#96): upgrade-authority `init_config`, pinned USDC, admin expiry and events, feed checks, `update_asset`, freezable mints refused, last holder fee-free, `total_exits_usd` removed; upgrade authority handed to `JHV4qhTEhEKMkugYXuPURzwunYBiCUVji9ZrRiA5rvG`; binary sha256 `4b8f79b03b6a0aedf670ad88086a082c1120dc93691ceb999d3077d5c729ad43`; sig `5oovzxQvkUKSHgx93f7JBAbUs3CBL5UV4Jgx9sbehHX2uZKAqrMiauSXKowXJtM2z8xtJrJgXesYuzm4D2bYJuah` |
+| Dec 8 | v2 | 530978733 | new address `GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK` (v1.2 stays at `7bUL…`): exit to SOL (`exit_asset_open/close`, decision 21), Token-2022 legs and `claim_leg` (decision 22); upgrade authority and admin `64gamndr5uTxFEkYCgG1dZytp2VdKp1mzurVA3Yf9Hq6` (**devnet only**: this key must never control a mainnet program); binary 673,536 bytes, sha256 `e92e7edfa0c5e0ccf285eb0c3ccffd9924b5b864299645d4ff65193074bbb1cf`; sig `4Bnz5QZwc2R6oQ5rCG19efqbMYKdYaiEWrRUtdsUEBFVPd7KAJwGxWreSTnmVraagJFr4zUSUzh4mm12uuKpAgc1`. On-chain IDL upload failed after the deploy (metadata account `5K6EeWw5MWfG6cENzhqgQjpFqp61KLbVtZF3PUnFXKmf` created); the web app reads `idl.json` from the repo |
 
 Deployer balance and keys stay out of git. Mainnet: see `apps/web/src/app/mainnet` and `docs/operations/deploy.md`.
 
@@ -46,6 +47,7 @@ Deployer balance and keys stay out of git. Mainnet: see `apps/web/src/app/mainne
 - Build with `anchor build -- --features mainnet`: `init_config` accepts only the USDC mint compiled in (`USDC_MINT`), and the default build pins the devnet test USDC, so a default build fails `init_config` on mainnet.
 - `max_price_age_secs = 30` at init (cap 60 in code).
 - Verified build published on Explorer before the first deposit.
+- Mainnet upgrade authority is a fresh key that has never been on devnet (not `64gam…`, not `JHV4…`).
 - Upgrade authority, protocol admin and `register_asset` on a Squads 2-of-3 with a timelock (F2, F3) before the first deposit.
 - Publish the allowlist with mint ↔ Pyth feed pairs so anyone can verify registrations.
 - Mints with a freeze authority cannot be registered (F8, enforced in `register_asset`); freezable assets need a separate product (see security.md).
