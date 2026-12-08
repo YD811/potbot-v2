@@ -42,6 +42,11 @@ Scripts: `scripts/pot-index-operator-flow.ts deposit|exit|exit-usdc|faucet` driv
 
 Deployer balance and keys stay out of git. Mainnet: see `apps/web/src/app/mainnet` and `docs/operations/deploy.md`.
 
+## Devnet oracle (decision 23)
+Default since Dec 9: `POT_INDEX_PRICE_SOURCE=dev` (unset means dev). The operator (`POT_INDEX_FAUCET_KEYPAIR`) writes CoinGecko/Jupiter prices into `DevPrice` accounts before each holder transaction; set `COINGECKO_PRO_API_KEY` in Vercel to avoid public rate limits. `pot-index-devnet-init.ts` creates the `DevPrice` accounts, registers assets against them (no market-hours constraint any more) and, with `POT_INDEX_ORACLE_AUTHORITY=<operator pubkey>`, hands them to the operator. `POT_INDEX_PRICE_SOURCE=pyth` switches back to Hermes (needs an entitled `PYTH_API_KEY`). The CLI scripts (`pot-index-devnet-flow.ts`, the keeper) still post Pyth updates.
+
+Upgrading the deployed v2 to this build: the binary grows by ~27 KB, so extend the program account first: `solana program extend GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK 40000 -u devnet -k <authority>`, then `anchor upgrade target/deploy/pot_index.so --program-id GZFp… --provider.cluster devnet --provider.wallet <authority>` (authority `64gam…`, devnet only).
+
 ## Mainnet deploy checklist (from the Oct 11 review)
 - `init_config` accepts only the program's upgrade authority as signer (F4). Deploying and initializing in one transaction is not possible: a program is callable only from the slot after its deployment.
 - Build with `anchor build -- --features mainnet`: `init_config` accepts only the USDC mint compiled in (`USDC_MINT`), and the default build pins the devnet test USDC, so a default build fails `init_config` on mainnet.

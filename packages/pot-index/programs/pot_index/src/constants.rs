@@ -13,6 +13,10 @@ pub const ASSET_SEED: &[u8] = b"asset";
 pub const POT_SEED: &[u8] = b"pot";
 #[constant]
 pub const CLAIM_SEED: &[u8] = b"claim";
+/// Devnet-only price account (not in the mainnet build). PDA: ["devprice", feed_id].
+pub const DEV_PRICE_SEED: &[u8] = b"devprice";
+/// The mainnet build refuses every dev-oracle path.
+pub const DEV_ORACLE_ENABLED: bool = !cfg!(feature = "mainnet");
 
 /// `AssetConfig.flags`: issuer powers found on the mint at registration.
 pub const ASSET_FLAG_TOKEN_2022: u8 = 1 << 0;

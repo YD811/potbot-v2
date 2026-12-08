@@ -120,4 +120,8 @@ pub enum PotError {
     BadTokenProgram,
     #[msg("Issuer multiplier is not a positive finite number")]
     BadMultiplier,
+    #[msg("The devnet price oracle does not exist in this build")]
+    DevOracleDisabled, // 6059
+    #[msg("Price account is for a different feed")]
+    FeedMismatch,
 }

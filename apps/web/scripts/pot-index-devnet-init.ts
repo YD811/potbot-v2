@@ -7,6 +7,11 @@
  * (default ~/.config/solana/id.json). Creates test mints (tUSDC, tSOL, tETH, tBTC), initializes
  * the config, registers assets with real Pyth feed ids, creates the flagship Pot, and writes
  * src/lib/pot-index/assets.devnet.json for the web app.
+ *
+ * Prices: by default the devnet oracle (POT_INDEX_PRICE_SOURCE=dev, decision 23): the admin creates
+ * a DevPrice per feed, posts a market price and registers the asset in one transaction, then hands
+ * each DevPrice to the web operator: set POT_INDEX_ORACLE_AUTHORITY to the operator's public key
+ * (the POT_INDEX_FAUCET_KEYPAIR wallet). POT_INDEX_PRICE_SOURCE=pyth uses Hermes (needs PYTH_API_KEY).
  */
 import fs from 'node:fs'
 import os from 'node:os'
@@ -17,6 +22,7 @@ import { createMint, getOrCreateAssociatedTokenAccount, mintTo } from '@solana/s
 import idl from '../src/lib/pot-index/idl.json'
 import { assetPda, buildCreatePot, configPda, feedIdToBytes, potPda } from '../src/lib/pot-index/client'
 import { buildWithPythUpdates } from '../src/lib/pot-index/pyth-post'
+import { devPostPriceIxs, devPricePda, PRICE_SOURCE } from '../src/lib/pot-index/dev-oracle'
 import { grindKeypair, INDEX_MINT_PREFIX } from '../src/lib/pot-index/vanity'
 
 const RPC = process.env.POT_INDEX_RPC ?? 'https://api.devnet.solana.com'
@@ -59,6 +65,8 @@ const POTS: Array<{ name: string; symbol: string; legs: Array<[string, number]>;
   { name: 'Wall St on Solana', symbol: 'WSTS', legs: [['TSLAX', 4000], ['QQQX', 4000], ['SOL', 2000]], maxTradeBps: 2500 },
   { name: 'Doge & Sol', symbol: 'DGSL', legs: [['DOGE', 6000], ['SOL', 4000]], maxTradeBps: 2500 },
 ]
+
+const FEED_SYMBOLS: Record<string, string> = Object.fromEntries(ASSETS.map((a) => [a.feed.toLowerCase(), a.sym]))
 
 async function main() {
   const admin = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(KEYPAIR, 'utf8'))))
@@ -106,6 +114,22 @@ async function main() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const acc = await (program.account as any).assetConfig.fetchNullable(assetPda(mint))
     if (acc) continue
+    const registerIx = (priceUpdate: PublicKey) =>
+      program.methods
+        .registerAsset(feedIdToBytes(a.feed))
+        .accounts({ admin: admin.publicKey, config: configPda(), mint, priceUpdate, asset: assetPda(mint), systemProgram: SystemProgram.programId })
+        .instruction()
+    if (PRICE_SOURCE === 'dev') {
+      // Create the feed's DevPrice (admin writes for now), post a market price, register: one transaction.
+      const init = await program.methods
+        .devInitPrice(feedIdToBytes(a.feed), admin.publicKey)
+        .accounts({ admin: admin.publicKey, config: configPda(), devPrice: devPricePda(a.feed), systemProgram: SystemProgram.programId })
+        .instruction()
+      const post = await devPostPriceIxs(program, admin.publicKey, [a.feed], FEED_SYMBOLS)
+      await sendAndConfirmTransaction(connection, new Transaction().add(init, ...post, await registerIx(devPricePda(a.feed))), [admin])
+      console.log('registered', a.sym, '(devnet oracle)')
+      continue
+    }
     // register_asset refuses a feed without a live price, so post one in the same transaction.
     const txs = await buildWithPythUpdates(connection, wallet, [a.feed], async ([priceUpdate]) => [
       await program.methods
@@ -130,7 +154,24 @@ async function main() {
   }
   for (const [mint, amt] of inventory) {
     const acc = await getOrCreateAssociatedTokenAccount(connection, admin, mint, admin.publicKey)
-    if (acc.amount === 0n) await mintTo(connection, admin, mint, acc.address, admin, amt)
+    // Mints reused from an earlier deployment may have another mint authority (the operator): skip.
+    if (acc.amount === 0n) await mintTo(connection, admin, mint, acc.address, admin, amt).catch((e) => console.log('skip mintTo', mint.toBase58(), String(e).slice(0, 80)))
+  }
+
+  // Hand every DevPrice to the web operator, which posts prices before each holder transaction.
+  if (PRICE_SOURCE === 'dev') {
+    const writer = process.env.POT_INDEX_ORACLE_AUTHORITY
+    if (!writer) {
+      console.log('POT_INDEX_ORACLE_AUTHORITY not set: DevPrice writer stays the admin; rerun with the operator public key')
+    } else {
+      for (const a of ASSETS) {
+        await program.methods
+          .devInitPrice(feedIdToBytes(a.feed), new PublicKey(writer))
+          .accounts({ admin: admin.publicKey, config: configPda(), devPrice: devPricePda(a.feed), systemProgram: SystemProgram.programId })
+          .rpc()
+      }
+      console.log('DevPrice writer set to', writer)
+    }
   }
 
   // Retire the v1 flagship (JUP leg, not priceable on the free Pyth tier): disable the asset, pause the Pot.

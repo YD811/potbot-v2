@@ -34,6 +34,7 @@ import registry from '@/lib/pot-index/assets.devnet.json'
 import { getRpcUrl } from '@/lib/rpc'
 import { buildRebalancePair, CASH_LEG, fetchPotBalances, type PotView } from '@/lib/pot-index/client'
 import { fetchHermesPrices } from '@/lib/pot-index/pyth-post'
+import { devPostPriceIxs, devPricePda, PRICE_SOURCE } from '@/lib/pot-index/dev-oracle'
 
 const HERMES_URL = process.env.NEXT_PUBLIC_PYTH_HERMES_URL ?? 'https://hermes.pyth.network'
 const HERMES_OPTS = process.env.PYTH_API_KEY ? { accessToken: process.env.PYTH_API_KEY } : {}
@@ -111,7 +112,23 @@ function priceKeypair(op: Keypair, feedId: string): Keypair {
 }
 
 export function priceAccountFor(op: Keypair, feedId: string): PublicKey {
+  if (PRICE_SOURCE === 'dev') return devPricePda(feedId)
   return priceKeypair(op, feedId).publicKey
+}
+
+/** Devnet oracle: write market prices into the DevPrice accounts (the operator is their writer). */
+async function refreshDevPrices(connection: Connection, op: Keypair, feedIds: string[]): Promise<PublicKey[]> {
+  const program = potProgram(connection, op.publicKey)
+  const ixs = await devPostPriceIxs(program, op.publicKey, feedIds)
+  const bh = await connection.getLatestBlockhash('confirmed')
+  // ~12 posts fit one transaction; chunk to stay well under the size limit.
+  for (let i = 0; i < ixs.length; i += 8) {
+    const msg = new TransactionMessage({ payerKey: op.publicKey, recentBlockhash: bh.blockhash, instructions: ixs.slice(i, i + 8) }).compileToV0Message()
+    const tx = new VersionedTransaction(msg)
+    tx.sign([op])
+    await sendAndConfirm(connection, tx, bh)
+  }
+  return feedIds.map((f) => devPricePda(f))
 }
 
 /**
@@ -120,6 +137,7 @@ export function priceAccountFor(op: Keypair, feedId: string): PublicKey {
  * authority). Returns the accounts in `feedIds` order once every update is confirmed.
  */
 export async function refreshPrices(connection: Connection, op: Keypair, feedIds: string[]): Promise<PublicKey[]> {
+  if (PRICE_SOURCE === 'dev') return refreshDevPrices(connection, op, feedIds)
   const ids = Array.from(new Set(feedIds.map((f) => f.toLowerCase())))
   const hermes = new HermesClient(HERMES_URL, HERMES_OPTS)
   const latest = await hermes.getLatestPriceUpdates(ids, { encoding: 'base64' })

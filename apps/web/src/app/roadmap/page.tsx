@@ -21,13 +21,13 @@ const BUILT = [
   { k: 'May 2026', t: 'The vault', b: 'PotBot v2: a non-custodial group treasury with onchain rules, a Squads multisig and an AI agent that acts only inside limits. A local-track win at Colosseum.' },
   { k: 'Oct 2026', t: 'POTFolio', b: 'The idea in its final shape: any basket of tokenized assets as one token. Program and app live on Solana devnet, submitted to Colosseum Crypto World’s Fair.' },
   { k: 'Nov 2026', t: 'BAG, live on mainnet', b: 'The first live product: Bitcoin, Anthropic and gold in one buy through Jupiter, straight into your wallet. Anthropic joined on its listing day, 19 November. Unaudited beta with a limit per buy.' },
-  { k: 'Program', t: '21 instructions, 54 tests', b: 'Open source. Three public security reviews so far. The program has no withdraw instruction. No one, not the creator, not PotBot, can take anyone else’s money.' },
+  { k: 'Program', t: '23 instructions, 56 tests', b: 'Open source. Three public security reviews so far. The program has no withdraw instruction. No one, not the creator, not PotBot, can take anyone else’s money.' },
   { k: 'Backing', t: 'Grant funded', b: 'Supported by a Superteam Netherlands grant. Built in public in Amsterdam, with the Y-DAO builder community.' },
   { k: 'Speed', t: 'One founder, built with AI', b: 'What took a team a month at our first hackathon now ships in a week. That is how we keep the burn low.' },
 ]
 
 const NOW = [
-  { t: 'POTFolios on devnet, working end to end', b: 'Create a POTFolio, deposit, hold, redeem for the assets or for USDC. Showcase baskets run on test tokens. Deposits are paused while we move to a new price feed.' },
+  { t: 'POTFolios on devnet, working end to end', b: 'Create a POTFolio, deposit, hold, redeem for the assets or for USDC. Showcase baskets run on test tokens. Devnet prices come from CoinGecko and Jupiter through our own devnet oracle.' },
   { t: 'POTFolio v2 on devnet', b: 'Exit to SOL, tokenized stocks on Token-2022, claims for blocked assets. See what changed at /changelog.' },
   { t: 'Preparing the audit', b: 'Audit scope is written and public. Quotes are being collected from security firms.' },
   { t: 'Building the team', b: 'Looking for a technical co-founder first, then a Solana engineer and early contributors.' },

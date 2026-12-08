@@ -75,6 +75,9 @@ YD decided stocks go into the first audited version. xStocks carry Pausable, Per
 - Not fixable in code: PermanentDelegate lets the issuer move or burn tokens out of a Pot vault. Disclosed per asset (flag) and handled by listing policy.
 - Layout: `AssetConfig` appends `token_program` and `flags`; `Leg` gains `claimed` (Pot 727 → 767 bytes); new `LegClaim`. v2 is deployed to a fresh address; v1 Pots are not migrated.
 
+**23. Devnet prices come from our own oracle, not Pyth (Dec 9).**
+Since the Pyth Core upgrade (Aug 26, 2026) Hermes answers only with a paid key, so devnet deposits stopped. YD chose a devnet-only oracle over a paid key: `DevPrice` PDAs (`["devprice", feed_id]`), created by the admin with `dev_init_price(feed_id, authority)` and written by that authority (the web operator) with `dev_post_price(price, conf, expo)`; publish time and slot are the chain's. `oracle::read_price` accepts a `DevPrice` only in the default (devnet) build and applies the same feed, age, posting-slot and 2% confidence checks as a Pyth update; the mainnet build refuses both instructions (`DevOracleDisabled`) and never reads a `DevPrice`. Source: CoinGecko (Pro key when set), Jupiter Price API for what is missing; the confidence band is a fixed 0.1%. The trust model on devnet is the operator key, which is acceptable for test tokens only. Mainnet stays on Pyth (or another signed oracle) and is unaffected.
+
 ## Valuation
 
 **19. The virtual offset is one phantom token at $1.**
