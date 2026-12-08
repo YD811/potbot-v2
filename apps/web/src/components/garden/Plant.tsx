@@ -33,7 +33,7 @@ function Flakes() {
 }
 
 export function Plant({
-  stage, condition, label, color, alt, src: forcedSrc, size = 'md',
+  stage, condition, label, color, alt, src: forcedSrc, size = 'md', scaleByStage = false,
 }: {
   stage: StageId
   condition: Condition
@@ -42,12 +42,14 @@ export function Plant({
   alt: string
   src?: string
   size?: 'sm' | 'md' | 'lg'
+  /** Card mode: plant width grows with the stage so market cap reads at a glance. */
+  scaleByStage?: boolean
 }) {
   const { src, effect } = forcedSrc ? { src: forcedSrc, effect: null } : plantImage(stage, condition, AVAILABLE_ART)
   const w = size === 'lg' ? 'w-56' : size === 'sm' ? 'w-24' : 'w-36'
   const text = size === 'lg' ? 'text-sm' : size === 'sm' ? 'text-[8px]' : 'text-[10px]'
   return (
-    <div className={`relative ${w} aspect-[2/3] select-none`}>
+    <div className={`relative ${scaleByStage ? '' : w} aspect-[2/3] select-none`} style={scaleByStage ? { width: `${58 + 8.4 * (stage - 1)}%`, maxWidth: 112 + 14 * (stage - 1) } : undefined}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={src}
