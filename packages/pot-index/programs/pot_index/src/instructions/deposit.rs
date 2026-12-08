@@ -5,7 +5,7 @@ use crate::{constants::*, errors::PotError, oracle, state::*};
 
 /// Deposit USDC, pay the 0.30% entry fee, mint index tokens at NAV.
 ///
-/// remaining_accounts: for each leg i, in order: `[vault_i, pyth_price_update_i]`.
+/// remaining_accounts: for each leg i, in order: `[vault_i, pyth_price_update_i, mint_i]`.
 #[derive(Accounts)]
 pub struct Deposit<'info> {
     #[account(mut)]

@@ -14,6 +14,7 @@ pub mod errors;
 pub mod instructions;
 pub mod oracle;
 pub mod state;
+pub mod token_util;
 
 use anchor_lang::prelude::*;
 
@@ -115,6 +116,12 @@ pub mod pot_index {
     }
     pub fn exit_asset_close(ctx: Context<ExitAssetClose>) -> Result<()> {
         instructions::exit_asset::handle_exit_asset_close(ctx)
+    }
+
+    /// Pay out what an earlier in-kind exit recorded as a claim on a blocked leg (issuer pause or
+    /// freeze), once that leg can move again.
+    pub fn claim_leg(ctx: Context<ClaimLeg>) -> Result<()> {
+        instructions::claim::handle_claim_leg(ctx)
     }
 
     // ---- keepers (anyone)

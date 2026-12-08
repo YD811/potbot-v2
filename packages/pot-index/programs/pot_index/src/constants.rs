@@ -11,6 +11,24 @@ pub const CONFIG_SEED: &[u8] = b"config";
 pub const ASSET_SEED: &[u8] = b"asset";
 #[constant]
 pub const POT_SEED: &[u8] = b"pot";
+#[constant]
+pub const CLAIM_SEED: &[u8] = b"claim";
+
+/// `AssetConfig.flags`: issuer powers found on the mint at registration.
+pub const ASSET_FLAG_TOKEN_2022: u8 = 1 << 0;
+/// The issuer can freeze token accounts (classic freeze authority or Token-2022).
+pub const ASSET_FLAG_FREEZABLE: u8 = 1 << 1;
+/// Token-2022 Pausable: the issuer can stop every transfer of the token.
+pub const ASSET_FLAG_PAUSABLE: u8 = 1 << 2;
+/// Token-2022 PermanentDelegate: the issuer can move or burn tokens from any account, a Pot vault included.
+pub const ASSET_FLAG_PERMANENT_DELEGATE: u8 = 1 << 3;
+/// Token-2022 ScaledUiAmount: balances are scaled by an issuer-set multiplier (splits, dividends).
+pub const ASSET_FLAG_SCALED: u8 = 1 << 4;
+/// Token-2022 TransferHook present (must be disabled: no program id).
+pub const ASSET_FLAG_TRANSFER_HOOK: u8 = 1 << 5;
+
+/// Fixed-point scale for the ScaledUiAmount multiplier.
+pub const SCALE_ONE: u128 = 1_000_000_000;
 
 /// Basis points denominator.
 pub const BPS: u64 = 10_000;
