@@ -103,6 +103,20 @@ pub mod pot_index {
         instructions::exit_usdc::handle_exit_usdc_close(ctx)
     }
 
+    /// Exit straight into one allowlisted asset (SOL via wSOL): burn, receive legs and cash in kind,
+    /// sell them in the same transaction; `exit_asset_close` enforces the Pyth-priced minimum in the
+    /// payout asset and takes the conversion fee in it.
+    pub fn exit_asset_open<'info>(
+        ctx: Context<'info, ExitAssetOpen<'info>>,
+        shares: u64,
+        min_out: u64,
+    ) -> Result<()> {
+        instructions::exit_asset::handle_exit_asset_open(ctx, shares, min_out)
+    }
+    pub fn exit_asset_close(ctx: Context<ExitAssetClose>) -> Result<()> {
+        instructions::exit_asset::handle_exit_asset_close(ctx)
+    }
+
     // ---- keepers (anyone)
     pub fn rebalance_open<'info>(
         ctx: Context<'info, RebalanceOpen<'info>>,

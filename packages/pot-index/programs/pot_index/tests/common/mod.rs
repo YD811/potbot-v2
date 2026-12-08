@@ -641,3 +641,61 @@ fn base64_decode(s: &str) -> Vec<u8> {
     }
     out
 }
+
+/// `exit_asset_open` for `w.user`, paying out in `payout_mint` (priced by `payout_price`).
+pub fn exit_asset_open_ix(
+    w: &World,
+    k: &PotKeys,
+    payout_mint: Pubkey,
+    payout_price: Pubkey,
+    user_payout: Pubkey,
+    shares: u64,
+    min_out: u64,
+) -> Instruction {
+    let user = w.user.pubkey();
+    ix(
+        pot_index::instruction::ExitAssetOpen { shares, min_out },
+        pot_index::accounts::ExitAssetOpen {
+            user,
+            config: w.config,
+            pot: k.pot,
+            index_mint: k.index_mint,
+            user_index_ata: ata(&user, &k.index_mint),
+            usdc_mint: w.usdc,
+            cash_vault: k.cash_vault,
+            user_usdc: ata(&user, &w.usdc),
+            payout_asset: pda(&[ASSET_SEED, payout_mint.as_ref()]),
+            payout_mint,
+            payout_price_update: payout_price,
+            user_payout,
+            token_program: TOKEN,
+            instructions: INSTRUCTIONS_SYSVAR,
+        },
+        vec![
+            AccountMeta::new(k.sol_vault, false),
+            AccountMeta::new_readonly(w.sol_price, false),
+            AccountMeta::new(ata(&user, &w.sol), false),
+            AccountMeta::new_readonly(w.sol, false),
+            AccountMeta::new(k.jup_vault, false),
+            AccountMeta::new_readonly(w.jup_price, false),
+            AccountMeta::new(ata(&user, &w.jup), false),
+            AccountMeta::new_readonly(w.jup, false),
+        ],
+    )
+}
+
+pub fn exit_asset_close_ix(w: &World, k: &PotKeys, payout_mint: Pubkey, user_payout: Pubkey) -> Instruction {
+    ix(
+        pot_index::instruction::ExitAssetClose {},
+        pot_index::accounts::ExitAssetClose {
+            user: w.user.pubkey(),
+            config: w.config,
+            pot: k.pot,
+            payout_mint,
+            user_payout,
+            protocol_payout: ata(&w.treasury, &payout_mint),
+            token_program: TOKEN,
+        },
+        vec![],
+    )
+}
