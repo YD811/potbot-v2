@@ -110,6 +110,9 @@ export async function getGarden(): Promise<GardenSnapshot> {
   } catch (e) {
     // Serve the last good garden rather than nothing; the page shows its age.
     if (cached) return { ...cached.value, servedAt: new Date().toISOString(), warnings: [...cached.value.warnings, 'Showing the last successful update; the latest refresh failed.'] }
+    if (GARDEN_SNAPSHOT.pots.length) {
+      return { ...GARDEN_SNAPSHOT, mode: 'snapshot', servedAt: new Date().toISOString(), warnings: [...GARDEN_SNAPSHOT.warnings, 'Live CoinGecko refresh failed; showing the recorded snapshot.'] }
+    }
     throw e
   }
 }

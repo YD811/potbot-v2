@@ -7,8 +7,19 @@ export const dynamic = 'force-dynamic'
 export async function GET(req: Request) {
   try {
     const garden = await getGarden()
-    const summary = new URL(req.url).searchParams.get('summary') === '1'
-    const body = summary
+    const params = new URL(req.url).searchParams
+    const summary = params.get('summary') === '1'
+    const r4 = (v: number | null) => (v === null ? null : Math.round(v * 1e4) / 1e4)
+    const body = params.get('compact') === '1'
+      ? {
+          ...garden,
+          pots: garden.pots.map(p => ({
+            ...p, change7d: r4(p.change7d), change14d: r4(p.change14d), progress: r4(p.progress), marketCapUsd: Math.round(p.marketCapUsd),
+            daily: p.daily.map(Math.round),
+            members: p.members.slice(0, 8).map(m => ({ ...m, marketCapUsd: Math.round(m.marketCapUsd), volume24hUsd: Math.round(m.volume24hUsd), change7d: r4(m.change7d), change14d: r4(m.change14d), image: m.image })),
+          })),
+        }
+      : summary
       ? {
           mode: garden.mode, observedAt: garden.observedAt, note: garden.note, warnings: garden.warnings,
           pots: garden.pots.map(p => ({ id: p.id, status: p.status, category: p.category, stage: p.stage, condition: p.condition, marketCapUsd: Math.round(p.marketCapUsd), change7d: p.change7d, change14d: p.change14d, members: p.members.length, top: p.members.slice(0, 5).map(m => m.symbol) })),
