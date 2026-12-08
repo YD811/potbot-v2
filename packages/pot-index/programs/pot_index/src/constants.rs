@@ -53,7 +53,10 @@ pub const MAX_POSTED_SLOT_AGE: u64 = 150; // ~1 minute
 /// Marker in `RebalanceState.leg_out` for an open exit-to-USDC window (see instructions::exit_usdc).
 pub const EXIT_LEG: u8 = u8::MAX - 1;
 
-/// Conversion fee on the USDC produced by an exit-to-USDC sale, paid to the protocol treasury.
+/// Marker in `RebalanceState.leg_out` for an open exit-to-asset window (see instructions::exit_asset).
+pub const EXIT_ASSET_LEG: u8 = u8::MAX - 2;
+
+/// Conversion fee on what an exit-to-USDC or exit-to-asset sale produces, paid to the protocol treasury.
 pub const CONVERSION_FEE_BPS: u64 = 10; // 0.10%
 
 /// Hard upper bound on the oracle age any config may allow. Pyth is a pull oracle: any historical

@@ -233,7 +233,10 @@ pub fn handle_rebalance_close(ctx: Context<RebalanceClose>) -> Result<()> {
     );
     let pot = &ctx.accounts.pot;
     let st = pot.rebalance;
-    require!(st.open && st.leg_out != EXIT_LEG, PotError::RebalanceNotOpen);
+    require!(
+        st.open && st.leg_out != EXIT_LEG && st.leg_out != EXIT_ASSET_LEG,
+        PotError::RebalanceNotOpen
+    );
     let clock = Clock::get()?;
     require!(st.slot == clock.slot, PotError::RebalanceWrongSlot);
 
