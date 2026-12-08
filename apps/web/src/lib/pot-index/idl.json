@@ -590,6 +590,229 @@
       ]
     },
     {
+      "name": "exit_asset_close",
+      "discriminator": [
+        126,
+        134,
+        53,
+        228,
+        141,
+        37,
+        152,
+        19
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pot",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pot.index_mint",
+                "account": "Pot"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payout_mint",
+          "docs": [
+            "Bound to the mint recorded by `exit_asset_open` through transaction introspection."
+          ]
+        },
+        {
+          "name": "user_payout",
+          "docs": [
+            "`dup`: the treasury may redeem its own position, in which case this is also `protocol_payout`."
+          ],
+          "writable": true
+        },
+        {
+          "name": "protocol_payout",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "exit_asset_open",
+      "docs": [
+        "Exit straight into one allowlisted asset (SOL via wSOL): burn, receive legs and cash in kind,",
+        "sell them in the same transaction; `exit_asset_close` enforces the Pyth-priced minimum in the",
+        "payout asset and takes the conversion fee in it."
+      ],
+      "discriminator": [
+        48,
+        243,
+        10,
+        76,
+        149,
+        20,
+        87,
+        29
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pot",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pot.index_mint",
+                "account": "Pot"
+              }
+            ]
+          }
+        },
+        {
+          "name": "index_mint",
+          "writable": true
+        },
+        {
+          "name": "user_index_ata",
+          "writable": true
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "cash_vault",
+          "writable": true
+        },
+        {
+          "name": "user_usdc",
+          "writable": true
+        },
+        {
+          "name": "payout_asset",
+          "docs": [
+            "The payout asset must be on the allowlist and enabled; USDC can never be registered, so",
+            "this path cannot be used to dodge `exit_usdc`."
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  115,
+                  115,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "payout_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payout_mint"
+        },
+        {
+          "name": "payout_price_update",
+          "docs": [
+            "checked in `oracle::read_price`."
+          ]
+        },
+        {
+          "name": "user_payout",
+          "docs": [
+            "`mut`: a leg that is the payout asset may be paid into this same account."
+          ],
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "shares",
+          "type": "u64"
+        },
+        {
+          "name": "min_out",
+          "type": "u64"
+        }
+      ]
+    },
+    {
       "name": "exit_usdc_close",
       "discriminator": [
         225,
@@ -1595,6 +1818,32 @@
       ]
     },
     {
+      "name": "ExitAssetClosed",
+      "discriminator": [
+        43,
+        53,
+        61,
+        222,
+        75,
+        65,
+        31,
+        64
+      ]
+    },
+    {
+      "name": "ExitAssetOpened",
+      "discriminator": [
+        101,
+        35,
+        2,
+        189,
+        115,
+        245,
+        30,
+        138
+      ]
+    },
+    {
       "name": "ExitUsdcClosed",
       "discriminator": [
         99,
@@ -2239,6 +2488,78 @@
           },
           {
             "name": "nav_before",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ExitAssetClosed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pot",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "payout_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "received",
+            "type": "u64"
+          },
+          {
+            "name": "conversion_fee",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ExitAssetOpened",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pot",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "payout_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          },
+          {
+            "name": "cash_out",
+            "type": "u64"
+          },
+          {
+            "name": "payout_in_kind",
+            "type": "u64"
+          },
+          {
+            "name": "value_to_convert_usd",
+            "type": "u64"
+          },
+          {
+            "name": "min_from_sale",
+            "type": "u64"
+          },
+          {
+            "name": "conversion_fee",
             "type": "u64"
           }
         ]

@@ -443,6 +443,79 @@ export async function buildExitUsdcPair(program: Program, a: ExitUsdcArgs) {
   return { pre, open, close }
 }
 
+export interface ExitAssetArgs {
+  pot: PotView
+  user: PublicKey
+  usdcMint: PublicKey
+  treasury: PublicKey
+  /** Allowlisted payout asset: wSOL (native mint) on mainnet, the test SOL mint on devnet. */
+  payoutMint: PublicKey
+  /** Pyth price account for the payout asset's feed. */
+  payoutPriceUpdate: PublicKey
+  shares: number // base units (6 dec)
+  minOut?: number // payout base units the holder wants in total, net of fees
+  priceUpdates: PublicKey[]
+}
+
+/**
+ * Exit straight into one asset (SOL): like `buildExitUsdcPair`, but `close` checks the payout
+ * account and takes the 0.10% fee in the payout asset. The caller inserts the sale of the cash
+ * share and of every leg that is not the payout asset between `open` and `close`. A leg that is the
+ * payout asset is paid in kind into the payout account and is not sold. On mainnet with wSOL, add
+ * a `closeAccount` on the holder's wSOL account after `close` to unwrap to native SOL.
+ */
+export async function buildExitAssetPair(program: Program, a: ExitAssetArgs) {
+  const { pot, user, usdcMint, payoutMint } = a
+  const userPayout = ata(user, payoutMint)
+  const pre: TransactionInstruction[] = [
+    createAssociatedTokenAccountIdempotentInstruction(user, ata(user, usdcMint), user, usdcMint),
+    createAssociatedTokenAccountIdempotentInstruction(user, userPayout, user, payoutMint),
+    createAssociatedTokenAccountIdempotentInstruction(user, ata(a.treasury, payoutMint), a.treasury, payoutMint),
+    ...pot.legs
+      .filter((l) => !l.mint.equals(payoutMint))
+      .map((l) => createAssociatedTokenAccountIdempotentInstruction(user, ata(user, l.mint), user, l.mint)),
+  ]
+  const remaining = pot.legs.flatMap((l, i) => [
+    { pubkey: l.vault, isWritable: true, isSigner: false },
+    { pubkey: a.priceUpdates[i], isWritable: false, isSigner: false },
+    { pubkey: ata(user, l.mint), isWritable: true, isSigner: false },
+    { pubkey: l.mint, isWritable: false, isSigner: false },
+  ])
+  const open = await program.methods
+    .exitAssetOpen(new BN(a.shares), new BN(a.minOut ?? 0))
+    .accounts({
+      user,
+      config: configPda(),
+      pot: pot.address,
+      indexMint: pot.indexMint,
+      userIndexAta: ata(user, pot.indexMint),
+      usdcMint,
+      cashVault: pot.cashVault,
+      userUsdc: ata(user, usdcMint),
+      payoutAsset: assetPda(payoutMint),
+      payoutMint,
+      payoutPriceUpdate: a.payoutPriceUpdate,
+      userPayout,
+      tokenProgram: TOKEN_PROGRAM_ID,
+      instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
+    })
+    .remainingAccounts(remaining)
+    .instruction()
+  const close = await program.methods
+    .exitAssetClose()
+    .accounts({
+      user,
+      config: configPda(),
+      pot: pot.address,
+      payoutMint,
+      userPayout,
+      protocolPayout: ata(a.treasury, payoutMint),
+      tokenProgram: TOKEN_PROGRAM_ID,
+    })
+    .instruction()
+  return { pre, open, close }
+}
+
 export interface RebalanceArgs {
   pot: PotView
   keeper: PublicKey

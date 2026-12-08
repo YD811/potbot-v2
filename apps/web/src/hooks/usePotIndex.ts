@@ -341,7 +341,7 @@ export function usePotIndexActions() {
    * holder signs in the same prompt and pays for. See operator.server.ts.
    */
   const viaOperator = useCallback(
-    async (kind: 'deposit' | 'exit' | 'exit-usdc', body: Record<string, unknown>) => {
+    async (kind: 'deposit' | 'exit' | 'exit-usdc' | 'exit-sol', body: Record<string, unknown>) => {
       if (!wallet || !pubkey) throw new Error('Connect a wallet first')
       // Two attempts: if the wallet prompt outlived the blockhash, rebuild once and ask again.
       for (let attempt = 0; attempt < 2; attempt++) {
@@ -410,7 +410,16 @@ export function usePotIndexActions() {
     [viaOperator],
   )
 
-  return { createPot, deposit, exit, exitUsdc, connected: !!pubkey, pubkey }
+  /** Exit to SOL. `route`: 'program' = minimum checked in SOL on-chain; 'swap' = exit to USDC, then swap. */
+  const exitSol = useCallback(
+    async (pot: PotView, shares: number, route: 'program' | 'swap' = 'program') => {
+      const res = await viaOperator('exit-sol', { mint: pot.indexMint.toBase58(), shares: String(shares), mode: route })
+      return [res.sig!]
+    },
+    [viaOperator],
+  )
+
+  return { createPot, deposit, exit, exitUsdc, exitSol, connected: !!pubkey, pubkey }
 }
 
 export { assetByMint, POT_INDEX_ASSETS, POT_INDEX_SETTINGS }
