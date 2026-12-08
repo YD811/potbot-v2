@@ -181,6 +181,7 @@ export default async function LongTailPage() {
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>Solana Garden (<Link href="/garden" className="underline">/garden</Link>): narrative Pots, the size and condition engine, 24 new plant images, weekly note, Treasury Pot.</li>
           <li>Portfolio Lab (<Link href="/lab" className="underline">/lab</Link>): onchain token checks and basket sizing on CoinGecko onchain data.</li>
+          <li>Pot analytics (<Link href="/portfolios/Pot6gaQTW8NeMckGDWg4MRGvMaq5QNYimj1xRwQKVka#analytics" className="underline">example</Link>): each POTfolio&apos;s legs priced on CoinGecko market data, with weights, recent moves and price history.</li>
           <li>This page, the API at <span className="font-mono text-xs">/api/garden</span> and the tests behind both.</li>
         </ul>
         <p className="mt-3">Already existed before December: PotBot&apos;s Solana program, POTfolios and BAG. The old Garden mode of potbot.fun is a separate, earlier feature; Solana Garden reuses only its visual style.</p>

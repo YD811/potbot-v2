@@ -1,12 +1,33 @@
-# PotBot Long Tail Engine · Portfolio Lab
+# PotBot × CoinGecko Long Tail · Solana Garden
 
-CoinGecko × Superteam Long Tail Hackathon, track Trading & Financial Markets.
+CoinGecko × Superteam Long Tail Hackathon, track **Analytics, Data & Media**.
 
-**Question it answers:** "How do I put these Solana tokens into one basket, and how do my weights change concentration and liquidity risk?"
+**Question it answers:** "Which Solana narratives are blooming right now, and which are drying up?" Each narrative (Memes, AI, DePIN, RWA, Gaming, Payments, LST, DeFi) is a Pot of its top Solana-native tokens, drawn as a plant. Size = the Pot's market cap. Condition = how it moved over 7 and 14 days. Anyone can read the state of a narrative from the picture, without a chart.
 
-Route: `/lab` · API: `/api/long-tail/asset`, `/api/long-tail/status`
+Routes: `/garden` (the garden), `/long-tail` (how it works, for judges) · API: `/api/garden` (`?summary=1` for a short view)
 
-## What was built from December 1, 2026
+Full spec of stages, conditions, Pot building and every CoinGecko call: **[garden.md](garden.md)**.
+
+## Solana Garden in one table
+
+| Plant | Data rule |
+|---|---|
+| Size, 6 stages | Pot market cap: under $50M, $50M, $250M, $1B, $5B, $25B+. Moves up after 3 daily points above the next floor, down after 3 points 10% below the current one |
+| Wilting | 7d market cap change ≤ −10% |
+| Rising (blooming) | 7d change ≥ +15% |
+| Frozen | 14d change within ±5% (grew to this size and stopped) |
+| Healthy | anything else |
+| Empty pot | fewer than 3 qualifying tokens |
+
+A Pot = top 20 Solana-native tokens of the narrative's CoinGecko category with market cap over $1M and 24h volume over $50k; stablecoins, SOL and wrapped SOL excluded; each token sits in one Pot only; no token above 40% weight in the change. The Treasury Pot is sized by SOL held by public companies (CoinGecko public treasury data). Recomputed from CoinGecko on every 30-minute refresh; the state is deterministic, no database.
+
+Data modes: live with `COINGECKO_PRO_API_KEY` and `LONG_TAIL_API_ENABLED=true` on the server; otherwise (or if a live refresh fails) a recorded snapshot labelled with its capture time.
+
+Tests: `cd apps/web && npm run test:garden`.
+
+## Also built for Long Tail: Portfolio Lab (`/lab`)
+
+### What was built from December 1, 2026
 
 PotBot existed before the hackathon (BAG on mainnet, POTFolio index-token program on devnet). The Long Tail Engine is a separate feature, started on December 5, 2026 from baseline `1d091d29d3146a9b125dd626d830ffcd5085398c`:
 
