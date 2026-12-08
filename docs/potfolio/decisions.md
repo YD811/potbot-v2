@@ -64,6 +64,9 @@ Holders choose how much leaves in kind and how much as USDC, and legs paid in ki
 **18. The 0.10% conversion fee is an interface fee (F13).**
 Any front end can call `exit` and swap the legs itself without it. Revenue projections count only the entry fee and the in-Pot exit fee.
 
+**21. Exit to SOL ships both ways (Dec 8).**
+`exit_asset_open/close` lets the program guarantee the minimum in the payout asset (any enabled allowlisted asset; wSOL on mainnet), next to the older route: `exit_usdc` followed by a USDC→SOL swap whose only guard is the swap's own minimum. The holder picks the route in the app. The new window reuses `Pot.rebalance` with its own marker (`EXIT_ASSET_LEG`), so no layout change; `rebalance_close` and `exit_usdc_close` refuse it. The treasury needs a token account for each payout asset (wSOL ATA on mainnet).
+
 ## Valuation
 
 **19. The virtual offset is one phantom token at $1.**
