@@ -4,6 +4,7 @@ const PAGES: [string, number, 'daily' | 'weekly' | 'monthly'][] = [
   ['', 1, 'daily'],
   ['/portfolios', 0.9, 'daily'],
   ['/portfolios/new', 0.7, 'weekly'],
+  ['/changelog', 0.6, 'weekly'],
   ['/learn', 0.8, 'weekly'],
   ['/roadmap', 0.8, 'weekly'],
   ['/careers', 0.7, 'weekly'],
