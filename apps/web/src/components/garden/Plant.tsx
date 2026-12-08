@@ -47,9 +47,8 @@ export function Plant({
 }) {
   const { src, effect } = forcedSrc ? { src: forcedSrc, effect: null } : plantImage(stage, condition, AVAILABLE_ART)
   const w = size === 'lg' ? 'w-56' : size === 'sm' ? 'w-24' : 'w-36'
-  const text = size === 'lg' ? 'text-sm' : size === 'sm' ? 'text-[8px]' : 'text-[10px]'
   return (
-    <div className={`relative ${scaleByStage ? '' : w} aspect-[2/3] select-none`} style={scaleByStage ? { width: `${58 + 8.4 * (stage - 1)}%`, maxWidth: 112 + 14 * (stage - 1) } : undefined}>
+    <div className={`relative ${scaleByStage ? '' : w} aspect-[2/3] select-none [container-type:inline-size]`} style={scaleByStage ? { width: `${58 + 8.4 * (stage - 1)}%`, maxWidth: 112 + 14 * (stage - 1) } : undefined}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={src}
@@ -64,11 +63,13 @@ export function Plant({
           {effect === 'rising' ? <Sparkles /> : <Flakes />}
         </svg>
       ) : null}
+      {/* Sector name painted on the pot: cream lettering with a thin sector-colour rule under it. */}
       <span
-        className={`absolute left-1/2 top-[77%] -translate-x-1/2 rounded-md px-1.5 py-0.5 font-semibold uppercase tracking-wider text-white shadow-sm ${text}`}
-        style={{ backgroundColor: color }}
+        className="pointer-events-none absolute left-1/2 top-[83%] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center font-display font-semibold uppercase leading-none"
+        style={{ fontSize: `${Math.min(9.5, 36 / Math.max(label.length, 1))}cqw`, letterSpacing: '0.12em', color: '#FFF3E2', textShadow: '0 1px 0 rgba(90,40,18,0.55), 0 0 6px rgba(90,40,18,0.25)' }}
       >
         {label}
+        <span className="mt-[0.3em] block h-[0.18em] w-[70%] rounded-full" style={{ backgroundColor: color, boxShadow: '0 0 0 0.06em rgba(255,243,226,0.55)' }} />
       </span>
     </div>
   )
