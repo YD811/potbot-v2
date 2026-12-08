@@ -46,6 +46,7 @@ export function buildPots(
   categoryIds: Map<string, Set<string>>,
   resolved: Map<string, string | null>,
   excluded: Set<string>,
+  nativeOnly: Set<string> | null = null,
 ): GardenPot[] {
   const byId = new Map<string, MarketRow>()
   for (const r of solanaRows) if (r.id && !byId.has(r.id)) byId.set(r.id, r)
@@ -54,7 +55,7 @@ export function buildPots(
     const cat = resolved.get(def.id) ?? null
     const ids = cat ? categoryIds.get(cat) ?? new Set<string>() : new Set<string>()
     const rows = [...ids]
-      .filter(id => !taken.has(id) && !excluded.has(id) && byId.has(id))
+      .filter(id => !taken.has(id) && !excluded.has(id) && byId.has(id) && (!nativeOnly || nativeOnly.has(id)))
       .map(id => byId.get(id)!)
       .filter(r => (num(r.market_cap) ?? 0) >= RULES.minMarketCapUsd && (num(r.total_volume) ?? 0) >= RULES.minVolumeUsd)
       .sort((a, b) => (num(b.market_cap) ?? 0) - (num(a.market_cap) ?? 0))
@@ -85,6 +86,17 @@ export function potFrom(def: PotDef, category: string | null, rows: MarketRow[])
     ...base, status: 'ok', members, marketCapUsd, change7d, change14d, stage, stageName: STAGES[stage - 1].name,
     progress: stageProgress(stage, marketCapUsd), condition, reason, daily,
   }
+}
+
+/** Ids whose primary platform on CoinGecko (first key of `platforms`) is Solana: Solana-native tokens, not bridged copies of other chains' tokens. */
+export function solanaNativeIds(list: { id?: string; platforms?: Record<string, unknown> | null }[]): Set<string> {
+  const out = new Set<string>()
+  for (const c of list) {
+    if (!c.id || !c.platforms) continue
+    const first = Object.keys(c.platforms)[0]
+    if (first === 'solana') out.add(c.id)
+  }
+  return out
 }
 
 export type TreasuryRaw = {

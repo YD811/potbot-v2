@@ -1,7 +1,7 @@
 import 'server-only'
 import { labMode, MarketDataError } from '@/lib/long-tail/coingecko.server'
 import { POTS, SOLANA_ECOSYSTEM_CATEGORY } from './config'
-import { buildPots, buildTreasury, gardenNote, type MarketRow, type TreasuryRaw } from './build'
+import { buildPots, buildTreasury, gardenNote, solanaNativeIds, type MarketRow, type TreasuryRaw } from './build'
 import { GARDEN_SNAPSHOT } from './snapshot'
 import type { GardenSnapshot } from './types'
 
@@ -35,6 +35,16 @@ async function cg<T>(path: string, fetchImpl: typeof fetch): Promise<T> {
   }
 }
 
+/** Solana-native ids from the full coin list (one large call), cached for a day. */
+let nativeCache: { at: number; ids: Set<string> } | null = null
+async function nativeList(fetchImpl: typeof fetch): Promise<Set<string>> {
+  if (nativeCache && Date.now() - nativeCache.at < 24 * 3600_000) return nativeCache.ids
+  const list = await cg<{ id?: string; platforms?: Record<string, unknown> }[]>('coins/list?include_platform=true', fetchImpl)
+  const ids = solanaNativeIds(list)
+  if (ids.size > 0) nativeCache = { at: Date.now(), ids }
+  return ids
+}
+
 const markets = (q: string) => `coins/markets?vs_currency=usd&per_page=250&${q}`
 
 export async function buildLiveGarden(fetchImpl: typeof fetch = fetch): Promise<GardenSnapshot> {
@@ -58,18 +68,22 @@ export async function buildLiveGarden(fetchImpl: typeof fetch = fetch): Promise<
   const observedAt = new Date().toISOString()
 
   const cats = [...new Set([...resolved.values()].filter((c): c is string => !!c))]
-  const [catRows, stableRows, treasuryRaw] = await Promise.all([
+  const [catRows, stableRows, treasuryRaw, coinList] = await Promise.all([
     Promise.all(cats.map(c => cg<MarketRow[]>(markets(`category=${c}&page=1`), fetchImpl).then(rows => [c, rows] as const))),
     known.has('stablecoins') ? cg<MarketRow[]>(markets('category=stablecoins&page=1'), fetchImpl) : Promise.resolve([] as MarketRow[]),
     cg<TreasuryRaw>('companies/public_treasury/solana', fetchImpl).catch(() => {
       warnings.push('Public treasury data for SOL was unavailable.')
       return null
     }),
+    nativeList(fetchImpl).catch(() => {
+      warnings.push('Could not load token platforms; Pots may include tokens bridged from other chains.')
+      return null
+    }),
   ])
   const categoryIds = new Map<string, Set<string>>(catRows.map(([c, rows]) => [c, new Set(rows.map(r => r.id).filter((x): x is string => !!x))]))
   const excluded = new Set<string>(['solana', 'wrapped-solana', ...stableRows.map(r => r.id).filter((x): x is string => !!x)])
 
-  const pots = buildPots(solanaRows, categoryIds, resolved, excluded)
+  const pots = buildPots(solanaRows, categoryIds, resolved, excluded, coinList && coinList.size ? coinList : null)
   const solRow = solanaRows.find(r => r.id === 'solana')
   const treasury = treasuryRaw ? buildTreasury(treasuryRaw, solRow) : null
   return { mode: 'live', observedAt, servedAt: new Date().toISOString(), pots, treasury, note: gardenNote(pots), warnings }
