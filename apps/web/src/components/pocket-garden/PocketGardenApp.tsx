@@ -164,10 +164,13 @@ function GardenGrid({
   onRemove,
   headline,
   extra,
+  allowOwn = false,
 }: {
   plants: PlantVM[]
   seeds: Seed[]
-  onPlant: (seed: Seed, nickname: string) => void
+  onPlant: (seed: Seed, nickname: string, own: boolean) => void | Promise<void>
+  /** live garden: offer "my own pot" (a personal copy of the basket) */
+  allowOwn?: boolean
   selected: string | null
   setSelected: (k: string | null) => void
   onUpdate: (key: string, fn: (p: PlantPrefs) => PlantPrefs) => void
@@ -198,7 +201,7 @@ function GardenGrid({
             <CardStatus vm={p} />
           </button>
         ))}
-        <SeedPicker seeds={seeds} planted={plants.map((p) => p.prefs.seedId)} onPlant={onPlant} />
+        <SeedPicker seeds={seeds} planted={allowOwn ? [] : plants.map((p) => p.prefs.seedId)} onPlant={onPlant} allowOwn={allowOwn} />
       </div>
       {sel ? <PlantPanel vm={sel} onClose={() => setSelected(null)} onUpdate={(fn) => onUpdate(sel.key, fn)} onRemove={() => { onRemove(sel.key); setSelected(null) }} /> : null}
     </section>
@@ -250,8 +253,11 @@ function CardStatus({ vm }: { vm: PlantVM }) {
   return <p className={`mt-1 text-xs ${tone}`}>{text}</p>
 }
 
-function SeedPicker({ seeds, planted, onPlant }: { seeds: Seed[]; planted: string[]; onPlant: (s: Seed, nickname: string) => void }) {
+function SeedPicker({ seeds, planted, onPlant, allowOwn }: { seeds: Seed[]; planted: string[]; onPlant: (s: Seed, nickname: string, own: boolean) => void | Promise<void>; allowOwn: boolean }) {
   const [open, setOpen] = useState(false)
+  const [own, setOwn] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState<string | null>(null)
   const [pick, setPick] = useState<Seed | null>(null)
   const [nick, setNick] = useState('')
   const free = seeds.filter((s) => !planted.includes(s.id))
@@ -293,13 +299,37 @@ function SeedPicker({ seeds, planted, onPlant }: { seeds: Seed[]; planted: strin
             Name your plant
             <input value={nick} maxLength={14} onChange={(e) => setNick(e.target.value)} className="mt-1 block w-48 rounded-xl border border-pot-border bg-pot-dark px-3 py-2 text-white" />
           </label>
+          {allowOwn ? (
+            <div className="flex flex-col gap-1 text-sm">
+              <label className="flex items-center gap-2 text-white"><input type="radio" checked={own} onChange={() => setOwn(true)} /> My own pot: a personal copy of this basket, only my money in it</label>
+              <label className="flex items-center gap-2 text-pot-muted"><input type="radio" checked={!own} onChange={() => setOwn(false)} /> Join the public pot</label>
+            </div>
+          ) : null}
           <button
-            onClick={() => { onPlant(pick, nick.trim() || pick.name); setOpen(false); setPick(null) }}
-            className="rounded-full bg-pot-accent px-5 py-2.5 font-semibold text-[#1A120C]"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true)
+              setErr(null)
+              try {
+                await onPlant(pick, nick.trim() || pick.name, allowOwn && own)
+                setOpen(false)
+                setPick(null)
+              } catch (e) {
+                setErr(e instanceof Error ? e.message : String(e))
+              } finally {
+                setBusy(false)
+              }
+            }}
+            className="rounded-full bg-pot-accent px-5 py-2.5 font-semibold text-[#1A120C] disabled:opacity-50"
           >
-            Plant {pick.name}
+            {busy ? 'Planting…' : `Plant ${pick.name}`}
           </button>
-          <p className="text-xs text-pot-muted">Planting is free. Nothing is bought until you water.</p>
+          <p className="text-xs text-pot-muted">
+            {allowOwn && own
+              ? 'Creates your own POTfolio pot with the same assets and weights (two wallet signatures, about 0.02 devnet SOL of account rent). Nothing is bought until you water.'
+              : 'Planting is free. Nothing is bought until you water.'}
+          </p>
+          {err ? <p className="w-full text-xs text-pot-accent">{err}</p> : null}
         </div>
       ) : null}
     </div>
@@ -603,15 +633,24 @@ function DemoGarden({ markets, reason }: { markets: MarketPayload | undefined; r
 
 // ───────────────────────────── live garden ─────────────────────────────
 
+/** Personal pots made by Pocket Garden carry this name prefix; they stay out of the seed list. */
+export const PERSONAL_PREFIX = 'Garden · '
+const isPersonal = (p: PotView) => p.name.startsWith(PERSONAL_PREFIX)
+
+function personalSymbol(nickname: string): string {
+  return ('G' + nickname.replace(/[^A-Za-z0-9]/g, '').toUpperCase()).slice(0, 10) || 'GARDEN'
+}
+
 function seedFromPot(p: PotView): Seed {
   const legs = p.legs.map((l) => ({ symbol: assetByMint(l.mint.toBase58())?.symbol ?? l.mint.toBase58().slice(0, 4), weightBps: l.weightBps }))
-  return { id: p.indexMint.toBase58(), name: p.name, blurb: `$${p.symbol} on POTfolio`, legs, potMint: p.indexMint.toBase58(), theme: themeOf(p.legs.map((l) => ({ category: assetByMint(l.mint.toBase58())?.category, weightBps: l.weightBps }))) }
+  return { id: p.indexMint.toBase58(), name: isPersonal(p) ? 'My own pot' : p.name, blurb: isPersonal(p) ? 'Only your money in it' : `$${p.symbol} on POTfolio`, legs, potMint: p.indexMint.toBase58(), theme: themeOf(p.legs.map((l) => ({ category: assetByMint(l.mint.toBase58())?.category, weightBps: l.weightBps }))) }
 }
 
 function LiveGarden({ owner, pots, markets }: { owner: string; pots: PotView[]; markets: MarketPayload | undefined }) {
   const { prefs, update } = useGardenPrefs(owner)
   const [selected, setSelected] = useState<string | null>(null)
-  const seeds = useMemo(() => pots.map(seedFromPot), [pots])
+  const seeds = useMemo(() => pots.filter((p) => !isPersonal(p)).map(seedFromPot), [pots])
+  const { createPot } = usePotIndexActions()
   const usdc = useMyUsdcBalance()
   const planted = Object.entries(prefs.plants).filter(([, p]) => p.potMint && pots.some((x) => x.indexMint.toBase58() === p.potMint))
   const [vms, setVms] = useState<Record<string, PlantVM>>({})
@@ -635,7 +674,22 @@ function LiveGarden({ owner, pots, markets }: { owner: string; pots: PotView[]; 
         seeds={seeds}
         selected={selected}
         setSelected={setSelected}
-        onPlant={(seed, nickname) => { update((g) => ({ ...g, plants: { ...g.plants, [seed.id]: { seedId: seed.id, potMint: seed.potMint, nickname, plantedAt: nowS(), care: DEFAULT_CARE } } })); setSelected(seed.id) }}
+        allowOwn
+        onPlant={async (seed, nickname, own) => {
+          let key = seed.id
+          if (own) {
+            const src = pots.find((x) => x.indexMint.toBase58() === seed.potMint)
+            if (!src) throw new Error('That basket is not readable right now.')
+            const res = await createPot({
+              name: (PERSONAL_PREFIX + nickname).slice(0, 32),
+              symbol: personalSymbol(nickname),
+              legs: src.legs.map((l) => ({ mint: l.mint, weightBps: l.weightBps })),
+            })
+            key = res.indexMint.toBase58()
+          }
+          update((g) => ({ ...g, plants: { ...g.plants, [key]: { seedId: seed.id, potMint: key, nickname, plantedAt: nowS(), care: DEFAULT_CARE } } }))
+          setSelected(key)
+        }}
         onUpdate={(key, fn) => update((g) => ({ ...g, plants: { ...g.plants, [key]: fn(g.plants[key]) } }))}
         onRemove={(key) => update((g) => { const { [key]: _, ...rest } = g.plants; return { ...g, plants: rest } })}
         headline={
