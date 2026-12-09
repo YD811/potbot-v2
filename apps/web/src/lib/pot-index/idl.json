@@ -576,137 +576,6 @@
       ]
     },
     {
-      "name": "dev_init_price",
-      "docs": [
-        "Devnet only: create a feed's `DevPrice` and name its writer (admin)."
-      ],
-      "discriminator": [
-        56,
-        173,
-        121,
-        135,
-        160,
-        66,
-        15,
-        100
-      ],
-      "accounts": [
-        {
-          "name": "admin",
-          "writable": true,
-          "signer": true,
-          "relations": [
-            "config"
-          ]
-        },
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "dev_price",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  100,
-                  101,
-                  118,
-                  112,
-                  114,
-                  105,
-                  99,
-                  101
-                ]
-              },
-              {
-                "kind": "arg",
-                "path": "feed_id"
-              }
-            ]
-          }
-        },
-        {
-          "name": "system_program",
-          "address": "11111111111111111111111111111111"
-        }
-      ],
-      "args": [
-        {
-          "name": "feed_id",
-          "type": {
-            "array": [
-              "u8",
-              32
-            ]
-          }
-        },
-        {
-          "name": "authority",
-          "type": "pubkey"
-        }
-      ]
-    },
-    {
-      "name": "dev_post_price",
-      "docs": [
-        "Devnet only: the writer posts a price for its feed."
-      ],
-      "discriminator": [
-        60,
-        37,
-        14,
-        208,
-        158,
-        20,
-        45,
-        151
-      ],
-      "accounts": [
-        {
-          "name": "authority",
-          "signer": true,
-          "relations": [
-            "dev_price"
-          ]
-        },
-        {
-          "name": "dev_price",
-          "writable": true
-        }
-      ],
-      "args": [
-        {
-          "name": "price",
-          "type": "i64"
-        },
-        {
-          "name": "conf",
-          "type": "u64"
-        },
-        {
-          "name": "expo",
-          "type": "i32"
-        }
-      ]
-    },
-    {
       "name": "exit",
       "discriminator": [
         234,
@@ -1320,7 +1189,7 @@
     {
       "name": "migrate_config",
       "docs": [
-        "One-off: grow a v1.1 `Config` to the current layout. Run right after upgrading."
+        "One-off: grow an older `Config` to the current layout. Run right after upgrading."
       ],
       "discriminator": [
         92,
@@ -1576,7 +1445,7 @@
         {
           "name": "price_update",
           "docs": [
-            "checked by `oracle::read_price` in the handler."
+            "owner, feed id, age and confidence are checked by `oracle::read_price` in the handler."
           ]
         },
         {
@@ -1744,6 +1613,60 @@
       ]
     },
     {
+      "name": "set_oracle",
+      "docs": [
+        "Admin names the key that writes `PriceFeed` accounts and the confidence band it writes."
+      ],
+      "discriminator": [
+        186,
+        128,
+        81,
+        104,
+        74,
+        79,
+        18,
+        224
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "oracle_authority",
+          "type": "pubkey"
+        },
+        {
+          "name": "oracle_conf_bps",
+          "type": "u16"
+        }
+      ]
+    },
+    {
       "name": "set_pot_params",
       "discriminator": [
         175,
@@ -1863,7 +1786,7 @@
         {
           "name": "price_update",
           "docs": [
-            "checked by `oracle::read_price` in the handler."
+            "new feed, checked by `oracle::read_price` in the handler."
           ],
           "optional": true
         }
@@ -1940,6 +1863,96 @@
           "type": "string"
         }
       ]
+    },
+    {
+      "name": "update_price",
+      "docs": [
+        "The oracle authority writes a price for `feed_id` (creates the account on first use)."
+      ],
+      "discriminator": [
+        61,
+        34,
+        117,
+        155,
+        75,
+        34,
+        123,
+        208
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "price_feed",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  105,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "feed_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "feed_id",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "price",
+          "type": "i64"
+        },
+        {
+          "name": "expo",
+          "type": "i32"
+        },
+        {
+          "name": "publish_time",
+          "type": "i64"
+        }
+      ]
     }
   ],
   "accounts": [
@@ -1970,19 +1983,6 @@
       ]
     },
     {
-      "name": "DevPrice",
-      "discriminator": [
-        118,
-        21,
-        53,
-        87,
-        205,
-        13,
-        102,
-        242
-      ]
-    },
-    {
       "name": "LegClaim",
       "discriminator": [
         100,
@@ -2006,6 +2006,19 @@
         191,
         59,
         58
+      ]
+    },
+    {
+      "name": "PriceFeed",
+      "discriminator": [
+        189,
+        103,
+        252,
+        23,
+        152,
+        35,
+        243,
+        156
       ]
     }
   ],
@@ -2164,6 +2177,45 @@
         247,
         235,
         185
+      ]
+    },
+    {
+      "name": "OracleUpdated",
+      "discriminator": [
+        138,
+        9,
+        51,
+        219,
+        228,
+        198,
+        11,
+        147
+      ]
+    },
+    {
+      "name": "PriceMoveRejected",
+      "discriminator": [
+        164,
+        56,
+        147,
+        119,
+        169,
+        12,
+        254,
+        244
+      ]
+    },
+    {
+      "name": "PriceUpdated",
+      "discriminator": [
+        154,
+        72,
+        87,
+        150,
+        246,
+        230,
+        23,
+        217
       ]
     },
     {
@@ -2491,13 +2543,33 @@
     },
     {
       "code": 6059,
-      "name": "DevOracleDisabled",
-      "msg": "The devnet price oracle does not exist in this build"
+      "name": "PriceFeedDisabled",
+      "msg": "Program-owned price feeds do not exist in this build"
     },
     {
       "code": 6060,
       "name": "FeedMismatch",
       "msg": "Price account is for a different feed"
+    },
+    {
+      "code": 6061,
+      "name": "OracleMoveTooLarge",
+      "msg": "Price moved more than the oracle allows in one update"
+    },
+    {
+      "code": 6062,
+      "name": "OracleConfOutOfRange",
+      "msg": "Oracle confidence must be between 1 bps and the 2% the program accepts"
+    },
+    {
+      "code": 6063,
+      "name": "BadOracleExpo",
+      "msg": "Price exponent is outside the supported range or differs from the feed's"
+    },
+    {
+      "code": 6064,
+      "name": "BadPublishTime",
+      "msg": "Publish time is in the future or older than the price being replaced"
     }
   ],
   "types": [
@@ -2701,6 +2773,22 @@
               "can grow a v1.1 account in place: the old bytes stay where they are, the new field reads 0."
             ],
             "type": "u64"
+          },
+          {
+            "name": "oracle_authority",
+            "docs": [
+              "The only key `update_price` accepts as signer. The default key (nobody) until the admin",
+              "sets one with `set_oracle`. Appended with `oracle_conf_bps` for the same in-place growth."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "oracle_conf_bps",
+            "docs": [
+              "Confidence band written with every `update_price`, in bps of the price: the market data",
+              "behind a `PriceFeed` publishes none."
+            ],
+            "type": "u16"
           }
         ]
       }
@@ -2828,60 +2916,6 @@
           {
             "name": "nav_before",
             "type": "u64"
-          }
-        ]
-      }
-    },
-    {
-      "name": "DevPrice",
-      "docs": [
-        "Devnet-only price for one feed, written by `authority` (the keeper) from public market data,",
-        "so v2 runs on devnet without a paid Pyth key. Read by `oracle::read_price` with the same age,",
-        "posting-slot and confidence checks as a Pyth update. The mainnet build never accepts it.",
-        "PDA: [\"devprice\", feed_id]."
-      ],
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "feed_id",
-            "type": {
-              "array": [
-                "u8",
-                32
-              ]
-            }
-          },
-          {
-            "name": "authority",
-            "type": "pubkey"
-          },
-          {
-            "name": "price",
-            "docs": [
-              "Same encoding as Pyth: value = price * 10^expo."
-            ],
-            "type": "i64"
-          },
-          {
-            "name": "conf",
-            "type": "u64"
-          },
-          {
-            "name": "expo",
-            "type": "i32"
-          },
-          {
-            "name": "publish_time",
-            "type": "i64"
-          },
-          {
-            "name": "posted_slot",
-            "type": "u64"
-          },
-          {
-            "name": "bump",
-            "type": "u8"
           }
         ]
       }
@@ -3168,6 +3202,26 @@
       }
     },
     {
+      "name": "OracleUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "oracle_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "oracle_conf_bps",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
       "name": "Pot",
       "docs": [
         "A Pot. PDA: [\"pot\", index_mint]."
@@ -3294,6 +3348,133 @@
       }
     },
     {
+      "name": "PriceFeed",
+      "docs": [
+        "A price written by `Config.oracle_authority` from market data (CoinGecko), so pricing does not",
+        "depend on a paid Pyth key. `oracle::read_price` reads it with the same feed, age, posting-slot",
+        "and confidence checks as a Pyth update. The mainnet build never accepts it",
+        "(`PRICE_FEED_ENABLED`). PDA: [\"price\", feed_id]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "feed_id",
+            "docs": [
+              "The same 32-byte id `AssetConfig` and `Leg` carry: the asset's Pyth feed id where it has",
+              "one, else sha256(\"coingecko:\" + CoinGecko id or Solana mint)."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "price",
+            "docs": [
+              "Same encoding as Pyth: value = price * 10^expo."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "conf",
+            "type": "u64"
+          },
+          {
+            "name": "expo",
+            "type": "i32"
+          },
+          {
+            "name": "publish_time",
+            "type": "i64"
+          },
+          {
+            "name": "posted_slot",
+            "type": "u64"
+          },
+          {
+            "name": "source",
+            "docs": [
+              "`PRICE_SOURCE_*`: where the writer took the price from."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PriceMoveRejected",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "feed_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "previous_price",
+            "type": "i64"
+          },
+          {
+            "name": "price",
+            "type": "i64"
+          },
+          {
+            "name": "expo",
+            "type": "i32"
+          },
+          {
+            "name": "publish_time",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PriceUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "feed_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "price",
+            "type": "i64"
+          },
+          {
+            "name": "conf",
+            "type": "u64"
+          },
+          {
+            "name": "expo",
+            "type": "i32"
+          },
+          {
+            "name": "publish_time",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
       "name": "RebalanceClosed",
       "type": {
         "kind": "struct",
@@ -3402,6 +3583,14 @@
       "name": "POT_SEED",
       "type": "bytes",
       "value": "[112, 111, 116]"
+    },
+    {
+      "name": "PRICE_SEED",
+      "docs": [
+        "Program-owned price account. PDA: [\"price\", feed_id]."
+      ],
+      "type": "bytes",
+      "value": "[112, 114, 105, 99, 101]"
     }
   ]
 }
