@@ -26,6 +26,7 @@ import { assetPda, buildCreatePot, configPda, feedIdToBytes, potPda } from '../s
 import { buildWithPythUpdates } from '../src/lib/pot-index/pyth-post'
 import { coingeckoFeedId, LONG_TAIL, MINT_PRICED, PRICE_ORACLE, priceFeedPda, registerFeedSource, updatePriceIxs } from '../src/lib/pot-index/coingecko-oracle.server'
 import { GARDEN_DEVNET_ASSETS, GARDEN_DEVNET_POTS } from '../src/lib/garden/devnet-pots'
+import { HYBRID_DEVNET_ASSETS, HYBRID_DEVNET_POTS } from '../src/lib/garden/hybrid-devnet'
 import { grindKeypair, INDEX_MINT_PREFIX } from '../src/lib/pot-index/vanity'
 
 const RPC = process.env.POT_INDEX_RPC ?? 'https://api.devnet.solana.com'
@@ -87,6 +88,7 @@ const LONG_TAIL_ON = PRICE_ORACLE === 'coingecko' && Boolean(process.env.COINGEC
 if (PRICE_ORACLE === 'coingecko') {
   for (const t of LONG_TAIL) ASSETS.push({ sym: t.symbol, name: t.name, decimals: t.decimals, feed: coingeckoFeedId(t.mint), cat: t.symbol === 'JUP' ? 'solana' : 'meme' })
   for (const t of GARDEN_DEVNET_ASSETS) if (!ASSETS.some((a) => a.sym === t.symbol)) ASSETS.push({ sym: t.symbol, name: t.name, decimals: t.decimals, feed: coingeckoFeedId(t.mint), cat: 'garden' })
+  for (const t of HYBRID_DEVNET_ASSETS) if (!ASSETS.some((a) => a.sym === t.symbol)) ASSETS.push({ sym: t.symbol, name: t.name, decimals: t.decimals, feed: coingeckoFeedId(t.mint), cat: t.isStock ? 'stock' : 'crypto' })
 }
 
 // Showcase Pots (created by the admin, idempotent by symbol).
@@ -100,6 +102,8 @@ const POTS: Array<{ name: string; symbol: string; legs: Array<[string, number]>;
 if (LONG_TAIL_ON) POTS.push({ name: 'Solana Long Tail', symbol: 'LTAIL', legs: [['JUP', 4000], ['BONK', 3000], ['WIF', 3000]], maxTradeBps: 2500 })
 // Solana Garden: one POTFolio per narrative (lib/garden/devnet-pots.ts).
 if (PRICE_ORACLE === 'coingecko') for (const p of GARDEN_DEVNET_POTS) if (!POTS.some((x) => x.symbol === p.symbol)) POTS.push({ name: p.name, symbol: p.symbol, legs: p.legs, maxTradeBps: 2500 })
+// Hybrid Pots: tokenized stocks next to crypto (lib/garden/hybrid-devnet.ts).
+if (PRICE_ORACLE === 'coingecko') for (const p of HYBRID_DEVNET_POTS) if (!POTS.some((x) => x.symbol === p.symbol)) POTS.push({ name: p.name, symbol: p.symbol, legs: p.legs, maxTradeBps: 2500 })
 
 // The registry file may not list these feeds yet (first run, or a fresh program address).
 for (const a of ASSETS) if (!a.feed.startsWith('0x') || a.feed.length !== 66) throw new Error(`bad feed id for ${a.sym}`)
@@ -264,7 +268,7 @@ async function main() {
   }
 
   // 5. Showcase Pots (idempotent by symbol; the first one is the flagship).
-  const pots: Record<string, string> = freshProgram ? { ...progress.pots } : { ...(existing?.pots ?? {}), ...(existing?.garden ? Object.fromEntries(GARDEN_DEVNET_POTS.filter((g) => existing.garden[g.gardenId]).map((g) => [g.symbol, existing.garden[g.gardenId]])) : {}), ...progress.pots }
+  const pots: Record<string, string> = freshProgram ? { ...progress.pots } : { ...(existing?.pots ?? {}), ...(existing?.garden ? Object.fromEntries(GARDEN_DEVNET_POTS.filter((g) => existing.garden[g.gardenId]).map((g) => [g.symbol, existing.garden[g.gardenId]])) : {}), ...(existing?.hybrid ? Object.fromEntries(HYBRID_DEVNET_POTS.filter((h) => existing.hybrid[h.hybridId]).map((h) => [h.symbol, existing.hybrid[h.hybridId]])) : {}), ...progress.pots }
   if (!freshProgram && existing?.flagship && !existing?.assets?.JUP && !pots.SBC) pots.SBC = existing.flagship
   // Recreate any showcase Pot whose mint does not carry the POT… vanity prefix (retire the old one).
   for (const [sym, m] of Object.entries(pots)) {
@@ -317,9 +321,11 @@ async function main() {
     usdcMint: usdc.toBase58(),
     treasury: admin.publicKey.toBase58(),
     flagship,
-    pots: Object.fromEntries(Object.entries(pots).filter(([sym]) => !GARDEN_DEVNET_POTS.some((g) => g.symbol === sym))),
+    pots: Object.fromEntries(Object.entries(pots).filter(([sym]) => !GARDEN_DEVNET_POTS.some((g) => g.symbol === sym) && !HYBRID_DEVNET_POTS.some((h) => h.symbol === sym))),
     // Solana Garden narrative id → its POTFolio index mint.
     garden: Object.fromEntries(GARDEN_DEVNET_POTS.filter((p) => pots[p.symbol]).map((p) => [p.gardenId, pots[p.symbol]])),
+    // Hybrid Pot id → its POTFolio index mint.
+    hybrid: Object.fromEntries(HYBRID_DEVNET_POTS.filter((p) => pots[p.symbol]).map((p) => [p.hybridId, pots[p.symbol]])),
     assets: Object.fromEntries(
       ASSETS.filter((a) => !refused.has(a.sym)).map((a) => [a.sym, { symbol: a.sym, name: `${a.name} (test)`, mint: mints[a.sym].toBase58(), decimals: a.decimals, feedId: a.feed, category: a.cat }]),
     ),

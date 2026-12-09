@@ -19,6 +19,7 @@ import crypto from 'node:crypto'
 import { BN, type Program } from '@coral-xyz/anchor'
 import { type Connection, Keypair, PACKET_DATA_SIZE, PublicKey, SYSVAR_CLOCK_PUBKEY, SystemProgram, TransactionMessage, type TransactionInstruction } from '@solana/web3.js'
 import { GARDEN_DEVNET_ASSETS } from '../garden/devnet-pots'
+import { HYBRID_DEVNET_ASSETS } from '../garden/hybrid-devnet'
 import registry from './assets.devnet.json'
 import { configPda, feedIdToBytes, POT_INDEX_PROGRAM_ID } from './client'
 
@@ -94,8 +95,8 @@ export const LONG_TAIL: LongTailAsset[] = [
   { symbol: 'BONK', name: 'Bonk', mint: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YrR2pB263', decimals: 5, expo: -12, coingeckoId: 'bonk' },
   { symbol: 'WIF', name: 'dogwifhat', mint: 'EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm', decimals: 6, expo: -8, coingeckoId: 'dogwifcoin' },
 ]
-/** Every asset priced the long-tail way: the three above and the Solana Garden Pot legs. */
-export const MINT_PRICED: LongTailAsset[] = [...LONG_TAIL, ...GARDEN_DEVNET_ASSETS]
+/** Every asset priced the long-tail way: the three above and the Solana Garden and Hybrid Pot legs. */
+export const MINT_PRICED: LongTailAsset[] = [...LONG_TAIL, ...GARDEN_DEVNET_ASSETS, ...HYBRID_DEVNET_ASSETS]
 const ONCHAIN_PRICES = Boolean(process.env.COINGECKO_PRO_API_KEY)
 
 const SOURCES = new Map<string, FeedSource>()

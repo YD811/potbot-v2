@@ -21,7 +21,7 @@ export function CompositionBar({ pot, actualUsd, cashUsd, legAmounts }: { pot: P
           <div key={l.mint.toBase58()} style={{ width: `${l.weightBps / 100}%`, background: legColor(i) }} />
         ))}
       </div>
-      <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm sm:grid-cols-3">
+      <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm [&>li]:min-w-0">
         {pot.legs.map((l, i) => {
           const a = assetByMint(l.mint.toBase58())
           const actualPct = actualUsd && total > 0 ? (actualUsd[i] / total) * 100 : null

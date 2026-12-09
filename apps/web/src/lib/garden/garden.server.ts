@@ -4,7 +4,9 @@ import { EXCLUDED_TOKENS, POTS, SOLANA_ECOSYSTEM_CATEGORY } from './config'
 import { buildPots, buildTreasury, gardenNote, solanaNativeIds, type MarketRow, type TreasuryRaw } from './build'
 import { GARDEN_SNAPSHOT } from './snapshot'
 import { buildClimate, seriesChange, type MarketInput } from './season'
-import type { GardenSnapshot } from './types'
+import { buildHybridPots } from './hybrid'
+import { loadHybridRaw } from './hybrid-load'
+import type { GardenSnapshot, HybridPot } from './types'
 
 const BASE = 'https://pro-api.coingecko.com/api/v3/'
 const TIMEOUT_MS = 10_000
@@ -12,7 +14,7 @@ const TIMEOUT_MS = 10_000
 const TTL_MS = 30 * 60_000
 const SOLANA_PAGES = 4
 
-async function cg<T>(path: string, fetchImpl: typeof fetch): Promise<T> {
+export async function cg<T>(path: string, fetchImpl: typeof fetch): Promise<T> {
   const key = process.env.COINGECKO_PRO_API_KEY
   if (!key) throw new MarketDataError(503, 'Market data provider not configured')
   let res: Response
@@ -69,6 +71,26 @@ async function marketClimate(fetchImpl: typeof fetch, warnings: string[]): Promi
   return { trend30d: momentum7d === null ? null : trend30d, momentum7d: trend30d === null ? null : momentum7d, fearGreed }
 }
 
+/** The coin list is one large call: the Hybrid Pots keep it for a day. */
+let coinListCache: { at: number; value: unknown } | null = null
+
+/** Hybrid Pots from live data: about 20 more calls. A failure leaves the garden without them, never without the garden. */
+async function liveHybrid(fetchImpl: typeof fetch, warnings: string[]): Promise<HybridPot[]> {
+  try {
+    const raw = await loadHybridRaw(async path => {
+      if (!path.startsWith('coins/list')) return cg<unknown>(path, fetchImpl)
+      if (coinListCache && Date.now() - coinListCache.at < 24 * 3600_000) return coinListCache.value
+      const value = await cg<unknown>(path, fetchImpl)
+      coinListCache = { at: Date.now(), value }
+      return value
+    })
+    return buildHybridPots(raw)
+  } catch {
+    warnings.push('Hybrid Pots were unavailable on this refresh.')
+    return []
+  }
+}
+
 const markets = (q: string) => `coins/markets?vs_currency=usd&per_page=250&${q}`
 
 export async function buildLiveGarden(fetchImpl: typeof fetch = fetch): Promise<GardenSnapshot> {
@@ -111,7 +133,8 @@ export async function buildLiveGarden(fetchImpl: typeof fetch = fetch): Promise<
   const pots = buildPots(solanaRows, categoryIds, resolved, excluded, coinList && coinList.size ? coinList : null)
   const solRow = solanaRows.find(r => r.id === 'solana')
   const treasury = treasuryRaw ? buildTreasury(treasuryRaw, solRow) : null
-  return { mode: 'live', observedAt, servedAt: new Date().toISOString(), pots, treasury, note: gardenNote(pots), warnings, climate: buildClimate(pots, market) }
+  const hybrid = await liveHybrid(fetchImpl, warnings)
+  return { mode: 'live', observedAt, servedAt: new Date().toISOString(), pots, treasury, note: gardenNote(pots), warnings, climate: buildClimate(pots, market), hybrid }
 }
 
 let cached: { at: number; value: GardenSnapshot } | null = null

@@ -38,8 +38,8 @@ export const POT_SEED = Buffer.from('pot')
 export const CLAIM_SEED = Buffer.from('claim')
 export const CASH_LEG = 255
 
-export const ENTRY_FEE_BPS = 30
-export const EXIT_FEE_BPS = 50
+import { ENTRY_FEE_BPS, EXIT_FEE_BPS } from './fees'
+export { ENTRY_FEE_BPS, EXIT_FEE_BPS }
 /** Conversion fee on exit-to-USDC sales, to the protocol treasury. */
 export const CONVERSION_FEE_BPS = 10
 export const INDEX_DECIMALS = 6
@@ -300,7 +300,7 @@ export async function buildCreatePot(
   args: CreatePotArgs,
   opts: { indexMint?: Keypair; onGrind?: (tries: number) => void } = {},
 ): Promise<{ indexMint: Keypair; instructions: TransactionInstruction[] }> {
-  // Vanity mint: every POTFolio token address starts with "Pot".
+  // Vanity mint: every POTfolio token address starts with "Pot".
   const indexMint = opts.indexMint ?? (await grindKeypair(INDEX_MINT_PREFIX, { onProgress: opts.onGrind }))
   const pot = potPda(indexMint.publicKey)
   const sum = args.legs.reduce((s, l) => s + l.weightBps, 0)

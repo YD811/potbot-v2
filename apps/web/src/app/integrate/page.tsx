@@ -3,21 +3,21 @@ import { PageHeader } from '@/components/PageHeader'
 import { POT_INDEX_SETTINGS, explorerAddress } from '@/lib/pot-index/registry'
 
 export const metadata: Metadata = {
-  title: 'Add POTFolios to your app',
+  title: 'Add POTfolios to your app',
   description:
-    'For wallets, Telegram bots and apps: a POTFolio is a normal SPL token with an onchain price. List it, show it, route deposits through it and earn a fee share inside every deposit.',
+    'For wallets, Telegram bots and apps: a POTfolio is a normal SPL token with an onchain price. List it, show it, route deposits through it and earn a fee share inside every deposit.',
 }
 
 const STEPS = [
   {
     n: '01',
     t: 'List the token',
-    b: 'Every POTFolio is an SPL token with a name, symbol and logo set by the program. It shows up in a wallet like any other token. Nothing to build.',
+    b: 'Every POTfolio is an SPL token with a name, symbol and logo set by the program. It shows up in a wallet like any other token. Nothing to build.',
   },
   {
     n: '02',
     t: 'Show what is inside',
-    b: 'Read the basket, weights, NAV and price history from the program or from our read API. One call per POTFolio, cached, no key.',
+    b: 'Read the basket, weights, NAV and price history from the program or from our read API. One call per POTfolio, cached, no key.',
   },
   {
     n: '03',
@@ -33,8 +33,8 @@ const STEPS = [
 
 const API = [
   { path: '/api/pot-index/quotes', what: 'Display prices for every listed asset, keyed by Pyth feed id' },
-  { path: '/api/pot-index/nav?mint=<index mint>&range=7d', what: 'Price history and stats for one POTFolio' },
-  { path: '/api/pot-index/nav?all=1', what: 'Seven days of history for every POTFolio' },
+  { path: '/api/pot-index/nav?mint=<index mint>&range=7d', what: 'Price history and stats for one POTfolio' },
+  { path: '/api/pot-index/nav?all=1', what: 'Seven days of history for every POTfolio' },
   { path: 'MCP: @potbot/mcp', what: 'List baskets, read NAV and composition, quote a deposit or a redemption for agents' },
 ]
 
@@ -43,8 +43,8 @@ export default function IntegratePage() {
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
       <PageHeader
         eyebrow="For wallets, bots and apps"
-        title="Add POTFolios to your app"
-        lede="A POTFolio is a normal SPL token with an onchain price. List it, show what is inside, route deposits through it and earn a share of every deposit you bring. No custody, no key, no permission needed."
+        title="Add POTfolios to your app"
+        lede="A POTfolio is a normal SPL token with an onchain price. List it, show what is inside, route deposits through it and earn a share of every deposit you bring. No custody, no key, no permission needed."
       />
 
       <section className="mt-12 grid gap-4 sm:grid-cols-2">
@@ -64,7 +64,7 @@ export default function IntegratePage() {
             Today on devnet every deposit pays a 0.30% entry fee, split 40% to the creator, 40% to whoever brought the holder and 20% to
             the protocol. The referrer share is yours when the holder deposits through your app. The next program edition adds a
             separate integrator fee you set yourself, capped by the program, paid in the same transaction. Fees are read from the chain
-            and shown on every POTFolio page; nothing is hidden in a dashboard.
+            and shown on every POTfolio page; nothing is hidden in a dashboard.
           </p>
         </div>
       </section>

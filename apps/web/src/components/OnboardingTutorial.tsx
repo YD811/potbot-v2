@@ -2,45 +2,37 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 
-const STORAGE_KEY = 'potbot-devnet-preview-v1' // new key so everyone sees the new text once
+const STORAGE_KEY = 'potbot-devnet-preview-v1' // read by the bootstrap script in layout.tsx too
 
 /**
- * First-visit hint on the POTFolio pages. Replaces the former full-screen
- * three-step modal (design v3): one dismissible line above the content.
- * Same storage key, so people who dismissed the modal never see the hint.
+ * One dismissible line above the POTfolio pages. It is part of the server HTML, so it never
+ * arrives late and pushes the page down. A dismissed banner is hidden before the first paint:
+ * the bootstrap script in layout.tsx sets `data-devnet-dismissed` on <html>, and globals.css
+ * hides `.devnet-banner` under it.
  */
 export function OnboardingTutorial({ forceShow = false }: { forceShow?: boolean }) {
   const pathname = usePathname()
-  const [visible, setVisible] = useState(false)
+  const [dismissed, setDismissed] = useState(false)
 
-  useEffect(() => {
-    if (!pathname?.startsWith('/portfolios')) { setVisible(false); return }
-    if (forceShow) { setVisible(true); return }
-    try {
-      setVisible(!localStorage.getItem(STORAGE_KEY))
-    } catch {
-      setVisible(false)
-    }
-  }, [pathname, forceShow])
-
-  if (!visible) return null
+  if (dismissed || !(forceShow || pathname?.startsWith('/portfolios'))) return null
 
   const dismiss = () => {
     try { localStorage.setItem(STORAGE_KEY, '1') } catch { /* ignore */ }
-    setVisible(false)
+    document.documentElement.setAttribute('data-devnet-dismissed', '1')
+    setDismissed(true)
   }
 
   return (
-    <div className="border-b border-pot-border bg-pot-card">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 text-[13px] text-pot-muted sm:px-6 lg:px-8">
+    <div className={`border-b border-pot-border bg-pot-card ${forceShow ? '' : 'devnet-banner'}`}>
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 text-sm text-pot-muted sm:px-6 lg:px-8">
         <span>
           <span className="font-semibold text-white">Devnet preview.</span> Everything you see runs on Solana devnet with test tokens. Mainnet opens after the external audit.
         </span>
         <Link href="/docs" className="underline underline-offset-2 hover:text-white">How it works</Link>
         <Link href="/status" className="underline underline-offset-2 hover:text-white">Status</Link>
-        <button type="button" onClick={dismiss} className="ml-auto rounded-full border border-pot-border px-3 py-1 text-xs font-medium text-white hover:border-pot-muted" aria-label="Dismiss">
+        <button type="button" onClick={dismiss} className="ml-auto rounded-full border border-pot-border px-3 py-1 text-sm font-medium text-white hover:border-pot-muted" aria-label="Dismiss">
           Got it
         </button>
       </div>
