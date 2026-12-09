@@ -12,6 +12,12 @@ export const SEASON_TINT: Record<Season, string> = {
   spring: 'rgba(92, 170, 98, 0.11)',
 }
 
+/** Stronger tint for the bed a plant stands on: fades out downwards. */
+const SEASON_BED: Record<Season, string> = { summer: 'rgba(233, 180, 58, 0.26)', autumn: 'rgba(214, 120, 48, 0.24)', winter: 'rgba(110, 146, 186, 0.28)', spring: 'rgba(92, 170, 98, 0.24)' }
+export function seasonBed(season: Season | null | undefined): React.CSSProperties | undefined {
+  return season ? { backgroundImage: `linear-gradient(180deg, ${SEASON_BED[season]} 0%, transparent 92%)` } : undefined
+}
+
 const SEASON_INK: Record<Season, string> = { summer: '#C98F12', autumn: '#C2622A', winter: '#5C86B4', spring: '#3F9750' }
 
 const signed = (v: number | null) => (v === null ? 'n/a' : `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`)
@@ -56,9 +62,9 @@ export function SeasonIcon({ season, className = 'h-4 w-4' }: { season: Season; 
 }
 
 export function SeasonChip({ season }: { season: Season | null }) {
-  if (!season) return <span className="rounded-full border border-pot-border px-2 py-0.5 text-xs text-pot-muted">no data</span>
+  if (!season) return <span className="rounded-full border border-pot-border px-2 py-0.5 text-sm text-pot-muted">no data</span>
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs text-pot-ink" style={{ borderColor: SEASON_INK[season], backgroundColor: SEASON_TINT[season] }}>
+    <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-sm text-pot-ink" style={{ borderColor: SEASON_INK[season], backgroundColor: SEASON_TINT[season] }}>
       <SeasonIcon season={season} className="h-3 w-3" />
       {SEASON_NAME[season]}
     </span>
@@ -72,14 +78,14 @@ function FearGreed({ value, sentiment }: { value: number; sentiment: string }) {
   const v = Math.min(100, Math.max(0, value))
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-3 text-xs text-pot-muted">
+      <div className="flex items-baseline justify-between gap-3 text-sm text-pot-muted">
         <span>Whole crypto market · Fear &amp; Greed by CoinGecko</span>
         <span className="shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-pot-ink">{Math.round(v)}<span className="ml-1 font-normal text-pot-muted">{sentimentLabel(sentiment)}</span></span>
       </div>
       <div className="relative mt-2 h-2.5 rounded-full" style={{ background: 'linear-gradient(90deg, #5C86B4 0%, #9DB3C8 30%, #D9C89A 50%, #E0A458 72%, #D2603A 100%)' }} role="img" aria-label={`Fear and Greed index ${Math.round(v)} of 100, ${sentimentLabel(sentiment)}`}>
         <span className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-pot-ink bg-pot-card" style={{ left: `${v}%` }} />
       </div>
-      <div className="mt-1 flex justify-between text-[10px] text-pot-muted"><span>0 fear</span><span>100 greed</span></div>
+      <div className="mt-1 flex justify-between text-sm text-pot-muted"><span>0 fear</span><span>100 greed</span></div>
     </div>
   )
 }
@@ -100,9 +106,9 @@ export function SeasonHero({ climate, observedAt }: { climate: GardenClimate; ob
         </div>
         <div className="flex-1 space-y-4">
           <dl className="grid grid-cols-3 gap-3 text-sm">
-            <div><dt className="text-xs text-pot-muted">{SEASON_RULES.trendDays} days</dt><dd className="font-semibold tabular-nums text-pot-ink">{signed(s.trend30d)}</dd></div>
-            <div><dt className="text-xs text-pot-muted">{SEASON_RULES.momentumDays} days</dt><dd className="font-semibold tabular-nums text-pot-ink">{signed(s.momentum7d)}</dd></div>
-            <div><dt className="text-xs text-pot-muted">Up this week</dt><dd className="font-semibold tabular-nums text-pot-ink">{s.breadth.up} of {s.breadth.total} <span className="font-normal text-pot-muted">tokens</span></dd></div>
+            <div><dt className="text-sm text-pot-muted">{SEASON_RULES.trendDays} days</dt><dd className="font-semibold tabular-nums text-pot-ink">{signed(s.trend30d)}</dd></div>
+            <div><dt className="text-sm text-pot-muted">{SEASON_RULES.momentumDays} days</dt><dd className="font-semibold tabular-nums text-pot-ink">{signed(s.momentum7d)}</dd></div>
+            <div><dt className="text-sm text-pot-muted">Up this week</dt><dd className="font-semibold tabular-nums text-pot-ink">{s.breadth.up} of {s.breadth.total} <span className="font-normal text-pot-muted">tokens</span></dd></div>
           </dl>
           {m.fearGreed ? <FearGreed value={m.fearGreed.value} sentiment={m.fearGreed.sentiment} /> : null}
           <p className="flex flex-wrap items-center gap-2 text-sm text-pot-ink">
@@ -110,7 +116,7 @@ export function SeasonHero({ climate, observedAt }: { climate: GardenClimate; ob
             {m.season ? (
               <>
                 <SeasonChip season={m.season} />
-                <span className="text-xs text-pot-muted">{SEASON_RULES.trendDays}d {signed(m.trend30d)} · {SEASON_RULES.momentumDays}d {signed(m.momentum7d)}</span>
+                <span className="text-sm text-pot-muted">{SEASON_RULES.trendDays}d {signed(m.trend30d)} · {SEASON_RULES.momentumDays}d {signed(m.momentum7d)}</span>
               </>
             ) : (
               <span className="text-pot-muted">no history</span>
@@ -118,7 +124,7 @@ export function SeasonHero({ climate, observedAt }: { climate: GardenClimate; ob
           </p>
         </div>
       </div>
-      <p className="mt-5 text-xs text-pot-muted">{SEASON_DISCLAIMER} Updated {utc(observedAt)} · {ATTRIBUTION}</p>
+      <p className="mt-5 text-sm text-pot-muted">{SEASON_DISCLAIMER} Updated {utc(observedAt)} · {ATTRIBUTION}</p>
     </section>
   )
 }
@@ -150,8 +156,8 @@ export function SectorStrip({ climate, pots }: { climate: GardenClimate; pots: G
                 <span className="truncate">{pot.name}</span>
               </span>
               <span className="mt-1.5 block"><SeasonChip season={c.season} /></span>
-              <span className="mt-1.5 block text-xs tabular-nums text-pot-muted">{SEASON_RULES.momentumDays}d {signed(c.momentum7d)} · {SEASON_RULES.trendDays}d {signed(c.trend30d)}</span>
-              {c.vsSolana ? <span className="mt-0.5 block text-xs text-pot-ink"><span aria-hidden>{VS[c.vsSolana].arrow}</span> {VS[c.vsSolana].text}</span> : null}
+              <span className="mt-1.5 block text-sm tabular-nums text-pot-muted">{SEASON_RULES.momentumDays}d {signed(c.momentum7d)} · {SEASON_RULES.trendDays}d {signed(c.trend30d)}</span>
+              {c.vsSolana ? <span className="mt-0.5 block text-sm text-pot-ink"><span aria-hidden>{VS[c.vsSolana].arrow}</span> {VS[c.vsSolana].text}</span> : null}
             </a>
           </li>
         ))}
@@ -175,7 +181,7 @@ export function SeasonLegend() {
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[520px] text-sm">
           <thead>
-            <tr className="text-left text-xs text-pot-muted"><th className="pb-2 pr-3 font-normal">Season</th><th className="pb-2 pr-3 font-normal">The month</th><th className="pb-2 pr-3 font-normal">The week</th><th className="pb-2 font-normal">In words</th></tr>
+            <tr className="text-left text-sm text-pot-muted"><th className="pb-2 pr-3 font-normal">Season</th><th className="pb-2 pr-3 font-normal">The month</th><th className="pb-2 pr-3 font-normal">The week</th><th className="pb-2 font-normal">In words</th></tr>
           </thead>
           <tbody>
             {rows.map(r => (
@@ -189,7 +195,7 @@ export function SeasonLegend() {
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-pot-muted">
+      <p className="mt-3 text-sm text-pot-muted">
         Changes are weighted by market cap, with no token above {SEASON_RULES.tokenWeightCap * 100}% of its group. Solana is every token in the garden, counted once.
         A sector is &quot;ahead of&quot; or &quot;behind&quot; Solana when its week differs by more than {SEASON_RULES.relStrengthBand * 100} points. {SEASON_DISCLAIMER}
       </p>

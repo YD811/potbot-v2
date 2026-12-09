@@ -203,12 +203,9 @@ test('art: every sector has a species, and neighbouring beds never share one', (
   const ids = POTS.map(p => p.id)
   assert.deepEqual(Object.keys(SECTOR_SPECIES).sort(), [...ids].sort())
   const sp = ids.map(speciesForSector)
-  assert.deepEqual([speciesForSector('memes'), speciesForSector('ai'), speciesForSector('gaming'), speciesForSector('defi')], ['hibiscus', 'plumbago', 'azalea', null])
-  // In a row, and one above the other in the two-column grid.
-  for (const step of [1, 2]) for (let i = 0; i + step < sp.length; i++) assert.notEqual(sp[i], sp[i + step], `${ids[i]} and ${ids[i + step]}`)
-  // Four columns: the one allowed pair is AI above Payments (Payments is an empty pot until it has data).
-  const clash = ids.filter((_, i) => i + 4 < sp.length && sp[i] === sp[i + 4])
-  assert.deepEqual(clash, ['ai'])
+  assert.deepEqual([speciesForSector('memes'), speciesForSector('ai'), speciesForSector('depin'), speciesForSector('rwa')], ['hibiscus', 'plumbago', 'azalea', null])
+  // In a row, and one above the other in the one, two and three column grids.
+  for (const step of [1, 2, 3]) for (let i = 0; i + step < sp.length; i++) assert.notEqual(sp[i], sp[i + step], `${ids[i]} and ${ids[i + step]}`)
 })
 
 test('art: mood and season art', () => {
