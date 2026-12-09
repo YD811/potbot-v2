@@ -7,7 +7,7 @@ import { PotCard } from '@/components/pot-index/PotCard'
 import { PotCardSkeletonGrid } from '@/components/pot-index/PotCardSkeleton'
 import { ProtocolStats } from '@/components/pot-index/ProtocolStats'
 import { MyPositions } from '@/components/pot-index/MyPositions'
-import { potAssetType, isPersonalPot } from '@/lib/pot-index/garden'
+import { potAssetType, isPersonalPot, matchesAssetFilter } from '@/lib/pot-index/garden'
 import type { PotView } from '@/lib/pot-index/client'
 import { PageHeader } from '@/components/PageHeader'
 import { PortfolioTabs } from '@/components/pot-index/PortfolioTabs'
@@ -39,11 +39,11 @@ export default function PortfoliosPage() {
   const [sort, setSort] = useState<'tvl' | 'holders' | 'newest' | 'perf'>('tvl')
   const stats = useAllPotStats(pots.data)
   const bags = useBagRecipes()
-  // A BAG holds bitcoin, a tokenized stock and gold: a mixed basket.
-  const bagRows = type === 'all' || type === 'mixed' ? bags.data?.rows ?? [] : []
+  // A BAG holds bitcoin, a tokenized stock and gold: a mixed basket, so it is listed under Stocks too.
+  const bagRows = matchesAssetFilter('mixed', type) ? bags.data?.rows ?? [] : []
   const shown = useMemo(() => {
     // Personal Pots (Pocket Garden) stay out of the public list; they open by address.
-    const list = (pots.data ?? []).filter((p) => !isPersonalPot(p) && (type === 'all' || potAssetType(p) === type))
+    const list = (pots.data ?? []).filter((p) => !isPersonalPot(p) && matchesAssetFilter(potAssetType(p), type))
     const st = stats.data ?? {}
     const g = (p: PotView) => st[p.address.toBase58()]
     // Stable order: coarse buckets so cent-level price moves do not swap rows, then creation time, then address.
@@ -57,18 +57,18 @@ export default function PortfoliosPage() {
   }, [pots.data, type, sort, stats.data])
 
   useEffect(() => {
-    document.title = 'POTFolios · PotBot'
+    document.title = 'POTfolios · PotBot'
   }, [])
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <PortfolioTabs active="all" />
       <PageHeader
-        title="POTFolios"
-        lede={<>A basket of assets as one token. POTFolios run on devnet until the audit; BAG is live on mainnet. <Link href="/docs#bag-vs-potfolio" className="underline">What is the difference?</Link></>}
+        title="POTfolios"
+        lede={<>A basket of assets as one token. POTfolios run on devnet until the audit; BAG is live on mainnet. <Link href="/docs#bag-vs-potfolio" className="underline">What is the difference?</Link></>}
         action={
           <Link href="/portfolios/new" className="btn-primary whitespace-nowrap">
-            Build a POTFolio
+            Build a POTfolio
           </Link>
         }
       />
@@ -95,12 +95,12 @@ export default function PortfoliosPage() {
       )}
       {pots.isError && (
         <p className="text-pot-muted">
-          Could not load POTFolios: {String(pots.error)}. Refresh the page to try again.
+          Could not load POTfolios: {String(pots.error)}. Refresh the page to try again.
         </p>
       )}
       {pots.data && pots.data.length === 0 && (
         <div className="rounded-3xl border border-pot-border bg-pot-card p-8 text-center">
-          <p className="text-base text-pot-muted">No POTFolios here yet.</p>
+          <p className="text-base text-pot-muted">No POTfolios here yet.</p>
           <Link href="/portfolios/new" className="btn-primary mt-5 inline-block">
             Build the first one
           </Link>
@@ -118,7 +118,7 @@ export default function PortfoliosPage() {
           Pick the assets, set the weights, share the link. You earn on every deposit and never hold anyone&apos;s money.
         </p>
         <Link href="/portfolios/new" className="mt-6 inline-block rounded-full border border-current px-5 py-2.5 text-sm font-semibold">
-          Build a POTFolio
+          Build a POTfolio
         </Link>
       </section>
     </div>

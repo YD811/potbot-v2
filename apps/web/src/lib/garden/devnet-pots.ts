@@ -1,5 +1,5 @@
 /**
- * Garden Pots as POTFolios on devnet: one index token per Solana Garden narrative.
+ * Garden Pots as POTfolios on devnet: one index token per Solana Garden narrative.
  *
  * Legs are the top 3 or 4 Solana-native tokens of each narrative, weights by market cap with no
  * token above 40%, taken from the recorded Garden snapshot of 2026-12-08 19:54 UTC (CoinGecko data).
@@ -37,7 +37,7 @@ export const GARDEN_DEVNET_ASSETS: Array<{ symbol: string; name: string; mint: s
   { symbol: 'RAY', name: 'Raydium', mint: '4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R', decimals: 6, expo: -8, coingeckoId: 'raydium' },
 ]
 
-/** One POTFolio per Garden narrative. `gardenId` links it to /garden/<id>. Weights in basis points. */
+/** One POTfolio per Garden narrative. `gardenId` links it to /garden/<id>. Weights in basis points. */
 export const GARDEN_DEVNET_POTS: Array<{ gardenId: string; name: string; symbol: string; legs: Array<[string, number]> }> = [
   { gardenId: 'memes', name: 'Garden · Memes', symbol: 'GMEMES', legs: [['TRUMP', 3150], ['PENGU', 2950], ['BONK', 2300], ['WIF', 1600]] },
   { gardenId: 'ai', name: 'Garden · AI', symbol: 'GAI', legs: [['ARC', 4000], ['CLAUDIA', 2550], ['PIPPIN', 1950], ['AVA', 1500]] },

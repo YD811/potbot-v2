@@ -14,7 +14,7 @@ interface Registry {
   treasury: string
   flagship: string | null
   pots?: Record<string, string>
-  /** Solana Garden narrative id → index mint of its POTFolio. */
+  /** Solana Garden narrative id → index mint of its POTfolio. */
   garden?: Record<string, string>
   /** Hybrid Pot id to its devnet index mint. */
   hybrid?: Record<string, string>

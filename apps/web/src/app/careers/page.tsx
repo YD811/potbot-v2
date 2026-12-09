@@ -35,7 +35,7 @@ const ROLES: Role[] = [
     t: 'BD contributor',
     type: 'Part-time · success fee · 3 months',
     when: 'Open now',
-    b: 'Bring the first wallets, Telegram bots, creators and ecosystem partners to POTFolio.',
+    b: 'Bring the first wallets, Telegram bots, creators and ecosystem partners to POTfolio.',
     you: ['Network across Solana projects and communities', 'Comfortable opening a conversation cold', 'Tracks every lead, follows up without being asked'],
   },
 ]

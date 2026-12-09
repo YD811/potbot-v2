@@ -28,7 +28,7 @@ export function FeeCalculator() {
       <div className="mt-5 grid gap-5 sm:grid-cols-2">
         <label className="block text-sm text-pot-muted">
           <span className="flex items-baseline justify-between gap-3">
-            <span>Deposits into your POTFolio per month</span>
+            <span>Deposits into your POTfolio per month</span>
             <span className="font-mono tabular-nums text-white">{usd(monthly)}</span>
           </span>
           <input type="range" className="pot-range mt-3 w-full" style={{ ['--pct' as string]: `${((monthly - 1000) / 999_000) * 100}%` }} min={1000} max={1_000_000} step={1000} value={monthly} onChange={(e) => setMonthly(Number(e.target.value))} />

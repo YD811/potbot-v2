@@ -4,13 +4,13 @@ import { assetByMint } from './registry'
 import type { PotView } from './client'
 
 /**
- * Garden mode: every POTFolio is a plant. Its level is a pure function of the
+ * Garden mode: every POTfolio is a plant. Its level is a pure function of the
  * value held in the Pot (supply × NAV), so it can be read from chain and never faked.
  */
 export type PlantSeries = 'pink' | 'purple' | 'blue' | 'coral'
 export type PlantStage = 1 | 2 | 3 | 4 | 5 | 6
 
-/** `unlocks`: what reaching the level gives the POTFolio. Rolling out after the Fair (off-chain first, fee tier in program v2). */
+/** `unlocks`: what reaching the level gives the POTfolio. Rolling out after the Fair (off-chain first, fee tier in program v2). */
 export const STAGES: { level: PlantStage; name: string; minUsd: number; label: string; unlocks: string }[] = [
   { level: 1, name: 'Seedling', minUsd: 0, label: '$0', unlocks: 'Shareable by link' },
   { level: 2, name: 'Sprout', minUsd: 1_000, label: '$1k', unlocks: 'Public catalog and leaderboard' },
@@ -78,15 +78,33 @@ export function isPersonalPot(p: { name: string; indexMint: { toBase58(): string
 
 export type AssetType = 'crypto' | 'stock' | 'mixed'
 
-/** Crypto, Stocks or Mixed: what the legs of a Pot are. A tokenized stock is a leg with the `stock` category or an xStock name. */
+/**
+ * A tokenized stock, ETF or gold (xStocks and the like): registry category `stock`, or an xStock name
+ * (some sector assets sit in another category but are still stocks, e.g. Circle xStock in RWA).
+ */
+export function isStockAsset(a: { category?: string; name?: string; symbol?: string } | undefined): boolean {
+  if (!a) return false
+  return a.category === 'stock' || /xstock/i.test(a.name ?? '')
+}
+
+/** Crypto, Stocks or Mixed: what the legs of a Pot are. Stocks = every leg a stock; Mixed = stocks and tokens. */
 export function potAssetType(p: PotView): AssetType {
   let stock = 0
   let total = 0
   for (const l of p.legs) {
-    const a = assetByMint(l.mint.toBase58())
     total += l.weightBps
-    if (a?.category === 'stock' || /xstock/i.test(a?.name ?? '')) stock += l.weightBps
+    if (isStockAsset(assetByMint(l.mint.toBase58()))) stock += l.weightBps
   }
   if (stock === 0) return 'crypto'
   return stock >= total ? 'stock' : 'mixed'
+}
+
+/**
+ * The catalog filter. "Stocks" lists every Pot that holds a stock (stock-only and mixed), "Crypto" every
+ * Pot without one, "Mixed" only the ones that hold both. So a hybrid Pot shows under Stocks and Mixed.
+ */
+export function matchesAssetFilter(type: AssetType, filter: string): boolean {
+  if (filter === 'all') return true
+  if (filter === 'stock') return type === 'stock' || type === 'mixed'
+  return type === filter
 }

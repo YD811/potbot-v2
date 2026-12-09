@@ -74,7 +74,7 @@ export function SeasonChip({ season }: { season: Season | null }) {
 const sentimentLabel = (s: string) => (s ? s.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()) : '')
 
 /** Fear & Greed 0–100 as a thermometer: cold blue on the left, warm on the right, one marker. */
-function FearGreed({ value, sentiment }: { value: number; sentiment: string }) {
+export function FearGreed({ value, sentiment }: { value: number; sentiment: string }) {
   const v = Math.min(100, Math.max(0, value))
   return (
     <div>
@@ -90,41 +90,34 @@ function FearGreed({ value, sentiment }: { value: number; sentiment: string }) {
   )
 }
 
-/** Top of the garden: the season of Solana, then the whole market for context. */
+/** Top of the garden: the season of Solana and the whole market, in one compact band. */
 export function SeasonHero({ climate, observedAt }: { climate: GardenClimate; observedAt: string }) {
   const s = climate.solana
   const m = climate.market
   return (
-    <section className="mb-6 rounded-3xl border border-pot-border bg-pot-card p-5 sm:p-7" style={seasonTint(s.season)} aria-label="Solana season">
-      <div className="flex flex-col gap-6 md:flex-row md:items-center">
-        <div className="flex items-center gap-4 md:w-[46%]">
-          <Sprite path={SIGNAL_ART[SEASON_SIGNAL[s.season]]} alt={`${SEASON_NAME[s.season]}: a plant in ${SEASON_SIGNAL[s.season]}`} size="sm" className="sm:!w-28" />
-          <div>
-            <h2 className="font-display text-2xl font-semibold leading-tight text-pot-ink sm:text-3xl">Solana season: {SEASON_NAME[s.season]}</h2>
-            <p className="mt-1 text-sm text-pot-muted">{SEASON_COPY[s.season]}.</p>
+    <section className="mb-4 rounded-2xl border border-pot-border bg-pot-card px-4 py-3 sm:px-5" style={seasonTint(s.season)} aria-label="Solana season">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-6">
+        <div className="flex items-center gap-3 lg:w-[40%]">
+          <Sprite path={SIGNAL_ART[SEASON_SIGNAL[s.season]]} alt={`${SEASON_NAME[s.season]}: a plant in ${SEASON_SIGNAL[s.season]}`} size="xs" className="!w-12" />
+          <div className="min-w-0">
+            <h2 className="font-display text-xl font-semibold leading-tight text-pot-ink">Solana season: {SEASON_NAME[s.season]}</h2>
+            <p className="text-sm text-pot-muted">{SEASON_COPY[s.season]}.</p>
           </div>
         </div>
-        <div className="flex-1 space-y-4">
-          <dl className="grid grid-cols-3 gap-3 text-sm">
-            <div><dt className="text-sm text-pot-muted">{SEASON_RULES.trendDays} days</dt><dd className="font-semibold tabular-nums text-pot-ink">{signed(s.trend30d)}</dd></div>
-            <div><dt className="text-sm text-pot-muted">{SEASON_RULES.momentumDays} days</dt><dd className="font-semibold tabular-nums text-pot-ink">{signed(s.momentum7d)}</dd></div>
-            <div><dt className="text-sm text-pot-muted">Up this week</dt><dd className="font-semibold tabular-nums text-pot-ink">{s.breadth.up} of {s.breadth.total} <span className="font-normal text-pot-muted">tokens</span></dd></div>
-          </dl>
-          {m.fearGreed ? <FearGreed value={m.fearGreed.value} sentiment={m.fearGreed.sentiment} /> : null}
-          <p className="flex flex-wrap items-center gap-2 text-sm text-pot-ink">
-            <span>Whole crypto market:</span>
-            {m.season ? (
-              <>
-                <SeasonChip season={m.season} />
-                <span className="text-sm text-pot-muted">{SEASON_RULES.trendDays}d {signed(m.trend30d)} · {SEASON_RULES.momentumDays}d {signed(m.momentum7d)}</span>
-              </>
-            ) : (
-              <span className="text-pot-muted">no history</span>
-            )}
-          </p>
-        </div>
+        <dl className="grid flex-1 grid-cols-3 gap-3 text-sm sm:grid-cols-4">
+          <div><dt className="text-pot-muted">{SEASON_RULES.trendDays} days</dt><dd className="font-semibold tabular-nums text-pot-ink">{signed(s.trend30d)}</dd></div>
+          <div><dt className="text-pot-muted">{SEASON_RULES.momentumDays} days</dt><dd className="font-semibold tabular-nums text-pot-ink">{signed(s.momentum7d)}</dd></div>
+          <div><dt className="text-pot-muted">Tokens up, 7d</dt><dd className="font-semibold tabular-nums text-pot-ink">{s.breadth.up} of {s.breadth.total}</dd></div>
+          <div className="col-span-3 sm:col-span-1">
+            <dt className="text-pot-muted">Whole market</dt>
+            <dd className="flex flex-wrap items-center gap-1.5 text-pot-ink">
+              {m.season ? <SeasonChip season={m.season} /> : <span className="text-pot-muted">no history</span>}
+              {m.fearGreed ? <span className="tabular-nums" title="Fear & Greed index by CoinGecko, 0 fear to 100 greed">F&amp;G {Math.round(m.fearGreed.value)} {sentimentLabel(m.fearGreed.sentiment).toLowerCase()}</span> : null}
+            </dd>
+          </div>
+        </dl>
       </div>
-      <p className="mt-5 text-sm text-pot-muted">{SEASON_DISCLAIMER} Updated {utc(observedAt)} · {ATTRIBUTION}</p>
+      <p className="mt-2 text-xs text-pot-muted">{SEASON_DISCLAIMER} Updated {utc(observedAt)} · {ATTRIBUTION}</p>
     </section>
   )
 }

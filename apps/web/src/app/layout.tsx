@@ -20,7 +20,7 @@ import './globals.css'
 
 
 export const metadata: Metadata = {
-  title: { default: 'PotBot POTFolio: any basket of Solana assets as one liquid token', template: '%s · PotBot' },
+  title: { default: 'PotBot POTfolio: any basket of Solana assets as one liquid token', template: '%s · PotBot' },
   description: 'Any basket of tokenized assets as one token on Solana. Crypto, stocks and real-world assets in one Pot: hold one token, redeem for what is inside any time.',
   applicationName: 'PotBot',
   metadataBase: new URL('https://potbot.fun'),
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   },
   alternates: { canonical: '/' },
   openGraph: {
-    title: 'PotBot POTFolio: any basket of Solana assets as one liquid token',
+    title: 'PotBot POTfolio: any basket of Solana assets as one liquid token',
     description: 'Any basket of tokenized assets as one token. Hold it, trade it, redeem for what is inside any time.',
     url: 'https://potbot.fun',
     siteName: 'PotBot',
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     site: '@PotBot_sol',
     creator: '@CryptoYDao',
-    title: 'PotBot POTFolio: any basket of Solana assets as one liquid token',
+    title: 'PotBot POTfolio: any basket of Solana assets as one liquid token',
     description: 'Any basket of tokenized assets as one token. Hold it, trade it, redeem for what is inside any time.',
   },
   manifest: '/manifest.json',
@@ -84,7 +84,7 @@ const FOOTER_COLUMNS: { title: string; links: { label: string; href: string; ext
   {
     title: 'Product',
     links: [
-      { label: 'POTFolios', href: '/portfolios' },
+      { label: 'POTfolios', href: '/portfolios' },
       { label: 'How it works', href: '/docs' },
       { label: 'FAQ', href: '/faq' },
     ],
@@ -107,7 +107,7 @@ const FOOTER_COLUMNS: { title: string; links: { label: string; href: string; ext
       { label: 'Docs', href: '/docs' },
       { label: 'X', href: 'https://x.com/PotBot_sol', external: true },
       { label: 'Y-DAO Amsterdam', href: 'https://y-dao.com', external: true },
-      { label: 'POTFolio waitlist', href: '/signup' },
+      { label: 'POTfolio waitlist', href: '/signup' },
     ],
   },
 ]

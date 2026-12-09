@@ -42,7 +42,7 @@ function LivePriceTicker() {
 // Home ⇄ Vaults is handled by the pill toggle below. Leaderboard now lives
 // as a tab inside /pots. FAQ lives in the footer only.
 const NAV_LINKS: { href: string; emoji: string; term: string; hot?: boolean; tag?: string }[] = [
-  { href: '/portfolios',  emoji: '',     term: 'Portfolios' },
+  { href: '/portfolios',  emoji: '',     term: 'POTfolios' },
   { href: '/long-tail',   emoji: '',     term: 'Long Tail' },
   { href: '/docs',        emoji: '',     term: 'Docs' },
 ]

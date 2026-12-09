@@ -46,7 +46,7 @@ export default function PotPage() {
   const params = useParams<{ mint: string }>()
   const search = useSearchParams()
   const mint = params.mint
-  // Referral: first touch wins and is remembered per POTFolio for 30 days, so the referrer is still
+  // Referral: first touch wins and is remembered per POTfolio for 30 days, so the referrer is still
   // paid when the holder comes back later without the link.
   const [referrer, setReferrer] = useState<PublicKey | null>(null)
   useEffect(() => {
@@ -147,12 +147,12 @@ export default function PotPage() {
   }
 
 
-  if (pot.isLoading) return <div className="mx-auto max-w-5xl px-4 py-10 text-[15px] text-pot-muted">Loading POTFolio.</div>
+  if (pot.isLoading) return <div className="mx-auto max-w-5xl px-4 py-10 text-[15px] text-pot-muted">Loading POTfolio.</div>
   if (!pot.data)
     return (
       <div className="mx-auto max-w-5xl px-4 py-10">
-        <p className="text-[15px] text-pot-muted">This POTFolio was not found. Check the link, or browse the list.</p>
-        <Link href="/portfolios" className="btn-secondary mt-4 inline-block">All POTFolios</Link>
+        <p className="text-[15px] text-pot-muted">This POTfolio was not found. Check the link, or browse the list.</p>
+        <Link href="/portfolios" className="btn-secondary mt-4 inline-block">All POTfolios</Link>
       </div>
     )
   const p = pot.data
@@ -185,7 +185,7 @@ export default function PotPage() {
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       {search.get('created') && (
         <div className="mb-6 rounded-2xl border border-pot-border bg-pot-card px-5 py-4 text-[15px] text-white">
-          Your POTFolio is live. Share the link at the bottom of this page: every deposit through it pays you the referral share.
+          Your POTfolio is live. Share the link at the bottom of this page: every deposit through it pays you the referral share.
         </div>
       )}
       {/* Mobile: a slim title so the trade card sits right under it */}
@@ -211,14 +211,14 @@ export default function PotPage() {
         </p>
       )}
       <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
-        {/* Left: POTFolio info */}
+        {/* Left: POTfolio info */}
         <section className="space-y-6">
           {/* Hero */}
           <header className="v3-rise relative hidden overflow-hidden lg:block rounded-[32px] border border-pot-border bg-pot-card p-6 sm:p-8">
             <div className="grid items-center gap-5 sm:grid-cols-[auto_1fr]">
               <PlantBadge pot={p} navUsd={stats.data?.navUsd} size={88} />
               <div className="min-w-0">
-                <p className="font-mono text-xs uppercase tracking-[0.14em] text-pot-accent">POTFolio · ${p.symbol}</p>
+                <p className="font-mono text-xs uppercase tracking-[0.14em] text-pot-accent">POTfolio · ${p.symbol}</p>
                 <h1 className="mt-1.5 font-display text-3xl font-semibold leading-[1.05] tracking-[-0.03em] text-white sm:text-[44px]">{p.name}</h1>
                 <p className="mt-2 font-mono text-xs tabular-nums text-pot-muted">
                   by <a href={explorerAddress(p.creator.toBase58())} target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-white hover:underline">{p.creator.toBase58().slice(0, 4)}…{p.creator.toBase58().slice(-4)}</a> · since {new Date(p.createdAt * 1000).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -268,15 +268,15 @@ export default function PotPage() {
           <PotAnalytics pot={p} stats={stats.data} />
 
           <details className="group rounded-3xl border border-pot-border bg-pot-card p-6 text-[15px] text-pot-muted">
-            <summary className="flex cursor-pointer list-none select-none items-center justify-between font-display text-xl font-semibold tracking-[-0.02em] text-white">How this POTFolio works<span aria-hidden className="text-2xl font-normal text-pot-muted transition group-open:rotate-45">+</span></summary>
+            <summary className="flex cursor-pointer list-none select-none items-center justify-between font-display text-xl font-semibold tracking-[-0.02em] text-white">How this POTfolio works<span aria-hidden className="text-2xl font-normal text-pot-muted transition group-open:rotate-45">+</span></summary>
             <ul className="mt-3 list-disc space-y-1.5 pl-5">
-              <li>Deposit USDC and the POTFolio mints ${p.symbol} at the basket&apos;s value per token. Entry fee {ENTRY_FEE_BPS / 100}%.</li>
+              <li>Deposit USDC and the POTfolio mints ${p.symbol} at the basket&apos;s value per token. Entry fee {ENTRY_FEE_BPS / 100}%.</li>
               <li>Redeem ${p.symbol} and you receive your share of every asset inside, or USDC. {EXIT_FEE_BPS / 100}% stays for the holders who remain.</li>
               <li>The token is a normal SPL token: hold it, send it, trade it.</li>
               <li>There is no withdraw instruction: only your own redemption moves the assets out.</li>
             </ul>
             <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs">
-              <a className="text-pot-muted underline-offset-2 transition hover:text-white hover:underline" href={explorerAddress(p.address.toBase58())} target="_blank" rel="noreferrer">POTFolio account</a>
+              <a className="text-pot-muted underline-offset-2 transition hover:text-white hover:underline" href={explorerAddress(p.address.toBase58())} target="_blank" rel="noreferrer">POTfolio account</a>
               <a className="text-pot-muted underline-offset-2 transition hover:text-white hover:underline" href={explorerAddress(p.indexMint.toBase58())} target="_blank" rel="noreferrer">Token mint</a>
               <a className="text-pot-muted underline-offset-2 transition hover:text-white hover:underline" href={explorerAddress(POT_INDEX_SETTINGS.programId)} target="_blank" rel="noreferrer">Program</a>
             </p>
@@ -510,12 +510,12 @@ export default function PotPage() {
       <div className="mt-8 rounded-3xl border border-pot-border bg-pot-card p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0 flex-1">
-            <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-white">Share this POTFolio</h2>
+            <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-white">Share this POTfolio</h2>
             <p className="mt-1 text-sm text-pot-muted">
               Invite and earn: 40% of the entry fee goes to the creator, referrers earn too.{' '}
               <Link href="/dashboard" className="text-white underline-offset-2 hover:underline">See your earnings</Link>
             </p>
-            <input id="potfolio-share-link" className="input mt-3 font-mono text-xs" readOnly value={shareLink} aria-label="Link to this POTFolio" />
+            <input id="potfolio-share-link" className="input mt-3 font-mono text-xs" readOnly value={shareLink} aria-label="Link to this POTfolio" />
           </div>
           <button type="button" className="btn-primary shrink-0 md:w-auto" disabled={!shareLink} onClick={copyShareLink}>
             {copied ? 'Copied' : 'Copy link'}
