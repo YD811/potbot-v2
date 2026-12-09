@@ -58,6 +58,8 @@ export interface CheckInput {
   now: Date
   /** Legs CoinGecko returned no data for. Any entry means skip. */
   missingData?: string[]
+  /** The person's USDC account on-chain: is the agent still the delegate, for how much, balance. */
+  wallet?: { delegateOk: boolean; allowanceUsdc: number; balanceUsdc: number }
 }
 
 /** Weighted change of the pot from its legs' changes; null if any weighted leg lacks data. */
@@ -93,6 +95,16 @@ export function runChecks(input: CheckInput): CheckResult {
     pass: budget.allowedThisRun > 0,
     detail: budget.allowedThisRun > 0 ? `This run may deposit ${budget.allowedThisRun} USDC.` : 'The total or monthly cap is reached.',
   })
+
+  // 2b. On-chain allowance and balance (the hard limit the person signed).
+  if (input.wallet) {
+    const w = input.wallet
+    const need = budget.allowedThisRun
+    facts.push({ id: 'wallet.allowance', label: 'Agent allowance left on-chain', value: w.allowanceUsdc, unit: 'usdc', source: 'Solana', at })
+    facts.push({ id: 'wallet.balance', label: 'Your USDC balance', value: w.balanceUsdc, unit: 'usdc', source: 'Solana', at })
+    checks.push({ name: 'allowance', pass: w.delegateOk && w.allowanceUsdc >= need, detail: w.delegateOk ? `On-chain allowance is ${w.allowanceUsdc} USDC.` : 'The allowance was revoked or given to another address.' })
+    checks.push({ name: 'balance', pass: w.balanceUsdc >= need, detail: `Your USDC balance is ${w.balanceUsdc}.` })
+  }
 
   // 3. Market data per leg.
   if (input.missingData?.length) checks.push({ name: 'market_data', pass: false, detail: `No CoinGecko data for ${input.missingData.join(', ')}.` })

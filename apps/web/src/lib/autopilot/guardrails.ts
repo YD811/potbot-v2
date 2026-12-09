@@ -29,7 +29,7 @@ const PATTERNS: Array<{ kind: RequestKind; re: RegExp }> = [
   // Forecasts.
   {
     kind: 'forecast',
-    re: /\b(will\s+(it|this|the\s+pot|sol|btc|price)\s+(go|rise|pump|dump|fall|drop|reach|hit)|price\s+(target|prediction|forecast)|predict(ion)?|forecast|going\s+to\s+(pump|moon|dump|crash)|moon|next\s+(week|month|year)\s+price)\b/i,
+    re: /\b(will\s+(?:\S+\s+){0,3}(go\s+(up|down)|rise|pump|dump|fall|drop|recover|rebound|bounce|reach|hit|crash|moon)|price\s+(target|prediction|forecast)|predict(ion)?|forecast|going\s+to\s+(pump|moon|dump|crash)|moon|next\s+(week|month|year)\s+price)\b/i,
   },
   { kind: 'forecast', re: /(прогноз|вырастет\s+ли|упадёт\s+ли|упадет\s+ли|будет\s+ли\s+расти|куда\s+пойд[её]т)/iu },
   // Yield / returns: not a current PotBot feature, never promised.
