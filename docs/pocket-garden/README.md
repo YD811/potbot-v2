@@ -25,7 +25,7 @@ It does not reuse the Season 1 pot pet (`lib/tamagotchi`, activity points for gr
 
 | | Rule |
 |---|---|
-| **Seed** | A POTfolio basket (on-chain index pot). Your plant is your own position in it. Planting is free. |
+| **Seed** | A POTfolio basket. Plant it as **your own pot** (a personal copy of the basket created with your wallet as creator, only your money in it) or join the public pot. |
 | **Water** | A USDC deposit into the basket. One watering per UTC day counts; a second one is refused. You set the can size (1–100 USDC) and your own weekly limit (rolling 7 days, up to 500 USDC). |
 | **Grow** | Stage by days watered: Seedling 1, Sprout 3, Bud 7, Bloom 14, Full Bloom 30, Tree 60. Amount never matters. |
 | **Condition** | Thriving when the basket is worth ≥15% above what you put in, Wilting when ≥10% below ("this is the market, not your care"), Resting (frost) after two missed watering windows, otherwise Healthy. |
@@ -55,6 +55,7 @@ Designed to keep pressure off: no streak counter to lose, no countdowns, no "buy
 - **Watering** = the POTfolio program's `deposit` instruction: USDC in, basket index tokens minted to the user.
 - **Harvest** = the program's `exit_usdc_open/close`: index tokens burned, USDC back to the user.
 - **The plant's whole life is read back from chain**: the app parses the program's `Deposited` / `Exited*` events on the user's index-token account to rebuild waterings, harvests and cost basis. Nothing about the plant is stored off-chain except the nickname and care settings (browser storage), so a plant cannot be faked.
+- **Own pot** = the program's `create_pot` + `add_leg` + `finalize_pot` with the same assets and weights as the chosen basket (no program change). Named `Garden · <plant>` and kept out of public seed lists.
 - Program: POTfolio (`pot_index`, Anchor), non-custodial, no withdraw instruction.
 
 ## Run it
