@@ -45,7 +45,7 @@ amounts or timing, does not predict prices, and does not talk about yield.
 | Pre-run checks (`lib/autopilot/market.server.ts`) | `/coins/markets?ids=…&price_change_percentage=7d,30d` | Price, `last_updated`, 24h volume, 7d and 30d change for every leg of the pot in one call |
 | Checks (`lib/autopilot/checks.ts`) | (same data) | Freshness (≤ 15 min), price agreement with a second source (≤ 2%), liquidity floor ($100k 24h volume), the person's own conditions on the pot's weighted 7d/30d move |
 | Copilot (`lib/autopilot/copilot.ts`) | (same data) | "Why did it move": each leg's contribution = target weight × CoinGecko change; risk notes (thin volume, concentration) |
-| Devnet oracle (existing, `lib/pot-index/dev-oracle.ts`) | `/simple/price` | Prices the pot program reads on devnet |
+| Program oracle: PriceFeed PDAs written from CoinGecko Pro, checked against Jupiter (3%) — `lib/pot-index/coingecko-oracle.server.ts` | `/simple/price`, on-chain token price for long-tail mints | Prices the pot program reads on devnet |
 
 Pro API when `COINGECKO_PRO_API_KEY` is set, public API otherwise. A run is **never** decided on
 recorded or fallback data: if CoinGecko fails, the run is skipped and logged. Every screen that
@@ -62,11 +62,12 @@ shows market data carries "Data by CoinGecko".
   `deposit` (agent → pot) → `transferChecked` (index tokens agent → person) → `memo`
   (`potbot-autopilot|<strategy>|<slot>|<rule hash>`). If any step fails, nothing moves. The agent
   never holds funds between transactions; the units above the guaranteed minimum are swept back
-  right after.
+  right after. The prices the deposit reads are written just before the run, in the operator's own
+  transaction (`update_price` on the PriceFeed accounts); then the atomic transaction runs.
 - **Memo** on the approve transaction commits the rule's hash; every run carries the strategy, slot
   and hash, so the run log can be audited on Solana Explorer.
 - Second price source for the agreement check: Jupiter Price API (mainnet token the leg tracks) or
-  the pot program's own oracle account.
+  the pot program's own PriceFeed account.
 
 Why the delegate pattern: `pot_index::deposit` requires the signer to own both the USDC and the
 index-token accounts. Building around it keeps the audited program unchanged.
@@ -107,7 +108,7 @@ docs/autopilot/README.md
 ```
 
 It reuses the existing pot program client (`lib/pot-index/*`) to build the deposit instruction and
-to write devnet oracle prices.
+to write the PriceFeed oracle prices.
 
 ## Setup
 

@@ -4,13 +4,13 @@
  * CoinGecko (core): /coins/markets for every leg in one call: price, last_updated, 24h volume,
  * 7d and 30d change. The Pro API is used when COINGECKO_PRO_API_KEY is set, the public API
  * otherwise. Second source per leg, independent of CoinGecko: the Jupiter Price API for the
- * mainnet token that the leg tracks, else the pot program's own oracle account when it is fresh.
+ * mainnet token that the leg tracks, else the pot program's own PriceFeed account when it is fresh.
  *
  * A decision is never made on recorded or fallback data: if CoinGecko fails, the run is skipped.
  */
 import { Connection, PublicKey } from '@solana/web3.js'
 import { bytesToFeedId, type PotView } from '@/lib/pot-index/client'
-import { devPricePda, symbolForFeed } from '@/lib/pot-index/dev-oracle'
+import { feedSource, priceFeedPda } from '@/lib/pot-index/coingecko-oracle.server'
 import type { LegMarket } from './checks'
 
 /** CoinGecko ids of the assets the pot legs track (devnet test mints mirror these). */
@@ -25,6 +25,10 @@ export const COINGECKO_IDS: Record<string, string> = {
   DOGE: 'dogecoin',
   TSLAX: 'tesla-xstock',
   QQQX: 'nasdaq-xstock',
+  // Long tail: the pot oracle prices these from DEX pools by mint; the market checks need the coin id.
+  JUP: 'jupiter-exchange-solana',
+  BONK: 'bonk',
+  WIF: 'dogwifcoin',
 }
 
 /** Mainnet mints for the Jupiter cross-check (only tokens that track the same asset 1:1). */
@@ -75,22 +79,22 @@ async function jupiterPrices(mints: string[]): Promise<Record<string, number>> {
   }
 }
 
-/** DevPrice account (devnet oracle): price * 10^expo, publish_time. Layout from the IDL. */
+/**
+ * PriceFeed account (the pot program's oracle, written from CoinGecko): price * 10^expo, publish_time.
+ * Layout (state.rs): discriminator 8 | feed_id 32 | price i64 | conf u64 | expo i32 | publish_time i64 | ...
+ */
+const PRICE_FEED_MIN_LEN = 8 + 32 + 8 + 8 + 4 + 8
 async function oraclePrices(connection: Connection, feedIds: string[]): Promise<Record<string, { usd: number; publishTime: number }>> {
-  const pdas = feedIds.map((f) => devPricePda(f))
+  const pdas = feedIds.map((f) => priceFeedPda(f))
   const infos = await connection.getMultipleAccountsInfo(pdas, 'confirmed').catch(() => [] as null[])
   const out: Record<string, { usd: number; publishTime: number }> = {}
-  infos.forEach((info, i) => {
-    if (!info || info.data.length < 8 + 32 + 32 + 8 + 8 + 4 + 8) return
+  infos.forEach((info) => {
+    if (!info || info.data.length < PRICE_FEED_MIN_LEN) return
     const d = info.data
-    let o = 8
-    const feed = bytesToFeedId(d.subarray(o, o + 32))
-    o += 32 + 32
-    const price = d.readBigInt64LE(o)
-    o += 8 + 8
-    const expo = d.readInt32LE(o)
-    o += 4
-    const publishTime = Number(d.readBigInt64LE(o))
+    const feed = bytesToFeedId(d.subarray(8, 40))
+    const price = d.readBigInt64LE(40)
+    const expo = d.readInt32LE(56)
+    const publishTime = Number(d.readBigInt64LE(60))
     out[feed.toLowerCase()] = { usd: Number(price) * 10 ** expo, publishTime }
   })
   return out
@@ -104,25 +108,30 @@ export interface PotMarket {
 
 /** Market data for every leg of `pot`. Throws only if CoinGecko itself is unreachable. */
 export async function potMarket(connection: Connection, pot: PotView, blockedMints: PublicKey[] = []): Promise<PotMarket> {
-  const legInfo = pot.legs.map((l) => ({ leg: l, symbol: symbolForFeed(l.feedId) ?? '' }))
-  const missing = legInfo.filter((x) => !COINGECKO_IDS[x.symbol]).map((x) => x.symbol || x.leg.mint.toBase58())
-  const ids = Array.from(new Set(legInfo.map((x) => COINGECKO_IDS[x.symbol]).filter(Boolean)))
+  const legInfo = pot.legs.map((l) => {
+    const src = feedSource(l.feedId)
+    const symbol = src?.symbol ?? ''
+    // The oracle's own coin id first; else ours by symbol (covers tokens the oracle prices by mint).
+    return { leg: l, symbol, id: src?.coingeckoId ?? COINGECKO_IDS[symbol], jupMint: src?.jupiterMint ?? JUPITER_MINTS[symbol] }
+  })
+  // No coin id: no market data for the checks. Reported, never priced from a guess.
+  const missing = legInfo.filter((x) => !x.id).map((x) => x.symbol || x.leg.mint.toBase58())
+  const ids = Array.from(new Set(legInfo.map((x) => x.id).filter((x): x is string => !!x)))
   const [cg, jup, oracle] = await Promise.all([
     fetchCoingeckoMarkets(ids),
-    jupiterPrices(Array.from(new Set(legInfo.map((x) => JUPITER_MINTS[x.symbol]).filter(Boolean)))),
+    jupiterPrices(Array.from(new Set(legInfo.map((x) => x.jupMint).filter((x): x is string => !!x)))),
     oraclePrices(connection, pot.legs.map((l) => l.feedId)),
   ])
   const nowSec = Math.floor(Date.now() / 1000)
   const blocked = new Set(blockedMints.map((m) => m.toBase58()))
   const legs: LegMarket[] = []
-  for (const { leg, symbol } of legInfo) {
-    const id = COINGECKO_IDS[symbol]
+  for (const { leg, symbol, id, jupMint } of legInfo) {
     const m = id ? cg.get(id) : undefined
-    if (!m || !m.current_price) {
-      missing.push(symbol)
+    if (!id || !m || !m.current_price) {
+      missing.push(symbol || leg.mint.toBase58())
       continue
     }
-    const jp = JUPITER_MINTS[symbol] ? jup[JUPITER_MINTS[symbol]] : undefined
+    const jp = jupMint ? jup[jupMint] : undefined
     const or = oracle[leg.feedId.toLowerCase()]
     const orFresh = or && nowSec - or.publishTime <= ORACLE_MAX_AGE_SEC
     legs.push({
