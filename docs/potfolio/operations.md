@@ -42,10 +42,29 @@ Scripts: `scripts/pot-index-operator-flow.ts deposit|exit|exit-usdc|faucet` driv
 
 Deployer balance and keys stay out of git. Mainnet: see `apps/web/src/app/mainnet` and `docs/operations/deploy.md`.
 
-## Devnet oracle (decision 23)
-Default since Dec 9: `POT_INDEX_PRICE_SOURCE=dev` (unset means dev). The operator (`POT_INDEX_FAUCET_KEYPAIR`) writes CoinGecko/Jupiter prices into `DevPrice` accounts before each holder transaction; set `COINGECKO_PRO_API_KEY` in Vercel to avoid public rate limits. `pot-index-devnet-init.ts` creates the `DevPrice` accounts, registers assets against them (no market-hours constraint any more) and, with `POT_INDEX_ORACLE_AUTHORITY=<operator pubkey>`, hands them to the operator. `POT_INDEX_PRICE_SOURCE=pyth` switches back to Hermes (needs an entitled `PYTH_API_KEY`). The CLI scripts (`pot-index-devnet-flow.ts`, the keeper) still post Pyth updates.
+## CoinGecko oracle (decision 23)
+`PRICE_ORACLE=coingecko` is the default (unset means coingecko); `PRICE_ORACLE=pyth` switches back to Hermes and needs an entitled `PYTH_API_KEY`. In CoinGecko mode nothing calls Hermes: the proxy route and the legacy `/prices`, `/allocate`, `/exit-usdc` routes answer 410.
 
-Upgrading the deployed v2 to this build: the binary grows by ~27 KB, so extend the program account first: `solana program extend GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK 40000 -u devnet -k <authority>`, then `anchor upgrade target/deploy/pot_index.so --program-id GZFp… --provider.cluster devnet --provider.wallet <authority>` (authority `64gam…`, devnet only).
+The oracle authority (`Config.oracle_authority`) writes CoinGecko prices into `PriceFeed` accounts with `update_price`. Keeper trades and the CLI scripts carry the price writes at the start of the same transaction. A holder's transaction is signed before the operator sees it, so by default the operator writes the prices in its own transaction right before submit; `POT_INDEX_HOLDER_PRICES=bundle` puts them in the holder's transaction instead, which leaves the holder `max_price_age_secs` (30 s on devnet) to sign.
+
+Environment (server only, never `NEXT_PUBLIC_`):
+
+| Variable | Needed | What |
+|---|---|---|
+| `COINGECKO_PRO_API_KEY` | Production, Preview | CoinGecko Pro key. Without it the public API is used: rate-limited, and no long-tail (on-chain) prices. |
+| `ORACLE_AUTHORITY_SECRET` | optional, Production, Preview | Oracle authority keypair as a JSON byte array. Unset: the operator key (`POT_INDEX_FAUCET_KEYPAIR`) signs prices, fine on devnet. The key needs a little SOL: it pays the rent of a `PriceFeed` on first write. |
+| `PRICE_ORACLE` | optional | `coingecko` (default) or `pyth`. |
+| `POT_INDEX_HOLDER_PRICES` | optional | `prepost` (default) or `bundle`. |
+| `PYTH_API_KEY` | only with `PRICE_ORACLE=pyth` | Hermes key. |
+
+Upgrading the deployed v2 (`GZFp…`, authority `64gam…`, devnet only) to this build, each step approved by YD:
+
+1. Build and test: `anchor build`, `./test.sh`. The binary is 706,800 bytes against 673,536 deployed, so the program account must grow first: `solana program extend GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK 40000 -u devnet -k <authority keypair>`.
+2. Upgrade: `anchor upgrade target/deploy/pot_index.so --program-id GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK --provider.cluster devnet --provider.wallet <authority keypair>`.
+3. If the Config exists (init already ran): `npx tsx scripts/pot-index-set-oracle.ts <oracle authority public key> 50` as the admin. It runs `migrate_config` when the Config still has the older layout, then `set_oracle`. Until it runs, every instruction that loads the Config fails.
+4. `npx tsx scripts/pot-index-create-price-feeds.ts` as the oracle authority: creates the `PriceFeed` of every registered asset.
+5. If the Config does not exist yet (fresh address): `pot-index-devnet-init.ts` does 3 and the registrations itself; pass `POT_INDEX_ORACLE_AUTHORITY=<operator public key>` so it hands the oracle over at the end.
+6. Set the Vercel variables above, then deploy the web app.
 
 ## Mainnet deploy checklist (from the Oct 11 review)
 - `init_config` accepts only the program's upgrade authority as signer (F4). Deploying and initializing in one transaction is not possible: a program is callable only from the slot after its deployment.
