@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Legend, PotDetail } from '@/components/garden/SolanaGarden'
-import { ATTRIBUTION, GARDEN_DISCLAIMER, POTS, type Season } from '@/lib/garden/config'
+import { HowItWorks, PotDetail } from '@/components/garden/SolanaGarden'
+import { POTS, type Season } from '@/lib/garden/config'
 import { POT_INDEX_ASSETS, POT_INDEX_SETTINGS } from '@/lib/pot-index/registry'
 import { COINGECKO_IDS, MINT_PRICED } from '@/lib/pot-index/coingecko-oracle.server'
 import { makePotfolioHref } from '@/lib/garden/potfolio-link'
@@ -59,7 +59,7 @@ export default async function PotPage({ params }: Props) {
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <Link href="/portfolios/garden" className="text-sm text-pot-accent underline">← The whole garden</Link>
       {observedAt ? (
-        <p className="mt-3 text-xs text-pot-muted">
+        <p className="mt-3 text-sm text-pot-muted">
           {mode === 'live' ? 'Live CoinGecko data' : 'Recorded CoinGecko snapshot'}, updated {utc(observedAt)}
         </p>
       ) : null}
@@ -70,8 +70,7 @@ export default async function PotPage({ params }: Props) {
           {pot ? pot.reason : 'This Pot is unavailable right now. Try again in a minute.'}
         </p>
       )}
-      <Legend seasons={!!climate} species={speciesForSector(id)} stage={pot?.status === 'ok' ? pot.stage : 4} />
-      <p className="mt-8 text-xs text-pot-muted">{ATTRIBUTION}. {GARDEN_DISCLAIMER}</p>
+      <HowItWorks seasons={!!climate} species={speciesForSector(id)} stage={pot?.status === 'ok' ? pot.stage : 4} />
     </div>
   )
 }

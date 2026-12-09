@@ -60,18 +60,18 @@ export function getPlantSprite(species: ArtSpecies | null, stage: StageId, condi
 /**
  * Which flower grows in which sector. The one map for the Solana Garden and for anything else
  * that plants a sector's seed (Pocket Garden). `null` is the generic flower.
- * Beds next to each other never share a species: in a row, and one above the other in the
- * two-column and four-column grids (Payments, drawn as an empty pot until it has data, is the
- * one exception in the four-column grid).
+ * The order repeats every four beds (hibiscus, plumbago, azalea, generic), so beds next to each
+ * other never share a species: in a row, and one above the other in the one, two and three
+ * column grids.
  */
 export const SECTOR_SPECIES: Record<string, ArtSpecies | null> = {
   memes: 'hibiscus',
   ai: 'plumbago',
-  depin: null,
-  rwa: 'hibiscus',
-  gaming: 'azalea',
+  depin: 'azalea',
+  rwa: null,
+  gaming: 'hibiscus',
   payments: 'plumbago',
-  lst: 'hibiscus',
+  lst: 'azalea',
   defi: null,
 }
 

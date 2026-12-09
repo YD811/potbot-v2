@@ -5,18 +5,16 @@ import { useEffect, useRef, useState } from 'react'
 import type { Condition, StageId } from '@/lib/garden/config'
 import { getPlantSprite, heroLoader, spriteLoader, type ArtSpecies, type SpriteCondition } from '@/lib/garden/garden-art'
 
-/** Where the pot's rim sits, as % of the sprite height: the same in every sprite. Above it the plant sways, the pot never moves. */
-const RIM = 64
-
-const WIDTH = { xs: 'w-10', sm: 'w-24', md: 'w-36', lg: 'w-56', fill: 'w-full' } as const
-const SIZES = { xs: '40px', sm: '96px', md: '144px', lg: '224px', fill: '(min-width: 1024px) 200px, (min-width: 640px) 28vw, 42vw' } as const
+const WIDTH = { xs: 'w-10', sm: 'w-24', md: 'w-36', lg: 'w-64', xl: 'w-72', fill: 'w-full' } as const
+const SIZES = { xs: '40px', sm: '96px', md: '144px', lg: '256px', xl: '288px', fill: '(min-width: 1024px) 320px, (min-width: 640px) 44vw, 80vw' } as const
 
 /**
- * One sprite in a fixed 2:3 frame, bottom aligned. Swapping the sprite crossfades in 150 ms.
- * `sway` adds a slow idle sway of the plant above the rim (off under prefers-reduced-motion).
+ * One sprite in a fixed 2:3 frame: the WebP's own alpha, object-fit contain, bottom aligned.
+ * Nothing is masked or cropped in CSS. The only shadow is a soft ellipse on the ground under the pot.
+ * Swapping the sprite crossfades in 150 ms. `sway` lets the plant breathe (off under reduced motion).
  */
 export function Sprite({
-  path, alt, size = 'md', priority = false, sway = false, swayDelay = 0, className = '',
+  path, alt, size = 'md', priority = false, sway = false, swayDelay = 0, ground = true, className = '',
 }: {
   path: string
   alt: string
@@ -24,6 +22,8 @@ export function Sprite({
   priority?: boolean
   sway?: boolean
   swayDelay?: number
+  /** Ground shadow under the pot. Off for sprites that are not a pot. */
+  ground?: boolean
   className?: string
 }) {
   const [prev, setPrev] = useState<string | null>(null)
@@ -35,20 +35,14 @@ export function Sprite({
     const t = setTimeout(() => setPrev(null), 160)
     return () => clearTimeout(t)
   }, [path])
-  const img = (p: string, a: string, cls: string, style?: React.CSSProperties) => (
-    <Image loader={spriteLoader} src={p} alt={a} fill sizes={SIZES[size]} priority={priority} draggable={false} className={`object-contain object-bottom ${cls}`} style={style} />
+  const img = (p: string, a: string, cls: string) => (
+    <Image loader={spriteLoader} src={p} alt={a} fill sizes={SIZES[size]} priority={priority} draggable={false} className={`object-contain object-bottom ${cls}`} />
   )
   return (
-    <div className={`garden-frame relative aspect-[2/3] shrink-0 select-none ${WIDTH[size]} ${className}`}>
+    <div className={`relative aspect-[2/3] shrink-0 select-none ${WIDTH[size]} ${className}`}>
+      {ground ? <span className="garden-ground" aria-hidden /> : null}
       {prev ? img(prev, '', 'garden-fade-out') : null}
-      {sway ? (
-        <>
-          <div key={`${path}-top`} className="garden-sway garden-fade-in absolute inset-0" style={{ clipPath: `inset(0 0 ${100 - RIM}% 0)`, transformOrigin: `50% ${RIM}%`, animationDelay: `${swayDelay}s, 0s` }}>{img(path, alt, '')}</div>
-          <div key={`${path}-pot`} className="garden-fade-in absolute inset-0" style={{ clipPath: `inset(${RIM}% 0 0 0)` }} aria-hidden>{img(path, '', '')}</div>
-        </>
-      ) : (
-        <div key={path} className="garden-fade-in absolute inset-0">{img(path, alt, '')}</div>
-      )}
+      <div key={path} className={`absolute inset-0 ${sway ? 'garden-breathe' : ''}`} style={sway ? { animationDelay: `${swayDelay}s` } : undefined}>{img(path, alt, 'garden-fade-in')}</div>
     </div>
   )
 }
