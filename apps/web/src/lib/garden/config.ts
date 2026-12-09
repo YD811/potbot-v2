@@ -1,0 +1,70 @@
+/**
+ * Solana Garden configuration. Every number that decides how a plant looks lives here,
+ * so the README and the UI legend can quote the same values.
+ */
+
+export type StageId = 1 | 2 | 3 | 4 | 5 | 6
+export type Condition = 'rising' | 'healthy' | 'frozen' | 'wilting'
+
+export const STAGES: { id: StageId; name: string; minUsd: number }[] = [
+  { id: 1, name: 'Seedling', minUsd: 0 },
+  { id: 2, name: 'Sprout', minUsd: 50e6 },
+  { id: 3, name: 'Bud', minUsd: 250e6 },
+  { id: 4, name: 'Bloom', minUsd: 1e9 },
+  { id: 5, name: 'Full Bloom', minUsd: 5e9 },
+  { id: 6, name: 'Tree', minUsd: 25e9 },
+]
+
+export const RULES = {
+  /** Days in a row a Pot must hold above (or below) a boundary before its stage changes. */
+  stageConfirmDays: 3,
+  /** To drop a stage, market cap must sit this far below the current stage's floor. */
+  stageDownBuffer: 0.1,
+  wiltingAt7d: -0.1,
+  risingAt7d: 0.15,
+  frozenBand14d: 0.05,
+  /** Max share of one token in the Pot's change calculation, so one giant cannot decide the plant alone. */
+  tokenWeightCap: 0.4,
+  membersPerPot: 20,
+  minMembers: 3,
+  minMarketCapUsd: 1e6,
+  minVolumeUsd: 50e3,
+  staleAfterHours: 36,
+} as const
+
+export type PotDef = {
+  id: string
+  label: string
+  name: string
+  color: string
+  /** CoinGecko category ids, first one that exists wins. */
+  categories: string[]
+  blurb: string
+}
+
+/**
+ * Order matters: a token joins the first Pot that lists it (one primary bed per token),
+ * so narrow narratives come before broad ones.
+ */
+export const POTS: PotDef[] = [
+  { id: 'memes', label: 'MEMES', name: 'Memes', color: '#E8A33D', categories: ['solana-meme-coins', 'meme-token'], blurb: 'Meme coins on Solana.' },
+  { id: 'ai', label: 'AI', name: 'AI', color: '#5B7CFA', categories: ['solana-ai', 'ai-agents', 'artificial-intelligence'], blurb: 'AI and agent tokens on Solana.' },
+  { id: 'depin', label: 'DePIN', name: 'DePIN', color: '#3F9C7A', categories: ['depin'], blurb: 'Physical infrastructure networks on Solana.' },
+  { id: 'rwa', label: 'RWA', name: 'Real-world assets', color: '#9A7B4F', categories: ['real-world-assets-rwa', 'tokenized-assets'], blurb: 'Tokenized real-world assets on Solana.' },
+  { id: 'gaming', label: 'GAMING', name: 'Gaming', color: '#C8577A', categories: ['gaming', 'play-to-earn'], blurb: 'Games and metaverse tokens on Solana.' },
+  { id: 'payments', label: 'PAY', name: 'Payments', color: '#2E8FB8', categories: ['payment-solutions'], blurb: 'Payment tokens on Solana.' },
+  { id: 'lst', label: 'LST', name: 'Liquid staking', color: '#7A5BD6', categories: ['solana-liquid-staking-tokens', 'liquid-staking-tokens', 'liquid-staking'], blurb: 'Liquid staked SOL.' },
+  { id: 'defi', label: 'DeFi', name: 'DeFi', color: '#8E5BD6', categories: ['solana-defi', 'decentralized-finance-defi'], blurb: 'DEXs, lending and DeFi protocols on Solana.' },
+]
+
+export const SOLANA_ECOSYSTEM_CATEGORY = 'solana-ecosystem'
+
+export const TREASURY_POT = {
+  id: 'treasury',
+  label: 'TREASURY',
+  name: 'SOL treasuries',
+  color: '#B08A2E',
+  blurb: 'SOL held by public companies (CoinGecko public treasury data).',
+}
+
+export const ATTRIBUTION = 'Data provided by CoinGecko'

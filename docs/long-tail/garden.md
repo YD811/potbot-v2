@@ -1,0 +1,72 @@
+# Solana Garden
+
+Live: `/garden` · Explainer for judges: `/long-tail` · API: `/api/garden` (`?summary=1` for a compact view)
+
+Built for the CoinGecko × Superteam Long Tail hackathon (Analytics, Data & Media track), December 2026.
+
+## The idea
+Every Solana narrative (Memes, AI, DePIN, Real-world assets, Gaming, Payments, Liquid staking, DeFi) is a **Pot** of its top Solana tokens, drawn as a plant. Anyone can read it without a chart:
+
+- **Size of the plant = market cap of the Pot.**
+- **Condition of the plant = what that market cap did lately.**
+- The sector name is printed on the pot.
+
+## 1. Size: 6 stages
+| Stage | Pot market cap | Image |
+|---|---|---|
+| 1 Seedling | under $50M | `stage-1-*` |
+| 2 Sprout | $50M+ | `stage-2-*` |
+| 3 Bud | $250M+ | `stage-3-*` |
+| 4 Bloom | $1B+ | `stage-4-*` |
+| 5 Full Bloom | $5B+ | `stage-5-*` |
+| 6 Tree | $25B+ | `stage-6-*` |
+
+Hysteresis: up only after **3 days in a row** above the next threshold; down only after **3 days in a row 10% below** the current floor. The daily series is rebuilt from each member's 7-day price sparkline, so the rule is deterministic and needs no database.
+
+## 2. Condition: 4 states (first match wins)
+| Order | Condition | Rule | Image suffix | Meaning |
+|---|---|---|---|---|
+| 1 | Wilting | Pot market cap −10% or worse in 7 days | `-wilting` | money is leaving |
+| 2 | Rising fast | +15% or more in 7 days | `-rising` | money is flowing in |
+| 3 | Frozen | moved less than ±5% in 14 days | `-frozen` | grew to this size and stopped |
+| 4 | Healthy | anything else | `-healthy` | normal life |
+
+6 sizes × 4 conditions = **24 images** in `apps/web/public/garden-v1/` (`stage-{1..6}-{healthy|rising|frozen|wilting}.webp`), plus `state-nodata` (fewer than 3 qualifying tokens), `state-dormant` (reserved for stale data), `pot-treasury` and `hero-garden`.
+
+## 3. How a Pot is built
+1. CoinGecko category per narrative (first existing id from a candidate list, resolved via `/coins/categories/list`).
+2. Members: tokens in that category **and** in `solana-ecosystem` (top 1,000) **and Solana-native** (CoinGecko lists Solana as the primary platform: first key of `platforms` in `/coins/list?include_platform=true`). Bridged copies of other chains' tokens are left out.
+3. Stablecoins (`stablecoins` category), SOL and wSOL are excluded.
+4. Filters: market cap > $1M, 24h volume > $50k; top 20 by market cap.
+5. One primary bed per token: narratives are filled in a fixed order (narrow first), a token counts once.
+6. Pot market cap = sum of members. 7d and 14d change = market-cap-weighted average of member price changes, no token above 40% weight.
+7. Treasury Pot: `/companies/public_treasury/solana`, sized by USD value of SOL held by public companies; condition follows that value (holdings assumed constant over the window).
+8. Weekly note: generated only from these numbers (leader, weakest, frozen, wilting, rising).
+
+## 4. CoinGecko calls (about 16 per rebuild, cached 30 min; coin list cached 24 h)
+| Endpoint | Used for |
+|---|---|
+| `/coins/categories/list` | resolve narrative categories |
+| `/coins/markets?category=solana-ecosystem&sparkline=true&price_change_percentage=7d,14d` × 4 pages | market cap, volume, 7d/14d change, daily series |
+| `/coins/markets?category=<narrative>` × 8 | Pot membership |
+| `/coins/markets?category=stablecoins` | exclusions |
+| `/coins/list?include_platform=true` | Solana-native filter |
+| `/companies/public_treasury/solana` | Treasury Pot |
+
+The key (`COINGECKO_PRO_API_KEY`) is server-only. Without it (or with `LONG_TAIL_API_ENABLED` not `true`) the page serves a recorded, labelled snapshot.
+
+## 5. Limits (stated on the site)
+- Market cap change over 7/14 days is derived from price change (constant supply).
+- Today's members are used for the whole window.
+- Analytics only, not investment advice.
+
+## 6. Code map
+- `apps/web/src/lib/garden/config.ts` thresholds, narratives
+- `state.ts` stage, hysteresis, condition, weights, image choice
+- `build.ts` Pots, treasury, note, Solana-native filter
+- `garden.server.ts` CoinGecko calls and caching
+- `components/garden/*` UI; `app/garden`, `app/long-tail`, `app/api/garden`
+- Tests: `cd apps/web && npm run test:garden`
+
+## 7. Next (after the hackathon)
+A plant species per narrative (sunflower for memes, cactus for stablecoins, olive tree for RWA…), 90-day "garden replay", share cards per Pot.
