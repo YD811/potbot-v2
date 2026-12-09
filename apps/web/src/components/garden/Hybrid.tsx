@@ -53,29 +53,50 @@ export function GapChip({ gap }: { gap: number | null }) {
   return <span className="rounded-full border border-pot-border px-2 py-0.5 text-sm text-pot-ink" title="Stocks minus tokens over 7 days">Narrative gap {pts} · {who}</span>
 }
 
-function HybridCard({ pot, index }: { pot: HybridPot; index: number }) {
+/** What moved a Hybrid Pot: the leg with the largest weight × 7-day change, in the direction of the move. */
+export function hybridInsight(pot: HybridPot): string {
+  if (pot.status === 'nodata') return pot.reason
+  const move = pot.change7d ?? 0
+  const legs = pot.legs.filter(l => l.change7d !== null) as (HybridLeg & { change7d: number })[]
+  const c = (l: { weightBps: number; change7d: number }) => (l.weightBps / 10_000) * l.change7d
+  const top = [...legs].sort((x, y) => (move < 0 ? c(x) - c(y) : c(y) - c(x)))[0]
+  const parts = [`Stocks ${signed(pot.sleeveChange7d.stock)} vs tokens ${signed(pot.sleeveChange7d.crypto)}`]
+  if (top && Math.sign(c(top)) === Math.sign(move || 1)) parts.push(`${top.symbol} ${signed(top.change7d)} moved it most`)
+  return parts.join(' · ')
+}
+
+/** A Hybrid Pot in the garden grid: same compact card as a sector, with the stocks-vs-tokens bars. */
+export function HybridCard({ pot, index }: { pot: HybridPot; index: number }) {
   const nodata = pot.status === 'nodata'
   return (
-    <Link href={`/portfolios/garden/hybrid/${pot.id}`} className="garden-card flex h-full flex-col overflow-hidden rounded-3xl border border-pot-border bg-pot-card hover:border-pot-accent/60 focus-visible:border-pot-accent focus-visible:outline-none">
-      <div className="h-1.5 w-full" style={{ backgroundColor: pot.color }} aria-hidden />
-      <div className="flex flex-1 items-end gap-4 pr-5">
-        <div className="flex w-[28%] max-w-[120px] shrink-0 items-end self-stretch px-2 pt-4">
-          <Plant stage={pot.stage} condition={nodata ? 'nodata' : pot.condition} species={HYBRID_SPECIES[pot.id] ?? null} alt={nodata ? `${pot.name}: not enough data` : `${pot.name}: ${pot.stageName}`} size="fill" sway swayDelay={-index * 1.3} />
-        </div>
-        <div className="min-w-0 flex-1 py-4">
-          <p className="font-display text-lg font-semibold tracking-[-0.01em] text-pot-ink">{pot.name}</p>
-          {nodata ? (
-            <p className="mt-2 text-sm text-pot-muted">{pot.reason}</p>
-          ) : (
-            <>
-              <p className="mt-1 font-mono text-sm text-pot-muted">{pot.legs.map(l => l.symbol).join(' · ')}</p>
-              <div className="mt-4"><SleeveBars stock={pot.sleeveChange7d.stock} crypto={pot.sleeveChange7d.crypto} /></div>
-              <div className="mt-3 flex flex-wrap gap-1.5"><GapChip gap={pot.narrativeGap} /></div>
-            </>
-          )}
-        </div>
+    <Link id={`pot-hybrid-${pot.id}`} href={`/portfolios/garden/hybrid/${pot.id}`} className="garden-card flex h-full scroll-mt-32 overflow-hidden rounded-2xl border border-pot-border bg-pot-card text-left hover:border-pot-accent/60 focus-visible:border-pot-accent focus-visible:outline-none">
+      <div className="w-1.5 shrink-0" style={{ backgroundColor: pot.color }} aria-hidden />
+      <div className="flex w-[92px] shrink-0 items-end justify-center px-1 pt-3 sm:w-[108px]">
+        <Plant stage={pot.stage} condition={nodata ? 'nodata' : pot.condition} species={HYBRID_SPECIES[pot.id] ?? null} alt={nodata ? `${pot.name}: not enough data` : `${pot.name}: ${pot.stageName}`} size="fill" sway swayDelay={-index * 1.3} />
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-1 p-3.5">
+        <span className="truncate font-display text-lg font-semibold tracking-[-0.01em] text-pot-ink">{pot.name}</span>
+        <span className="self-start rounded-full border px-2 py-0.5 text-xs text-pot-ink" style={{ borderColor: STOCK }}>Stocks + tokens</span>
+        {nodata ? (
+          <p className="text-sm text-pot-muted">{pot.reason}</p>
+        ) : (
+          <>
+            <span className="font-mono text-xs text-pot-muted">{pot.legs.map(l => l.symbol).join(' · ')}</span>
+            <div className="mt-1"><SleeveBars stock={pot.sleeveChange7d.stock} crypto={pot.sleeveChange7d.crypto} /></div>
+          </>
+        )}
       </div>
     </Link>
+  )
+}
+
+/** Note under the garden grid when Hybrid Pots are in it. */
+export function HybridNote() {
+  return (
+    <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-pot-muted">
+      <MarketClosedBadge />
+      <span>“Stocks + tokens” Pots hold tokenized stocks next to Solana tokens; the bars show each half over 7 days. {XSTOCK_FLOAT_NOTE}. {HYBRID_DISCLAIMER}</span>
+    </p>
   )
 }
 
@@ -150,7 +171,7 @@ export function HybridDetail({ pot, devnetHref = null }: { pot: HybridPot; devne
   return (
     <section className="mt-6 rounded-2xl border border-pot-border bg-pot-card p-5">
       <div className="flex flex-col gap-6 md:flex-row">
-        <div className="flex items-end justify-center md:w-[320px] md:shrink-0">
+        <div className="flex items-end justify-center md:w-[240px] md:shrink-0">
           <Plant stage={pot.stage} condition={pot.condition} species={HYBRID_SPECIES[pot.id] ?? null} alt={`${pot.name}: ${pot.stageName}`} size="xl" priority sway className="max-md:!w-44" />
         </div>
         <div className="min-w-0 flex-1">
@@ -171,7 +192,7 @@ export function HybridDetail({ pot, devnetHref = null }: { pot: HybridPot; devne
           <Lines stock={pot.history.stock} crypto={pot.history.crypto} />
           {devnetHref ? (
             <div className="mt-5 flex flex-wrap items-center gap-3">
-              <Link href={devnetHref} className="btn-primary inline-flex min-h-[44px] items-center px-5 text-sm">Hold as one token</Link>
+              <a href={devnetHref} className="btn-primary inline-flex min-h-[44px] items-center px-5 text-sm">Buy as one token</a>
               <span className="text-sm text-pot-muted">{HYBRID_POT_DEVNET_NOTE}</span>
             </div>
           ) : null}

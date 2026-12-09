@@ -38,8 +38,8 @@ export const POT_SEED = Buffer.from('pot')
 export const CLAIM_SEED = Buffer.from('claim')
 export const CASH_LEG = 255
 
-export const ENTRY_FEE_BPS = 30
-export const EXIT_FEE_BPS = 50
+import { ENTRY_FEE_BPS, EXIT_FEE_BPS } from './fees'
+export { ENTRY_FEE_BPS, EXIT_FEE_BPS }
 /** Conversion fee on exit-to-USDC sales, to the protocol treasury. */
 export const CONVERSION_FEE_BPS = 10
 export const INDEX_DECIMALS = 6

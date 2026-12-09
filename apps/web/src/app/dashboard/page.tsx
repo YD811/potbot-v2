@@ -9,14 +9,15 @@ import { PageHeader } from '@/components/PageHeader'
 import { BagDashboard } from '@/components/bag/BagDashboard'
 import { useBagWallet } from '@/hooks/useBagWallet'
 
-const SHOW_POTFOLIOS = false
 import { ConnectButton } from '@/components/ConnectButton'
 import { usePotIndexProgram, usePots, useAllPotStats, useNavHistoryAll } from '@/hooks/usePotIndex'
 import { Sparkline } from '@/components/pot-index/NavChart'
 import { fetchPotActivity, fetchWalletPosition, type PotEvent, type PotView } from '@/lib/pot-index/client'
 import { plantSrc, potSeries, stageForUsd, STAGES } from '@/lib/pot-index/garden'
 import { ENTRY_FEE_BPS } from '@/lib/pot-index/client'
-import { explorerTx } from '@/lib/pot-index/registry'
+import { assetByMint, explorerTx } from '@/lib/pot-index/registry'
+import { isStockAsset } from '@/lib/pot-index/garden'
+import { legColor } from '@/components/pot-index/CompositionBar'
 
 const usd = (v: number, d = 2) => `$${v.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d })}`
 const CREATOR_SHARE = 0.4 // of the entry fee
@@ -94,48 +95,76 @@ export default function DashboardPage() {
   const fmtShares = (v: number) => v.toLocaleString(undefined, { maximumFractionDigits: 4 })
   const createdCount = data.data?.created.length ?? 0
 
+  // 7-day change of the whole position: each POTfolio's index price change, weighted by what you hold in it.
+  const change7d = useMemo(() => {
+    let w = 0
+    let acc = 0
+    for (const r of rows) {
+      const pts = series.data?.[r.pot.indexMint.toBase58()] ?? []
+      if (pts.length < 2 || pts[0].price <= 0 || r.value <= 0) continue
+      acc += r.value * (pts[pts.length - 1].price / pts[0].price - 1)
+      w += r.value
+    }
+    return w > 0 ? acc / w : null
+  }, [rows, series.data])
+
+  // What the wallet owns underneath: value of each position split by the POTfolio's target weights.
+  const exposure = useMemo(() => {
+    const by: Record<string, { symbol: string; usd: number; stock: boolean }> = {}
+    for (const r of rows) {
+      for (const l of r.pot.legs) {
+        const a = assetByMint(l.mint.toBase58())
+        const k = a?.symbol ?? l.mint.toBase58().slice(0, 4)
+        by[k] = by[k] ?? { symbol: k.replace(/X$/, 'x'), usd: 0, stock: isStockAsset(a) }
+        by[k].usd += r.value * (l.weightBps / 10_000)
+      }
+    }
+    const list = Object.values(by).filter((x) => x.usd > 0).sort((a, b) => b.usd - a.usd)
+    const sum = list.reduce((a, x) => a + x.usd, 0)
+    const stocks = list.filter((x) => x.stock).reduce((a, x) => a + x.usd, 0)
+    return { list, sum, stockShare: sum > 0 ? stocks / sum : 0 }
+  }, [rows])
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
       <PageHeader
         eyebrow="Dashboard"
         title="Your dashboard"
-        lede={bagWallet ? 'Your BAG, what it is worth now, your points and the people you brought.' : 'Connect to see your BAG, what it is worth now, your points and the people you brought.'}
+        lede="Everything your wallet holds in PotBot: what it is worth, how it moved, what you own underneath, and what you earned."
       />
 
-      {!bagWallet && (
+      {!bagWallet && !pubkey && (
         <div className="card mx-auto max-w-md p-7 text-center">
-          <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-white">Your BAG in one view</h2>
+          <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-white">Your PotBot in one view</h2>
           <ul className="mx-auto mt-4 max-w-xs space-y-2 text-left text-sm text-pot-muted">
-            {['What your BAG is worth now, and your profit or loss', 'Your BAG Points and how they grow', 'Your invite link and the people you brought'].map((t) => (
+            {['What your POTfolios and BAG are worth, and your profit or loss', 'What you own underneath, crypto and stocks', 'What you earned as a creator and through your links'].map((t) => (
               <li key={t} className="flex gap-2"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-pot-accent" />{t}</li>
             ))}
           </ul>
           <div className="mt-6 flex flex-wrap justify-center gap-3 [&>button]:!justify-center">
             <ConnectButton />
-            <Link href="/bag" className="btn-secondary">See BAG</Link>
+            <Link href="/portfolios" className="btn-secondary">See POTfolios</Link>
           </div>
         </div>
       )}
 
-      {bagWallet && (
-        <section id="bag" className="scroll-mt-24">
-          <BagDashboard />
-        </section>
-      )}
 
-      {/* POTfolios are a devnet demo: hidden from the dashboard until mainnet. */}
-      {SHOW_POTFOLIOS && pubkey && (
+      {pubkey && (
         <>
-
-          <h2 className="mb-3 font-mono text-[11px] uppercase tracking-[0.12em] text-pot-muted">POTfolios · devnet preview, test funds only</h2>
-          <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Tile label="In POTfolios" value={usd(total)} hint="value of your index tokens" />
-            <Tile label="P&L" value={`${sign(totalPnl)}${usd(Math.abs(totalPnl))}`} tone={tone(totalPnl)} hint={`realized ${sign(totalRealized)}${usd(Math.abs(totalRealized))}`} />
-            <Tile label="POTfolios held" value={String(rows.length)} />
-            <Tile label="Created" value={String(createdCount)} hint={`${usd(creatorFees)} earned, ${CREATOR_SHARE * 100}% of each ${ENTRY_FEE_BPS / 100}% entry fee`} />
+          <nav aria-label="Dashboard sections" className="mb-5 flex flex-wrap gap-1.5 text-sm">
+            {[['#overview', 'Overview'], ['#holdings', 'POTfolios'], ['#exposure', 'What you own'], ['#earn', 'Earn'], ['#activity', 'Activity'], ...(bagWallet ? [['#bag', 'BAG']] : [])].map(([h, l]) => (
+              <a key={h} href={h} className="rounded-full border border-pot-border px-3 py-1 text-pot-ink transition hover:border-pot-accent/60">{l}</a>
+            ))}
+          </nav>
+          <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.12em] text-pot-muted">POTfolios · devnet preview, test funds only</p>
+          <div id="overview" className="mb-6 grid scroll-mt-24 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Tile label="Value" value={usd(total)} hint={`${rows.length} POTfolio${rows.length === 1 ? '' : 's'} held`} />
+            <Tile label="7 days" value={change7d === null ? '-' : `${change7d >= 0 ? '+' : ''}${(change7d * 100).toFixed(2)}%`} tone={change7d === null ? undefined : tone(change7d)} hint="index prices, weighted by what you hold" />
+            <Tile label="Profit / loss" value={`${sign(totalPnl)}${usd(Math.abs(totalPnl))}`} tone={tone(totalPnl)} hint={`open; realized ${sign(totalRealized)}${usd(Math.abs(totalRealized))}`} />
+            <Tile label="Earned as creator" value={usd(creatorFees)} tone={creatorFees > 0 ? 'text-pot-green' : undefined} hint={`${createdCount} created · ${CREATOR_SHARE * 100}% of the ${ENTRY_FEE_BPS / 100}% entry fee`} />
           </div>
 
-          <section className="mb-6 rounded-3xl border border-pot-border bg-pot-card p-6">
+          <section id="holdings" className="mb-6 scroll-mt-24 rounded-3xl border border-pot-border bg-pot-card p-6">
             <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-white sm:text-3xl">Your POTfolios</h2>
             {data.isLoading && <p className="mt-3 text-[15px] text-pot-muted">Reading your wallet.</p>}
             {data.data && rows.length === 0 && (
@@ -205,7 +234,30 @@ export default function DashboardPage() {
             )}
           </section>
 
-          <section className="mb-6 rounded-3xl border border-pot-border bg-pot-card p-6">
+          {exposure.list.length > 0 && (
+            <section id="exposure" className="mb-6 scroll-mt-24 rounded-3xl border border-pot-border bg-pot-card p-6">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-white sm:text-3xl">What you own underneath</h2>
+                <span className="text-sm text-pot-muted">Stocks and gold {(exposure.stockShare * 100).toFixed(0)}% · crypto {((1 - exposure.stockShare) * 100).toFixed(0)}%</span>
+              </div>
+              <p className="mt-1 text-sm text-pot-muted">Your positions split by each POTfolio&apos;s target weights, added up across POTfolios.</p>
+              <div className="mt-4 flex h-3 overflow-hidden rounded-full" role="img" aria-label={exposure.list.map((x) => `${x.symbol} ${((x.usd / exposure.sum) * 100).toFixed(1)}%`).join(', ')}>
+                {exposure.list.map((x, i) => <span key={x.symbol} style={{ width: `${(x.usd / exposure.sum) * 100}%`, background: legColor(i) }} />)}
+              </div>
+              <ul className="mt-4 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                {exposure.list.slice(0, 12).map((x, i) => (
+                  <li key={x.symbol} className="flex items-center gap-2">
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: legColor(i) }} />
+                    <span className="font-mono text-white">{x.symbol}</span>
+                    {x.stock ? <span className="rounded-full border border-pot-border px-1.5 text-xs text-pot-muted">stock</span> : null}
+                    <span className="ml-auto font-mono tabular-nums text-pot-muted">{usd(x.usd)} · {((x.usd / exposure.sum) * 100).toFixed(1)}%</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <section id="earn" className="mb-6 scroll-mt-24 rounded-3xl border border-pot-border bg-pot-card p-6">
             <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-white sm:text-3xl">Invite and earn</h2>
             <p className="mt-2 text-[15px] text-pot-muted">Deposits made through your link pay you <span className="font-mono tabular-nums text-white">{CREATOR_SHARE * 100}%</span> of the <span className="font-mono tabular-nums text-white">{ENTRY_FEE_BPS / 100}%</span> entry fee, on-chain, in the same transaction. One link per POTfolio.</p>
             <div className="mt-4 space-y-2">
@@ -249,7 +301,7 @@ export default function DashboardPage() {
           )}
 
           {data.data && data.data.activity.length > 0 && (
-            <section className="rounded-3xl border border-pot-border bg-pot-card p-6">
+            <section id="activity" className="scroll-mt-24 rounded-3xl border border-pot-border bg-pot-card p-6">
               <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-white sm:text-3xl">Your activity</h2>
               <ul className="mt-3 divide-y divide-pot-border text-[15px]">
                 {data.data.activity.map((e) => (
@@ -269,6 +321,13 @@ export default function DashboardPage() {
             </section>
           )}
         </>
+      )}
+
+      {bagWallet && (
+        <section id="bag" className="mt-10 scroll-mt-24">
+          <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.12em] text-pot-muted">BAG · mainnet</p>
+          <BagDashboard />
+        </section>
       )}
     </div>
   )

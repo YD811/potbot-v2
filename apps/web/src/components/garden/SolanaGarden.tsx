@@ -7,10 +7,11 @@ import { memberWeights, weightSlices } from '@/lib/garden/state'
 import type { GardenPot, GardenSnapshot, GardenToken } from '@/lib/garden/types'
 import { usdCompact, utc } from '@/components/long-tail/format'
 import { Plant, Sprite } from './Plant'
-import { HybridRow } from './Hybrid'
+import { HybridCard, HybridNote } from './Hybrid'
 import { MOOD_ART, MOOD_LABEL, moodFor, speciesForSector, TREASURY_ART, type ArtSpecies } from '@/lib/garden/garden-art'
 import { NOT_ENOUGH_ASSETS } from '@/lib/garden/potfolio-link'
 import { potInsight, type PotInsight } from '@/lib/garden/insight'
+import { ENTRY_FEE_BPS, EXIT_FEE_BPS } from '@/lib/pot-index/fees'
 import { GardenOverview, GardenSections } from './Overview'
 import { SeasonChip, SeasonHero, SeasonLegend, seasonBed, vsSolanaText } from './Climate'
 
@@ -103,7 +104,7 @@ export function WeightDonut({ pot }: { pot: GardenPot }) {
   const shade = (i: number, key: string) => (key === 'other' ? { color: '#9A9A9A', opacity: 0.55 } : { color: pot.color, opacity: Math.max(0.28, 1 - i * (0.72 / Math.max(slices.length - 1, 1))) })
   let offset = 25 // start at 12 o'clock
   return (
-    <figure className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+    <figure className="flex shrink-0 flex-col items-center gap-2">
       <svg viewBox="0 0 42 42" className="h-40 w-40 shrink-0" role="img" aria-label={`Token weights in the ${pot.name} Pot: ${slices.map(s => `${s.label} ${pct(s.weight)}`).join(', ')}`}>
         {slices.map((s, i) => {
           const len = Math.max(0, s.weight * 100 - GAP)
@@ -118,24 +119,14 @@ export function WeightDonut({ pot }: { pot: GardenPot }) {
         <text x="21" y="20.2" textAnchor="middle" fill="currentColor" className="text-pot-ink" style={{ fontSize: 5, fontWeight: 600 }}>{pot.members.length}</text>
         <text x="21" y="25" textAnchor="middle" fill="currentColor" className="text-pot-muted" style={{ fontSize: 2.8 }}>tokens</text>
       </svg>
-      <figcaption className="w-full">
-        <div className="text-sm text-pot-muted">Token weights (market cap, no token above {RULES.tokenWeightCap * 100}%)</div>
-        <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-          {slices.map((s, i) => (
-            <li key={s.key} className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: shade(i, s.key).color, opacity: shade(i, s.key).opacity }} aria-hidden />
-              <span className="truncate text-pot-ink">{s.label}{s.key === 'other' ? ` (${s.tokens})` : ''}</span>
-              <span className="ml-auto tabular-nums text-pot-muted">{pct(s.weight)}</span>
-            </li>
-          ))}
-        </ul>
-      </figcaption>
+      <figcaption className="max-w-[10rem] text-center text-sm text-pot-muted sm:text-left">Weights by market cap, no token above {RULES.tokenWeightCap * 100}%</figcaption>
     </figure>
   )
 }
 
 /** One token of a Pot. Hover, keyboard focus or a tap opens a small card with its market data. */
-function TokenRow({ token: t, weight, openUp }: { token: GardenToken; weight: number; openUp: boolean }) {
+function TokenRow({ token: t, weight, openUp, scale }: { token: GardenToken; weight: number; openUp: boolean; /** Largest |weight × 7d| in the Pot, for the bar. */ scale: number }) {
+  const effect = t.change7d === null ? null : weight * t.change7d
   const [open, setOpen] = useState(false)
   const url = `https://www.coingecko.com/en/coins/${t.id}`
   return (
@@ -150,18 +141,24 @@ function TokenRow({ token: t, weight, openUp }: { token: GardenToken; weight: nu
         onClick={() => setOpen(o => !o)}
         onFocus={() => setOpen(true)}
         aria-expanded={open}
-        className="grid w-full grid-cols-[minmax(0,1fr)_5.5rem_4rem_4rem] items-center gap-x-3 py-1.5 text-left text-sm sm:grid-cols-[minmax(0,1fr)_6rem_4.5rem_4.5rem_4.5rem]"
+        className="grid w-full grid-cols-[minmax(0,1fr)_3.5rem_4rem_6.5rem] items-center gap-x-3 py-1.5 text-left text-sm sm:grid-cols-[minmax(0,1fr)_4rem_4.5rem_10rem_5.5rem]"
       >
         <span className="flex min-w-0 items-center gap-2 text-pot-ink">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {t.image ? <img src={t.image} alt="" className="h-4 w-4 shrink-0 rounded-full" loading="lazy" /> : <span className="h-4 w-4 shrink-0 rounded-full border border-pot-border" />}
           <span className="font-medium">{t.symbol}</span>
-          <span className="truncate text-pot-muted">{t.name}</span>
+          <span className="hidden truncate text-pot-muted 2xl:inline">{t.name}</span>
         </span>
-        <span className="text-right tabular-nums">{usdCompact(t.marketCapUsd)}</span>
         <span className="text-right tabular-nums">{pct(weight)}</span>
         <span className="text-right tabular-nums">{signed(t.change7d)}</span>
-        <span className="hidden text-right tabular-nums sm:block">{signed(t.change14d)}</span>
+        <span className="flex items-center gap-2">
+          <span className="relative hidden h-2.5 flex-1 rounded-full bg-pot-border/50 sm:block" aria-hidden>
+            <span className="absolute inset-y-0 left-1/2 w-px bg-pot-muted/50" />
+            {effect !== null ? <span className="absolute inset-y-0 rounded-full" style={{ backgroundColor: effect >= 0 ? '#5E8F3A' : '#D2603A', width: `${(Math.abs(effect) / scale) * 50}%`, ...(effect >= 0 ? { left: '50%' } : { right: '50%' }) }} /> : null}
+          </span>
+          <span className="w-14 text-right tabular-nums">{effect === null ? 'n/a' : Math.abs(effect) < 0.0005 ? '0.0%' : signed(effect)}</span>
+        </span>
+        <span className="hidden text-right tabular-nums sm:block">{usdCompact(t.marketCapUsd)}</span>
       </button>
       {open ? (
         <div role="group" aria-label={`${t.name} market data`} className={`absolute left-0 z-30 w-72 max-w-[calc(100vw-3rem)] rounded-xl border border-pot-border bg-pot-card p-3 text-sm shadow-lg ${openUp ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
@@ -210,47 +207,20 @@ function riskFlags(pot: GardenPot, insight: PotInsight): string[] {
   return out
 }
 
-/** What moved the Pot over 7 days: each token's weight × its change, in points of the Pot, biggest first. */
-function Contributors({ pot }: { pot: GardenPot }) {
-  const w = memberWeights(pot.members)
-  const rows = pot.members
-    .map((t, i) => ({ t, c: t.change7d === null ? null : w[i] * t.change7d }))
-    .filter((r): r is { t: GardenToken; c: number } => r.c !== null)
-    .sort((a, b) => Math.abs(b.c) - Math.abs(a.c))
-  if (!rows.length) return null
-  const scale = Math.max(...rows.map(r => Math.abs(r.c)), 0.001)
-  return (
-    <figure>
-      <figcaption className="text-sm text-pot-muted">What moved the Pot, 7 days (points of the Pot = weight × change)</figcaption>
-      <ul className="mt-3 space-y-1.5">
-        {rows.map(({ t, c }) => (
-          <li key={t.id} className="grid grid-cols-[4.5rem_1fr_4.5rem] items-center gap-2 text-sm">
-            <span className="truncate font-medium text-pot-ink">{t.symbol}</span>
-            <span className="relative h-3 rounded-full bg-pot-border/50" role="img" aria-label={`${t.symbol}: ${(c * 100).toFixed(1)} points`}>
-              <span className="absolute inset-y-0 left-1/2 w-px bg-pot-muted/50" />
-              <span className="absolute inset-y-0 rounded-full" style={{ backgroundColor: c >= 0 ? '#5E8F3A' : '#D2603A', width: `${(Math.abs(c) / scale) * 50}%`, ...(c >= 0 ? { left: '50%' } : { right: '50%' }) }} />
-            </span>
-            <span className="text-right tabular-nums text-pot-ink">{Math.abs(c) < 0.0005 ? '0.0' : `${c >= 0 ? '+' : ''}${(c * 100).toFixed(1)}`} pts</span>
-          </li>
-        ))}
-      </ul>
-    </figure>
-  )
-}
-
 export function PotDetail({ pot, potfolioHref = null, makeHref, climate = null, solana7d = null }: { pot: GardenPot; potfolioHref?: string | null; /** Prefilled create link; null = too few assets map; undefined = hide. */ makeHref?: string | null; climate?: { season: Season | null; vsSolana: 'ahead' | 'with' | 'behind' | null; trend30d?: number | null } | null; /** Solana as a whole over 7 days, for comparison. */ solana7d?: number | null }) {
   const insight = potInsight(pot)
   const vol24h = pot.members.reduce((a, t) => a + (t.volume24hUsd || 0), 0)
   const flags = riskFlags(pot, insight)
+  const effectScale = Math.max(0.001, ...pot.members.map((t, i) => (t.change7d === null ? 0 : Math.abs(memberWeights(pot.members)[i] * t.change7d))))
   const next = pot.stage < 6 ? STAGES[pot.stage] : null
   const weights = memberWeights(pot.members)
   const mood = moodFor(pot.condition, pot.change7d)
-  const stat = 'font-mono text-2xl font-medium tabular-nums text-pot-ink'
+  const stat = 'font-mono text-xl font-medium tabular-nums text-pot-ink'
   return (
     <section className="mt-6 overflow-hidden rounded-3xl border border-pot-border bg-pot-card">
       <div className="h-1.5 w-full" style={{ backgroundColor: pot.color }} aria-hidden />
       <div className="flex flex-col md:flex-row">
-        <div className="flex items-end justify-center px-6 pt-6 md:w-[340px] md:shrink-0" style={seasonBed(climate?.season)}>
+        <div className="flex items-end justify-center px-6 pt-6 md:w-[260px] md:shrink-0" style={seasonBed(climate?.season)}>
           <Plant stage={pot.stage} condition={pot.condition} species={speciesOf(pot.id)} alt={`${pot.name}: ${pot.stageName}, ${CONDITION_COPY[pot.condition].label}`} size="xl" priority sway className="max-md:!w-44" />
         </div>
         <div className="min-w-0 flex-1 p-5 sm:p-7">
@@ -261,7 +231,7 @@ export function PotDetail({ pot, potfolioHref = null, makeHref, climate = null, 
             {vsSolanaText(climate?.vsSolana ?? null) ? <span className="text-sm text-pot-muted">{vsSolanaText(climate?.vsSolana ?? null)}</span> : null}
           </p>
           <p className="mt-4 rounded-2xl border border-pot-border bg-pot-dark/40 p-4 text-base leading-relaxed text-pot-ink">{plainSummary(pot, insight, climate?.vsSolana ?? null, solana7d)}</p>
-          <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4">
+          <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
             <div><dt className="text-sm text-pot-muted">7 days</dt><dd className={stat}>{signed(pot.change7d)}</dd>{solana7d !== null ? <dd className="text-sm text-pot-muted">Solana {signed(solana7d)}</dd> : null}</div>
             <div><dt className="text-sm text-pot-muted">30 days</dt><dd className={stat}>{signed(climate?.trend30d ?? null)}</dd><dd className="text-sm text-pot-muted">14d {signed(pot.change14d)}</dd></div>
             <div><dt className="text-sm text-pot-muted">Market cap</dt><dd className={stat}>{usdCompact(pot.marketCapUsd)}</dd><dd className="text-sm text-pot-muted">{pot.stageName} · size {pot.stage}/6</dd></div>
@@ -283,7 +253,7 @@ export function PotDetail({ pot, potfolioHref = null, makeHref, climate = null, 
           </div>
           {potfolioHref || makeHref !== undefined ? (
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              {potfolioHref ? <Link href={potfolioHref} className="btn-primary inline-flex min-h-[44px] items-center px-5 text-sm">Hold as one token</Link> : null}
+              {potfolioHref ? <a href={potfolioHref} className="btn-primary inline-flex min-h-[44px] items-center px-5 text-sm">Buy as one token</a> : null}
               {makeHref ? (
                 <Link href={makeHref} className="inline-flex min-h-[44px] items-center rounded-full border border-pot-border px-5 text-sm font-semibold text-pot-ink transition hover:border-pot-accent">Make this a POTfolio</Link>
               ) : makeHref === null ? (
@@ -299,30 +269,50 @@ export function PotDetail({ pot, potfolioHref = null, makeHref, climate = null, 
       </div>
       {pot.members.length ? (
         <div className="border-t border-pot-border p-5 sm:p-7">
-          <div className="grid gap-8 lg:grid-cols-2">
-            <Contributors pot={pot} />
+          <div className="flex flex-col gap-6 md:flex-row md:items-start">
             <WeightDonut pot={pot} />
-          </div>
-          <div className="mt-6">
-            <div className="grid grid-cols-[minmax(0,1fr)_5.5rem_4rem_4rem] gap-x-3 pb-1 text-sm text-pot-muted sm:grid-cols-[minmax(0,1fr)_6rem_4.5rem_4.5rem_4.5rem]">
-              <span>Token</span><span className="text-right">Market cap</span><span className="text-right">Weight</span><span className="text-right">7d</span><span className="hidden text-right sm:block">14d</span>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-base font-semibold text-pot-ink">The {pot.members.length} tokens and what each did to the Pot</h2>
+              <p className="mt-1 text-sm text-pot-muted">
+                “Effect on Pot” = the token&apos;s weight × its 7-day change: how much of the Pot&apos;s {signed(pot.change7d)} came from it.
+                {insight.driver ? ` ${insight.driver.symbol} is ${Math.round(insight.driver.weight * 100)}% of the Pot and moved ${signed(insight.driver.change7d)}, so it accounts for ${signed(insight.driver.weight * insight.driver.change7d)}.` : ''}
+              </p>
+              <div className={`mt-3 grid ${'grid-cols-[minmax(0,1fr)_3.5rem_4rem_6.5rem] sm:grid-cols-[minmax(0,1fr)_4rem_4.5rem_10rem_5.5rem]'} gap-x-3 pb-1 text-sm text-pot-muted`}>
+                <span>Token</span><span className="text-right">Weight</span><span className="text-right">7d</span><span className="text-right">Effect on Pot</span><span className="hidden text-right sm:block">Market cap</span>
+              </div>
+              <ul>
+                {pot.members.map((t, i) => <TokenRow key={t.id} token={t} weight={weights[i]} scale={effectScale} openUp={pot.members.length > 6 && i >= pot.members.length - 4} />)}
+              </ul>
+              <p className="mt-2 text-sm text-pot-muted">Hover or tap a token for price, volume and 14-day change.</p>
             </div>
-            <ul>
-              {pot.members.map((t, i) => <TokenRow key={t.id} token={t} weight={weights[i]} openUp={pot.members.length > 6 && i >= pot.members.length - 4} />)}
-            </ul>
           </div>
         </div>
       ) : null}
       <details className="group border-t border-pot-border px-5 py-4 sm:px-7">
         <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between text-base font-semibold text-pot-ink">How this Pot works<span className="text-pot-muted transition group-open:rotate-45" aria-hidden>+</span></summary>
-        <ul className="mt-2 list-disc space-y-2 pb-2 pl-5 text-sm text-pot-muted">
-          <li>{pot.blurb} Top {pot.members.length} Solana tokens by market cap{pot.category ? ` from the CoinGecko category “${pot.category}”` : ''}.</li>
-          <li>{pot.reason}</li>
-          {climate?.season ? <li>Sector season {SEASON_NAME[climate.season]}: {SEASON_COPY[climate.season].replace(/^./, c => c.toLowerCase())}.</li> : null}
-          <li className="flex items-center gap-2"><Sprite path={MOOD_ART[mood]} alt="" size="xs" ground={false} className="!w-7" /><span>Mood: {MOOD_LABEL[mood]}. It follows the same numbers as the condition.</span></li>
-          <li>Weights follow market cap, with no token above {RULES.tokenWeightCap * 100}%. Hover or tap a token for its market data.</li>
-          <li>“Make this a POTfolio” opens the builder with this sector&apos;s largest tokens that exist on devnet, weights by market cap.</li>
-        </ul>
+        <div className="grid gap-6 pb-2 pt-2 text-sm text-pot-muted md:grid-cols-2">
+          <div>
+            <h3 className="font-semibold text-pot-ink">What is in it</h3>
+            <ul className="mt-2 list-disc space-y-1.5 pl-5">
+              <li>{pot.blurb} The top {pot.members.length} Solana tokens by market cap{pot.category ? ` in the CoinGecko category “${pot.category}”` : ''}, re-read every 15 minutes.</li>
+              <li>Weights follow market cap, no token above {RULES.tokenWeightCap * 100}%, so one large token cannot be the whole Pot.</li>
+              <li>{pot.reason}</li>
+              {climate?.season ? <li>Season {SEASON_NAME[climate.season]}: {SEASON_COPY[climate.season].replace(/^./, c => c.toLowerCase())}.</li> : null}
+              <li className="flex items-center gap-2 [list-style:none] -ml-5"><Sprite path={MOOD_ART[mood]} alt="" size="xs" ground={false} className="!w-7" /><span>Mood: {MOOD_LABEL[mood]}, from the same numbers as the condition.</span></li>
+            </ul>
+          </div>
+          <div>
+            <h3 className="font-semibold text-pot-ink">Holding it as one token</h3>
+            <ul className="mt-2 list-disc space-y-1.5 pl-5">
+              <li>Deposit USDC, get the Pot&apos;s index token, minted at the value of the basket. The program then buys the tokens at the Pot&apos;s weights.</li>
+              <li>The tradable Pot holds the sector&apos;s 3 or 4 largest tokens (the program&apos;s limit), at the same capped weights.</li>
+              <li>Redeem any time for the tokens themselves or for USDC. Exits cannot be paused.</li>
+              <li>Fees: {ENTRY_FEE_BPS / 100}% on deposit, {EXIT_FEE_BPS / 100}% on exit (it stays with the holders who remain).</li>
+              <li>The assets sit in program-owned accounts; nobody, PotBot included, can withdraw them.</li>
+              <li>Devnet now: test tokens priced from the real ones via CoinGecko. Mainnet after the external audit.</li>
+            </ul>
+          </div>
+        </div>
       </details>
       <p className="border-t border-pot-border px-5 py-4 text-sm text-pot-muted sm:px-7">{ATTRIBUTION}. {GARDEN_DISCLAIMER}</p>
     </section>
@@ -391,16 +381,18 @@ export function SolanaGarden({ garden, error }: { garden: GardenSnapshot | null;
 
       {garden.climate ? <SeasonHero climate={garden.climate} observedAt={garden.observedAt} /> : null}
 
-      <GardenSections hybrid={!!garden.hybrid?.length} treasury={!!t} />
+      <GardenSections treasury={!!t} />
 
-      <GardenOverview pots={ok} climate={garden.climate ?? null} />
+      <GardenOverview pots={ok} hybrid={garden.hybrid ?? []} climate={garden.climate ?? null} />
 
       <section id="garden" className="mt-10 scroll-mt-24" aria-labelledby="garden-title">
         <h2 id="garden-title" className="text-xl font-semibold text-pot-ink">The garden</h2>
         <p className="mt-1 text-sm text-pot-muted">Plant size is the sector&apos;s market cap, its condition is what that market cap did lately. Open a plant for its tokens.</p>
         <div className="mt-4 grid grid-cols-1 items-stretch gap-3 md:grid-cols-2 xl:grid-cols-3">
           {ok.map((p, i) => <PotCard key={p.id} pot={p} index={i} season={garden.climate?.sectors[p.id]?.season ?? null} vsSolana={garden.climate?.sectors[p.id]?.vsSolana ?? null} trend30d={garden.climate?.sectors[p.id]?.trend30d ?? null} />)}
+          {(garden.hybrid ?? []).map((h, i) => <HybridCard key={`h-${h.id}`} pot={h} index={ok.length + i} />)}
         </div>
+        {garden.hybrid?.length ? <HybridNote /> : null}
         {thin.length ? (
           <p className="mt-3 text-sm text-pot-muted">
             Not planted yet: {thin.map(p => `${p.name} (${p.members.length} of ${RULES.minMembers} tokens with CoinGecko data on Solana)`).join(', ')}. A sector gets a plant once it has enough tokens.
@@ -409,7 +401,6 @@ export function SolanaGarden({ garden, error }: { garden: GardenSnapshot | null;
         <p className="mt-3 text-sm text-pot-muted">{GARDEN_DISCLAIMER}</p>
       </section>
 
-      <HybridRow pots={garden.hybrid ?? []} />
 
       {t ? (
         <section id="treasury" className="mt-10 flex scroll-mt-24 flex-col items-center gap-5 rounded-2xl border border-pot-border bg-pot-card p-5 md:flex-row">

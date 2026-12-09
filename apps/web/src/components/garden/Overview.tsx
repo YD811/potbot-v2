@@ -2,7 +2,9 @@ import Link from 'next/link'
 import { RULES, type Condition } from '@/lib/garden/config'
 import { potInsight } from '@/lib/garden/insight'
 import { speciesForSector } from '@/lib/garden/garden-art'
-import type { GardenClimate, GardenPot } from '@/lib/garden/types'
+import type { GardenClimate, GardenPot, HybridPot } from '@/lib/garden/types'
+import { HYBRID_SPECIES } from '@/lib/garden/garden-art'
+import { hybridInsight } from './Hybrid'
 import { Plant } from './Plant'
 import { SeasonChip } from './Climate'
 
@@ -25,8 +27,8 @@ function heat(v: number | null | undefined): React.CSSProperties | undefined {
 const VS = { ahead: '↑ ahead', with: '→ with', behind: '↓ behind' } as const
 
 /** Section links under the season: the page is long, these get you to the part you want. */
-export function GardenSections({ hybrid, treasury }: { hybrid: boolean; treasury: boolean }) {
-  const links: [string, string][] = [['#overview', 'Overview'], ['#garden', 'Garden'], ...(hybrid ? [['#hybrid', 'Stocks + tokens'] as [string, string]] : []), ...(treasury ? [['#treasury', 'SOL treasuries'] as [string, string]] : []), ['#rules', 'How it works']]
+export function GardenSections({ treasury }: { treasury: boolean }) {
+  const links: [string, string][] = [['#overview', 'Overview'], ['#garden', 'Garden'], ...(treasury ? [['#treasury', 'SOL treasuries'] as [string, string]] : []), ['#rules', 'How it works']]
   return (
     <nav aria-label="Garden sections" className="sticky top-16 z-20 -mx-4 mb-4 overflow-x-auto bg-pot-dark/90 px-4 py-2 backdrop-blur sm:mx-0 sm:rounded-full sm:px-2">
       <ul className="flex gap-1.5 whitespace-nowrap">
@@ -44,7 +46,7 @@ export function GardenSections({ hybrid, treasury }: { hybrid: boolean; treasury
  * Every sector on one screen: state, 7 and 30 days, how it did against Solana, and the token behind
  * the move. Sorted by the 7-day change, strongest first.
  */
-export function GardenOverview({ pots, climate }: { pots: GardenPot[]; climate: GardenClimate | null }) {
+export function GardenOverview({ pots, hybrid = [], climate }: { pots: GardenPot[]; hybrid?: HybridPot[]; climate: GardenClimate | null }) {
   const rows = pots
     .filter(p => p.status === 'ok')
     .map(p => ({ pot: p, c: climate?.sectors[p.id] ?? null, insight: potInsight(p) }))
@@ -91,6 +93,27 @@ export function GardenOverview({ pots, climate }: { pots: GardenPot[]; climate: 
                 </td>
                 <td className="whitespace-nowrap px-2 py-1.5 text-pot-muted max-md:hidden">{c?.vsSolana ? VS[c.vsSolana] : 'n/a'}</td>
                 <td className="py-1.5 pl-2 pr-4 text-pot-ink max-md:col-span-3 max-md:p-0 max-md:pt-1 max-md:text-pot-muted">{insight.text}</td>
+              </tr>
+            ))}
+            {hybrid.filter(h => h.status === 'ok').map(h => (
+              <tr key={`h-${h.id}`} className="border-t border-pot-border max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto_auto] max-md:items-center max-md:gap-x-2 max-md:px-3 max-md:py-2.5">
+                <th scope="row" className="py-1.5 pl-4 pr-2 text-left font-normal max-md:p-0">
+                  <Link href={`/portfolios/garden/hybrid/${h.id}`} className="flex min-h-[40px] items-center gap-2 hover:underline">
+                    <span className="w-7 shrink-0"><Plant stage={h.stage} condition={h.condition} species={HYBRID_SPECIES[h.id] ?? null} alt="" size="fill" /></span>
+                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: h.color }} aria-hidden />
+                    <span className="truncate font-semibold text-pot-ink">{h.name}</span>
+                    <span className="hidden shrink-0 rounded-full border border-pot-border px-1.5 text-xs text-pot-muted lg:inline">stocks + tokens</span>
+                  </Link>
+                </th>
+                <td className="whitespace-nowrap px-2 py-1.5 max-md:hidden">
+                  <span className="inline-flex items-center gap-1.5 text-pot-ink"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: STATE[h.condition].dot }} aria-hidden />{STATE[h.condition].label}</span>
+                </td>
+                <td className="px-2 py-1.5 text-right font-mono font-medium tabular-nums text-pot-ink max-md:rounded-md max-md:px-2 max-md:py-1" style={heat(h.change7d)}>
+                  <span className="md:hidden text-pot-muted">7d </span>{signed(h.change7d)}
+                </td>
+                <td className="px-2 py-1.5 text-right font-mono tabular-nums text-pot-muted max-md:hidden">n/a</td>
+                <td className="whitespace-nowrap px-2 py-1.5 text-pot-muted max-md:hidden">n/a</td>
+                <td className="py-1.5 pl-2 pr-4 text-pot-ink max-md:col-span-3 max-md:p-0 max-md:pt-1 max-md:text-pot-muted">{hybridInsight(h)}</td>
               </tr>
             ))}
           </tbody>
