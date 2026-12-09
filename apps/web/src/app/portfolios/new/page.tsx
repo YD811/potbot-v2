@@ -13,18 +13,11 @@ import { legColor } from '@/components/pot-index/CompositionBar'
 import { ConnectButton } from '@/components/ConnectButton'
 import { PageHeader } from '@/components/PageHeader'
 import { parsePrefill, suggestSymbol, type Prefill } from '@/lib/pot-index/prefill'
+import { isStockAsset } from '@/lib/pot-index/garden'
 
 interface Row {
   mint: string
   weight: number // percent
-}
-
-const CATEGORY_LABEL: Record<'solana' | 'crypto' | 'stock' | 'meme' | 'garden', string> = {
-  garden: 'Garden',
-  solana: 'Solana',
-  crypto: 'Crypto',
-  stock: 'Stock',
-  meme: 'Meme',
 }
 
 const TEMPLATES: { name: string; symbol: string; blurb: string; legs: [string, number][] }[] = [
@@ -34,8 +27,16 @@ const TEMPLATES: { name: string; symbol: string; blurb: string; legs: [string, n
   { name: 'Top Five', symbol: 'TOP5', blurb: 'Five majors, equal weight', legs: [['BTC', 20], ['ETH', 20], ['SOL', 20], ['BNB', 20], ['XRP', 20]] },
 ]
 
-type Filter = 'all' | 'crypto' | 'solana' | 'stock' | 'meme' | 'garden'
-const FILTERS: [Filter, string][] = [['all', 'All'], ['crypto', 'Crypto'], ['solana', 'Solana'], ['stock', 'Stocks'], ['meme', 'Meme'], ['garden', 'Garden']]
+type Filter = 'popular' | 'all' | 'crypto' | 'solana' | 'stock' | 'meme' | 'garden'
+const FILTERS: [Filter, string][] = [['popular', 'Popular'], ['stock', 'Stocks & gold'], ['crypto', 'Majors'], ['solana', 'Solana'], ['garden', 'Narratives'], ['meme', 'Memes'], ['all', 'All']]
+/** The short list a new builder starts from: majors, staked SOL, the largest stocks and gold. */
+const POPULAR = ['SOL', 'BTC', 'ETH', 'JITOSOL', 'JUP', 'NVDAX', 'SPYX', 'GLDX', 'TSLAX', 'CBBTC', 'RENDER', 'BONK']
+const inFilter = (a: (typeof POT_INDEX_ASSETS)[number], f: Filter): boolean => {
+  if (f === 'all') return true
+  if (f === 'popular') return POPULAR.includes(a.symbol)
+  if (f === 'stock') return isStockAsset(a)
+  return (a.category ?? 'crypto') === f && !isStockAsset(a)
+}
 
 function StepHeading({ n, title, hint }: { n: string; title: string; hint?: string }) {
   return (
@@ -65,7 +66,8 @@ export default function NewPotPage() {
   const [busy, setBusy] = useState(false)
   const [grind, setGrind] = useState(0)
   const [error, setError] = useState<string | null>(null)
-  const [filter, setFilter] = useState<Filter>('all')
+  const [filter, setFilter] = useState<Filter>('popular')
+  const [query, setQuery] = useState('')
   const [tpl, setTpl] = useState<string | null>(null)
   const [prefill, setPrefill] = useState<Prefill | null>(null)
 
@@ -83,7 +85,7 @@ export default function NewPotPage() {
   }
 
   useEffect(() => {
-    document.title = 'Create a POTFolio · PotBot'
+    document.title = 'Create a POTfolio · PotBot'
     // Prefill from a link: ?name=<name>&legs=SOL:50,BTC:30,ETH:20 (registered symbols only).
     const p = parsePrefill(window.location.search, POT_INDEX_ASSETS.map((a) => a.symbol))
     if (!p) return
@@ -139,7 +141,7 @@ export default function NewPotPage() {
       setRows((rs) => rs.filter((r) => r.mint !== mint))
       return
     }
-    if (rows.length >= 5) { setCaMsg('A POTFolio holds up to 5 assets. Remove one to add another.'); return }
+    if (rows.length >= 5) { setCaMsg('A POTfolio holds up to 5 assets. Remove one to add another.'); return }
     setCaMsg(null)
     setRows((rs) => [...rs, { mint, weight: 0 }])
   }
@@ -154,7 +156,7 @@ export default function NewPotPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <PageHeader eyebrow="Create" title="Build a POTFolio" lede="Pick the assets, set the weights, publish one token. Start from a template or from scratch." />
+      <PageHeader eyebrow="Create" title="Build a POTfolio" lede="Pick the assets, set the weights, publish one token. Start from a template or from scratch." />
 
       <section className="mb-8">
         <Link href="/bag" className="card mb-5 flex items-center justify-between gap-4 border-pot-accent/60 p-4 transition hover:border-pot-accent">
@@ -242,48 +244,65 @@ export default function NewPotPage() {
           <section className="rounded-3xl border border-pot-border bg-pot-card p-5 sm:p-6">
             <StepHeading n="02" title="Pick assets" hint={`${rows.length} of 5 selected. At least 2.`} />
             <p className="mt-2 text-sm text-pot-muted">Any Solana asset with a price feed can go into a Pot. The list grows as feeds are added.</p>
-            <div className="mt-4 flex flex-wrap gap-1.5">
+            <input
+              type="search"
+              className="input mt-4 text-sm"
+              placeholder={`Search ${POT_INDEX_ASSETS.length} assets by name or ticker`}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label="Search assets"
+            />
+            <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Asset groups">
               {FILTERS.map(([f, label]) => {
-                const n = f === 'all' ? POT_INDEX_ASSETS.length : POT_INDEX_ASSETS.filter((a) => (a.category ?? 'crypto') === f).length
+                const n = POT_INDEX_ASSETS.filter((a) => inFilter(a, f)).length
                 if (n === 0) return null
+                const on = filter === f && !query
                 return (
-                  <button key={f} type="button" onClick={() => setFilter(f)} className={`rounded-full border px-3.5 py-1 text-sm transition ${filter === f ? 'border-pot-accent bg-pot-accent text-pot-dark' : 'border-pot-border text-pot-muted hover:text-white'}`}>
+                  <button key={f} type="button" onClick={() => { setFilter(f); setQuery('') }} aria-pressed={on} className={`rounded-full border px-3.5 py-1 text-sm transition ${on ? 'border-pot-accent bg-pot-accent text-pot-dark' : 'border-pot-border text-pot-muted hover:text-white'}`}>
                     {label} <span className="font-mono text-xs opacity-70">{n}</span>
                   </button>
                 )
               })}
             </div>
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {POT_INDEX_ASSETS.filter((a) => filter === 'all' || (a.category ?? 'crypto') === filter).map((a) => {
-                const idx = rows.findIndex((r) => r.mint === a.mint)
-                const selected = idx >= 0
-                const px = prices.data?.[a.mint]
-                const cat = a.category ?? 'crypto'
-                return (
-                  <button
-                    key={a.mint}
-                    type="button"
-                    onClick={() => toggleAsset(a.mint)}
-                    aria-pressed={selected}
-                    className={`hiw-step rounded-2xl border p-4 text-left transition duration-200 ease-pot hover:-translate-y-0.5 ${selected ? 'border-pot-accent bg-pot-accent/10' : 'border-pot-border bg-pot-dark hover:border-pot-muted/60'}`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-base font-medium text-white">{a.symbol}</span>
-                      {selected ? (
-                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-[#1A120C]" style={{ background: legColor(idx) }}>✓</span>
-                      ) : (
-                        <span className="h-5 w-5 shrink-0 rounded-full border border-pot-border" />
-                      )}
-                    </div>
-                    <p className="mt-1 truncate text-sm text-pot-muted">{a.name.replace(' (test)', '')}</p>
-                    <div className="mt-3 flex items-center justify-between gap-2">
-                      <span className="rounded-full border border-pot-border px-2.5 py-0.5 text-xs text-pot-muted">{CATEGORY_LABEL[cat]}</span>
-                      {px != null && <span className="font-mono text-xs tabular-nums text-pot-muted">${px.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>}
-                    </div>
-                  </button>
-                )
-              })}
-            </div>
+            {(() => {
+              const q = query.trim().toLowerCase()
+              const list = POT_INDEX_ASSETS.filter((a) => (q ? a.symbol.toLowerCase().includes(q) || a.name.toLowerCase().includes(q) : inFilter(a, filter)))
+              // Picked assets stay in view whatever the group, so they can be removed from here.
+              const picked = POT_INDEX_ASSETS.filter((a) => rows.some((r) => r.mint === a.mint) && !list.includes(a))
+              const shown = [...picked, ...list]
+              if (!shown.length) return <p className="mt-4 text-sm text-pot-muted">No asset matches “{query}”. Try a ticker, or paste a token address below.</p>
+              return (
+                <div className="mt-4 grid max-h-[420px] grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3 lg:grid-cols-4">
+                  {shown.map((a) => {
+                    const idx = rows.findIndex((r) => r.mint === a.mint)
+                    const selected = idx >= 0
+                    const px = prices.data?.[a.mint]
+                    return (
+                      <button
+                        key={a.mint}
+                        type="button"
+                        onClick={() => toggleAsset(a.mint)}
+                        aria-pressed={selected}
+                        className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition duration-200 ease-pot ${selected ? 'border-pot-accent bg-pot-accent/10' : 'border-pot-border bg-pot-dark hover:border-pot-muted/60'}`}
+                      >
+                        {selected ? (
+                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-[#1A120C]" style={{ background: legColor(idx) }}>✓</span>
+                        ) : (
+                          <span className="h-5 w-5 shrink-0 rounded-full border border-pot-border" />
+                        )}
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-baseline justify-between gap-2">
+                            <span className="font-mono text-sm font-medium text-white">{a.symbol}</span>
+                            {px != null && <span className="font-mono text-xs tabular-nums text-pot-muted">${px.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>}
+                          </span>
+                          <span className="block truncate text-xs text-pot-muted">{a.name.replace(' (test)', '')}{isStockAsset(a) && !/xstock/i.test(a.name) ? ' · stock' : ''}</span>
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              )
+            })()}
             <div className="mt-5">
               <span className="mb-1.5 block text-sm text-pot-muted">Or paste a token address</span>
               <input
@@ -294,9 +313,9 @@ export default function NewPotPage() {
                 onKeyDown={(e) => {
                   if (e.key !== 'Enter') return
                   const a = POT_INDEX_ASSETS.find((x) => x.mint === ca)
-                  if (!a) { setCaMsg('That token is not listed yet. Assets need a price feed before they can join a POTFolio.'); return }
+                  if (!a) { setCaMsg('That token is not listed yet. Assets need a price feed before they can join a POTfolio.'); return }
                   if (rows.some((r) => r.mint === a.mint)) { setCaMsg('That asset is already in the basket.'); return }
-                  if (rows.length >= 5) { setCaMsg('A POTFolio holds up to 5 assets. Remove one to add another.'); return }
+                  if (rows.length >= 5) { setCaMsg('A POTfolio holds up to 5 assets. Remove one to add another.'); return }
                   setRows((rs) => [...rs, { mint: a.mint, weight: 0 }]); setCa(''); setCaMsg(null)
                 }}
               />
@@ -377,7 +396,7 @@ export default function NewPotPage() {
                   </button>
                 </>
               )}
-              {total === 100 && <span className="text-pot-muted">Weights lock once the POTFolio is created.</span>}
+              {total === 100 && <span className="text-pot-muted">Weights lock once the POTfolio is created.</span>}
             </div>
           </section>
 
@@ -412,7 +431,7 @@ export default function NewPotPage() {
                 <ConnectButton />
               ) : (
                 <button type="button" className="btn-primary w-full sm:w-auto" disabled={!valid || busy} onClick={submit}>
-                  {busy ? (grind > 0 ? 'Picking a Pot address' : 'Creating') : 'Create POTFolio'}
+                  {busy ? (grind > 0 ? 'Picking a Pot address' : 'Creating') : 'Create POTfolio'}
                 </button>
               )}
             </div>
@@ -435,7 +454,7 @@ export default function NewPotPage() {
                 <img src="/garden/pink-1.webp" alt="" className="max-h-[86%] max-w-[86%] animate-breathe object-contain" />
               </div>
               <div className="min-w-0">
-                <h3 className="truncate font-display text-2xl font-semibold tracking-[-0.02em] text-white">{name.trim() || 'Your POTFolio'}</h3>
+                <h3 className="truncate font-display text-2xl font-semibold tracking-[-0.02em] text-white">{name.trim() || 'Your POTfolio'}</h3>
                 <p className="font-mono text-xs text-pot-muted">${symbol || 'TICKER'} · {rows.length} assets</p>
               </div>
             </div>
@@ -480,7 +499,7 @@ export default function NewPotPage() {
             <p className="font-mono text-xs uppercase tracking-[0.14em] text-pot-muted">After you publish</p>
             <ol className="mt-3 space-y-3 text-sm">
               {[
-                ['Your token exists', 'One transaction creates the POTFolio and its token.'],
+                ['Your token exists', 'One transaction creates the POTfolio and its token.'],
                 ['Share your link', 'Post it on X or in your group. Anyone can deposit.'],
                 ['Earn on every deposit', '40% of the 0.30% entry fee goes to you, in the same transaction.'],
               ].map(([t, b], i) => (

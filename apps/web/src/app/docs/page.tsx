@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { PageHeader } from '@/components/PageHeader'
+import { DocsNav, type DocsSection } from '@/components/docs/DocsNav'
 import { HowAPotWorks } from '@/components/pot-index/HowAPotWorks'
 import { FeeCalculator } from '@/components/pot-index/FeeCalculator'
 import { BagVsPotfolio } from '@/components/bag/BagVsPotfolio'
@@ -8,49 +9,49 @@ import { ATTRIBUTION, GARDEN_DISCLAIMER } from '@/lib/garden/config'
 
 export const metadata: Metadata = {
   title: 'Docs',
-  description: 'What PotBot is, how a POTFolio works, BAG, the Solana Garden, the roadmap, the risks, and a short litepaper.',
+  description: 'What PotBot is, how a POTfolio works, BAG, the Solana Garden, the roadmap, the risks, and a short litepaper.',
   alternates: { canonical: '/docs' },
 }
 
 const GH = 'https://github.com/YD811/potbot-v2/blob/main'
 
-const TOC: [string, string][] = [
-  ['what', 'What is PotBot'],
-  ['potfolio', 'How a POTFolio works'],
-  ['bag', 'BAG'],
-  ['garden', 'Garden'],
-  ['roadmap', 'Roadmap'],
-  ['risks', 'Risks and disclaimers'],
-  ['litepaper', 'Litepaper'],
-  ['reference', 'Reference'],
+const SECTIONS: DocsSection[] = [
+  { id: 'what', label: 'Overview' },
+  { id: 'potfolio', label: 'How a POTfolio works' },
+  { id: 'bag', label: 'BAG' },
+  { id: 'garden', label: 'Garden' },
+  { id: 'roadmap', label: 'Roadmap' },
+  { id: 'risks', label: 'Risks & disclaimers' },
+  { id: 'litepaper', label: 'Litepaper' },
+  { id: 'reference', label: 'Reference' },
 ]
 
 const ROADMAP: { state: 'Live' | 'Devnet' | 'Next'; t: string; b: string }[] = [
   { state: 'Live', t: 'BAG on mainnet', b: 'Bitcoin, Anthropic and gold in one buy through Jupiter, straight into your wallet. Unaudited beta with a limit per buy. BAG holds nothing: it only routes swaps.' },
-  { state: 'Devnet', t: 'POTFolio v2', b: 'Create a basket, deposit, hold one token, exit to the assets, USDC or SOL. Runs on test tokens.' },
-  { state: 'Devnet', t: 'CoinGecko PriceFeed oracle', b: 'CoinGecko prices written on-chain, so a basket can hold long-tail Solana tokens. Used by the Garden POTFolios.' },
-  { state: 'Next', t: 'External audit, then mainnet', b: 'One full audit of the POTFolio program before it takes a real deposit. Then one capped flagship POTFolio, then invited creators.' },
+  { state: 'Devnet', t: 'POTfolio v2', b: 'Create a basket, deposit, hold one token, exit to the assets or to USDC. Deposits are in USDC only. Runs on test tokens.' },
+  { state: 'Devnet', t: 'CoinGecko PriceFeed oracle', b: 'CoinGecko prices written on-chain, so a basket can hold long-tail Solana tokens. Used by the Garden POTfolios.' },
+  { state: 'Next', t: 'External audit, then mainnet', b: 'One full audit of the POTfolio program before it takes a real deposit. Then one capped flagship POTfolio, then invited creators.' },
   { state: 'Next', t: 'Tokenized stocks via Token-2022', b: 'Baskets that mix crypto with tokenized stocks. The v2 program already lists Token-2022 assets on devnet.' },
   { state: 'Next', t: 'AI autopilot', b: 'Rules written in plain words that act on your basket only inside on-chain limits.' },
 ]
 
 const NEED: { t: string; b: string }[] = [
-  { t: 'An external audit', b: 'Before the POTFolio program takes a real deposit.' },
+  { t: 'An external audit', b: 'Before the POTfolio program takes a real deposit.' },
   { t: 'Engineers', b: 'A technical co-founder who owns the program, and a Solana engineer next to them.' },
-  { t: 'Launch liquidity', b: 'Seed capital for the first flagship POTFolio and its trading pool.' },
+  { t: 'Launch liquidity', b: 'Seed capital for the first flagship POTfolio and its trading pool.' },
   { t: 'Price data', b: 'Reliable on-chain prices for tokenized stocks, gold and other real-world assets.' },
-  { t: 'Partners', b: 'Wallets, bots and apps that list POTFolios, and creators who launch the first baskets.' },
+  { t: 'Partners', b: 'Wallets, bots and apps that list POTfolios, and creators who launch the first baskets.' },
 ]
 
 const REFERENCE: { t: string; b: string; href: string }[] = [
-  { t: 'Overview', b: 'What a POTFolio is, who does what, and what no one can do.', href: `${GH}/docs/potfolio/overview.md` },
+  { t: 'Overview', b: 'What a POTfolio is, who does what, and what no one can do.', href: `${GH}/docs/potfolio/overview.md` },
   { t: 'Fees and economics', b: 'Every fee, where it goes, and the planned mainnet pricing.', href: `${GH}/docs/potfolio/fees-and-economics.md` },
   { t: 'Program reference', b: 'Every instruction of pot_index, its accounts and checks.', href: `${GH}/docs/potfolio/program.md` },
   { t: 'Keepers', b: 'How rebalancing works, the bounds the program enforces, how to run one.', href: `${GH}/docs/potfolio/keepers.md` },
   { t: 'Security', b: 'Reviews so far, every finding and its status, the checklist before mainnet.', href: '/mainnet' },
   { t: 'Technical decisions', b: 'Choices that are not obvious from the code, with the reason and the cost.', href: `${GH}/docs/potfolio/decisions.md` },
   { t: 'Solana Garden', b: 'How every plant is decided, the CoinGecko calls behind it.', href: `${GH}/docs/long-tail/garden.md` },
-  { t: 'What changed in v2', b: 'POTFolio v1.2 next to v2.', href: '/changelog' },
+  { t: 'What changed in v2', b: 'POTfolio v1.2 next to v2.', href: '/changelog' },
   { t: 'FAQ', b: 'Short answers to the questions people ask first.', href: '/faq' },
   { t: 'Source code', b: 'Program, SDK and app on GitHub under MIT.', href: 'https://github.com/YD811/potbot-v2' },
 ]
@@ -65,9 +66,9 @@ function ItemLink({ href, children, className }: { href: string; children: React
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="mt-16 scroll-mt-28">
+    <section id={id} className="mt-16 scroll-mt-36 lg:scroll-mt-28">
       <h2 className="mb-4 font-display text-2xl font-semibold tracking-[-0.02em] text-white sm:text-3xl">{title}</h2>
-      <div className="space-y-4 text-[15px] leading-relaxed text-pot-muted">{children}</div>
+      <div className="space-y-4 text-base leading-relaxed text-pot-muted">{children}</div>
     </section>
   )
 }
@@ -76,7 +77,7 @@ function Point({ title, children }: { title: string; children: React.ReactNode }
   return (
     <div className="rounded-3xl border border-pot-border bg-pot-card p-5">
       <h3 className="font-semibold text-white">{title}</h3>
-      <p className="mt-1 text-[15px] leading-relaxed text-pot-muted">{children}</p>
+      <p className="mt-1 text-base leading-relaxed text-pot-muted">{children}</p>
     </div>
   )
 }
@@ -87,37 +88,35 @@ function Num({ children }: { children: React.ReactNode }) {
 
 export default function DocsPage() {
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <PageHeader
         eyebrow="Docs"
         title="How PotBot works"
         lede="One index token for a basket of tokenized assets on Solana. What it is, how it works, where it stands, and what can go wrong."
+        className="!mb-6"
       />
-
-      <nav aria-label="On this page" className="flex flex-wrap gap-2">
-        {TOC.map(([id, label]) => (
-          <a key={id} href={`#${id}`} className="rounded-full border border-pot-border px-3.5 py-1.5 text-sm text-pot-muted transition hover:border-pot-muted/60 hover:text-white">{label}</a>
-        ))}
-      </nav>
+      <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
+        <DocsNav sections={SECTIONS} />
+        <div className="min-w-0 max-w-3xl [&>section:first-child]:mt-8 lg:[&>section:first-child]:mt-0">
 
       <Section id="what" title="What is PotBot">
         <p>
-          PotBot turns a basket of tokenized assets on Solana into one index token. A basket is called a POTFolio. You deposit, the program
+          PotBot turns a basket of tokenized assets on Solana into one index token. A basket is called a POTfolio. You deposit, the program
           mints the basket&apos;s token to your wallet, and that token is your share of every asset inside. Send the token and you send the share.
         </p>
         <div className="grid gap-3 sm:grid-cols-3">
-          <Point title="Hold">Pick a POTFolio, deposit with one approval, exit any time for the assets or for USDC.</Point>
+          <Point title="Hold">Pick a POTfolio, deposit with one approval, exit any time for the assets or for USDC.</Point>
           <Point title="Create">Pick the assets and the weights. Weights lock at creation. You never hold anyone else&apos;s money.</Point>
-          <Point title="Build">The program and the SDK are open source. Anyone can read a basket, run a keeper or list POTFolios in an app.</Point>
+          <Point title="Build">The program and the SDK are open source. Anyone can read a basket, run a keeper or list POTfolios in an app.</Point>
         </div>
         <BagVsPotfolio />
       </Section>
 
-      <Section id="potfolio" title="How a POTFolio works">
+      <Section id="potfolio" title="How a POTfolio works">
         <HowAPotWorks compact />
         <div className="grid gap-3 sm:grid-cols-2">
           <Point title="Deposit">
-            Deposit USDC with one approval. The program values the basket at current prices, mints your tokens at that value, then buys the
+            Deposits are in USDC only, with one approval. The program values the basket at current prices, mints your tokens at that value, then buys the
             basket leg by leg with your cash. On devnet this is test USDC.
           </Point>
           <Point title="Mint">
@@ -126,7 +125,7 @@ export default function DocsPage() {
           </Point>
           <Point title="Exit any time">
             Redeem for your share of every asset in kind: this needs no price, no keeper and no permission, and it cannot be paused. Or
-            exit to USDC or SOL: the assets are sold in the same transaction and the program checks you received at least a minimum.
+            exit to USDC: the assets are sold in the same transaction and the program checks you received at least a minimum.
           </Point>
           <Point title="No withdraw instruction">
             The Pot is an address owned by the program, with no private key. The program can mint, redeem and let keepers swap inside
@@ -168,7 +167,7 @@ export default function DocsPage() {
           the plant is the market cap of the Pot. Its condition (rising, healthy, frozen, wilting) is what that market cap did lately.
         </p>
         <p>
-          Each narrative also exists as a POTFolio on devnet, so it can be held as one token. Those baskets hold test tokens priced by the
+          Each narrative also exists as a POTfolio on devnet, so it can be held as one token. Those baskets hold test tokens priced by the
           CoinGecko PriceFeed oracle. A token whose price cannot be confirmed by a second source is left out of the basket.
         </p>
         <p className="text-sm">{ATTRIBUTION}. {GARDEN_DISCLAIMER}</p>
@@ -183,9 +182,9 @@ export default function DocsPage() {
         <ol className="grid gap-3 sm:grid-cols-2">
           {ROADMAP.map((r) => (
             <li key={r.t} className="rounded-3xl border border-pot-border bg-pot-card p-5">
-              <span className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.12em] ${r.state === 'Live' ? 'border-pot-green text-pot-green' : r.state === 'Devnet' ? 'border-pot-accent text-pot-accent' : 'border-pot-border text-pot-muted'}`}>{r.state}</span>
+              <span className={`rounded-full border px-2.5 py-0.5 font-mono text-xs uppercase tracking-[0.12em] ${r.state === 'Live' ? 'border-pot-green text-pot-green' : r.state === 'Devnet' ? 'border-pot-accent text-pot-accent' : 'border-pot-border text-pot-muted'}`}>{r.state}</span>
               <h3 className="mt-3 font-semibold text-white">{r.t}</h3>
-              <p className="mt-1 text-[15px] leading-relaxed text-pot-muted">{r.b}</p>
+              <p className="mt-1 text-base leading-relaxed text-pot-muted">{r.b}</p>
             </li>
           ))}
         </ol>
@@ -206,7 +205,7 @@ export default function DocsPage() {
 
       <Section id="risks" title="Risks and disclaimers">
         <ul className="list-disc space-y-2 pl-5">
-          <li><span className="text-white">POTFolios are on devnet.</span> They run on test tokens with no value. The POTFolio program has not had an external audit and does not take real deposits.</li>
+          <li><span className="text-white">POTfolios are on devnet.</span> They run on test tokens with no value. The POTfolio program has not had an external audit and does not take real deposits.</li>
           <li><span className="text-white">BAG is an unaudited beta</span> on mainnet, with a limit per buy. It routes swaps and holds nothing.</li>
           <li><span className="text-white">Not investment advice.</span> Nothing on this site is a recommendation about any asset. Garden conditions and sizes describe past market data, not the future.</li>
           <li><span className="text-white">No yield is promised.</span> A basket follows the prices of what is inside it. You can lose some or all of what you put in.</li>
@@ -229,8 +228,8 @@ export default function DocsPage() {
           <div>
             <h3 className="font-display text-lg font-semibold text-white">Product</h3>
             <p className="mt-1">
-              A POTFolio is a basket with fixed weights and one index token. Depositing mints the token at the basket&apos;s current value.
-              Holding the token is holding the basket. Exiting burns the token for the assets, or for USDC or SOL, in the same transaction.
+              A POTfolio is a basket with fixed weights and one index token. Depositing mints the token at the basket&apos;s current value.
+              Holding the token is holding the basket. Exiting burns the token for the assets or for USDC, in the same transaction.
               BAG is the simpler first step, live on mainnet: one buy that puts the assets straight into your wallet. The Solana Garden is the
               analytics layer: it shows which narratives are growing, and each one can become a basket.
             </p>
@@ -263,8 +262,8 @@ export default function DocsPage() {
           <div>
             <h3 className="font-display text-lg font-semibold text-white">Roadmap</h3>
             <p className="mt-1">
-              Live: BAG on mainnet. On devnet: POTFolio v2 with the CoinGecko PriceFeed oracle and the Garden baskets. Next: an external audit,
-              then mainnet with one capped flagship POTFolio; tokenized stocks through Token-2022; an AI autopilot that acts only inside on-chain limits.
+              Live: BAG on mainnet. On devnet: POTfolio v2 with the CoinGecko PriceFeed oracle and the Garden baskets. Next: an external audit,
+              then mainnet with one capped flagship POTfolio; tokenized stocks through Token-2022; an AI autopilot that acts only inside on-chain limits.
             </p>
           </div>
           <p className="text-sm">{ATTRIBUTION}. Not investment advice. No yield is promised.</p>
@@ -284,9 +283,11 @@ export default function DocsPage() {
 
       <section className="mt-16 rounded-[28px] bg-pot-accent p-8 text-[#1A120C] sm:p-10">
         <h2 className="font-display text-3xl font-semibold leading-tight">Questions the docs do not answer?</h2>
-        <p className="mt-3 max-w-[34em] text-base opacity-90">Ask in public on X. Every answer becomes a docs page.</p>
+        <p className="mt-3 max-w-[34em] text-base">Ask in public on X. Every answer becomes a docs page.</p>
         <a href="https://x.com/PotBot_sol" target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:bg-[#1A120C]/10">Ask @PotBot_sol</a>
       </section>
+        </div>
+      </div>
     </div>
   )
 }

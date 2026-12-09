@@ -3,8 +3,6 @@ import Link from 'next/link'
 import { PageHeader } from '@/components/PageHeader'
 import { PortfolioTabs } from '@/components/pot-index/PortfolioTabs'
 import { SolanaGarden } from '@/components/garden/SolanaGarden'
-import { GardenHero } from '@/components/garden/Plant'
-import { heroForSeason } from '@/lib/garden/garden-art'
 import { getGarden } from '@/lib/garden/garden.server'
 import type { GardenSnapshot } from '@/lib/garden/types'
 
@@ -28,15 +26,14 @@ export default async function GardenPage() {
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <PortfolioTabs active="garden" />
       <PageHeader
-        eyebrow="Portfolios · Solana Garden"
+        eyebrow="POTfolios · Solana Garden"
         title="Which Solana narratives are blooming?"
-        lede="Every narrative is a Pot of its top Solana tokens, drawn as a plant. The bigger the plant, the bigger the market cap. Its condition shows what that market cap did lately."
+        lede="Every Solana sector is a Pot of its top tokens, drawn as a plant: size is market cap, condition is what it did lately. The table says why."
       />
       <p className="-mt-4 mb-6 text-sm text-pot-muted">
         Built for the CoinGecko × Superteam Long Tail hackathon.{' '}
         <Link href="/long-tail#garden" className="text-pot-accent underline">How every plant is decided</Link>
       </p>
-      <GardenHero path={heroForSeason(garden?.climate?.solana.season)} alt="Pots on a wooden shelf: the plants of the Solana Garden" priority wide className="mb-6" />
       <SolanaGarden garden={garden} error={error} />
     </div>
   )

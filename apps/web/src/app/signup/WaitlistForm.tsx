@@ -51,7 +51,7 @@ export default function WaitlistForm() {
         </h2>
         <p className="mt-2 text-[15px] text-pot-muted">We write when mainnet opens. No spam.</p>
         <div className="mt-6">
-          <Link href="/portfolios" className="btn-primary">Explore POTFolios</Link>
+          <Link href="/portfolios" className="btn-primary">Explore POTfolios</Link>
         </div>
       </div>
     )

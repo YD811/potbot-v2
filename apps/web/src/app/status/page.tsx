@@ -10,14 +10,14 @@ export const metadata: Metadata = {
 
 const LIVE: { name: string; note: string }[] = [
   { name: 'Program pot_index', note: 'Deployed and verifiable. Create, deposit, redeem for assets, redeem for USDC, bounded rebalance.' },
-  { name: 'Five showcase POTFolios', note: 'Real Pyth prices, test tokens. Keeper running.' },
+  { name: 'Five showcase POTfolios', note: 'Real Pyth prices, test tokens. Keeper running.' },
   { name: 'Web app', note: 'Explore, create, deposit, redeem, dashboard, referral links.' },
-  { name: 'MCP for AI agents', note: 'Every POTFolio readable and actionable over MCP.' },
-  { name: 'Test USDC faucet', note: 'Get test USDC from any POTFolio page.' },
+  { name: 'MCP for AI agents', note: 'Every POTfolio readable and actionable over MCP.' },
+  { name: 'Test USDC faucet', note: 'Get test USDC from any POTfolio page.' },
 ]
 
 const NOT_YET: { name: string; note: string }[] = [
-  { name: 'Mainnet', note: 'Opens after the external audit, with a multisig and a capped flagship POTFolio.' },
+  { name: 'Mainnet', note: 'Opens after the external audit, with a multisig and a capped flagship POTfolio.' },
   { name: 'External audit', note: 'Three reviews done, one independent. The audit of the final program is next.' },
   { name: 'Jupiter swaps', note: 'Exits to USDC and rebalancing route through Jupiter on mainnet. Not available on devnet.' },
   { name: 'Vaults', note: 'The previous product. Interface being reworked.' },
@@ -89,7 +89,7 @@ export default function StatusPage() {
       </Section>
 
       <div className="mt-14 flex flex-wrap gap-3">
-        <Link href="/portfolios" className="btn-primary">Explore POTFolios</Link>
+        <Link href="/portfolios" className="btn-primary">Explore POTfolios</Link>
         <Link href="/mainnet" className="btn-secondary">Security</Link>
       </div>
     </div>

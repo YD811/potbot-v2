@@ -203,12 +203,9 @@ test('art: every sector has a species, and neighbouring beds never share one', (
   const ids = POTS.map(p => p.id)
   assert.deepEqual(Object.keys(SECTOR_SPECIES).sort(), [...ids].sort())
   const sp = ids.map(speciesForSector)
-  assert.deepEqual([speciesForSector('memes'), speciesForSector('ai'), speciesForSector('gaming'), speciesForSector('defi')], ['hibiscus', 'plumbago', 'azalea', null])
-  // In a row, and one above the other in the two-column grid.
-  for (const step of [1, 2]) for (let i = 0; i + step < sp.length; i++) assert.notEqual(sp[i], sp[i + step], `${ids[i]} and ${ids[i + step]}`)
-  // Four columns: the one allowed pair is AI above Payments (Payments is an empty pot until it has data).
-  const clash = ids.filter((_, i) => i + 4 < sp.length && sp[i] === sp[i + 4])
-  assert.deepEqual(clash, ['ai'])
+  assert.deepEqual([speciesForSector('memes'), speciesForSector('ai'), speciesForSector('depin'), speciesForSector('rwa')], ['hibiscus', 'plumbago', 'azalea', null])
+  // In a row, and one above the other in the one, two and three column grids.
+  for (const step of [1, 2, 3]) for (let i = 0; i + step < sp.length; i++) assert.notEqual(sp[i], sp[i + step], `${ids[i]} and ${ids[i + step]}`)
 })
 
 test('art: mood and season art', () => {
@@ -364,4 +361,22 @@ test('sector to legs: the link opens the create form with the same legs', () => 
   assert.equal(p.name, 'DeFi Garden')
   assert.deepEqual(p.legs, [{ symbol: 'JUP', weight: 75 }, { symbol: 'PYTH', weight: 25 }])
   assert.equal(p.total, 100)
+})
+
+test('potInsight: names the token that moved the Pot most, in the direction of the move', async () => {
+  const { potInsight } = await import('./insight')
+  const t = (symbol: string, mcap: number, c7: number | null) => ({ id: symbol.toLowerCase(), symbol, name: symbol, image: null, priceUsd: 1, marketCapUsd: mcap, volume24hUsd: mcap / 20, change7d: c7, change14d: null })
+  const down = potInsight({ status: 'ok', change7d: -0.12, members: [t('AAA', 400, -0.2), t('BBB', 300, -0.1), t('CCC', 300, 0.05)] })
+  assert.equal(down.driver?.symbol, 'AAA')
+  assert.deepEqual(down.breadth, { up: 1, total: 3 })
+  assert.equal(down.best?.symbol, 'CCC')
+  assert.match(down.text, /AAA -20\.0% moved it most/)
+  assert.match(down.text, /best CCC \+5\.0%/)
+  assert.ok(down.turnover24h !== null && Math.abs(down.turnover24h - 0.05) < 1e-9)
+  const up = potInsight({ status: 'ok', change7d: 0.1, members: [t('AAA', 500, 0.2), t('BBB', 500, -0.05)] })
+  assert.equal(up.driver?.symbol, 'AAA')
+  assert.match(up.text, /worst BBB -5\.0%/)
+  const empty = potInsight({ status: 'nodata', change7d: null, members: [] })
+  assert.equal(empty.driver, null)
+  assert.match(empty.text, /Not enough/)
 })

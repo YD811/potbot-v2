@@ -10,13 +10,13 @@ const ROWS: [string, string, string][] = [
   ['Use it elsewhere', 'Each asset is a normal token', 'One token to send, trade or use as collateral'],
 ]
 
-/** BAG (live router) vs POTFolio (index token, demo): the same idea at two stages. */
+/** BAG (live router) vs POTfolio (index token, demo): the same idea at two stages. */
 export function BagVsPotfolio() {
   return (
     <section id="bag-vs-potfolio" className="scroll-mt-24">
-      <h2 className="font-display text-2xl font-semibold text-white sm:text-3xl">BAG and POTFolio: one idea, two stages</h2>
+      <h2 className="font-display text-2xl font-semibold text-white sm:text-3xl">BAG and POTfolio: one idea, two stages</h2>
       <p className="mt-3 max-w-[44em] text-pot-muted">
-        Both let you hold a basket instead of picking assets one by one. A BAG is the simple version that works today. A POTFolio wraps the same basket into a single token, and waits for its audit.
+        Both let you hold a basket instead of picking assets one by one. A BAG is the simple version that works today. A POTfolio wraps the same basket into a single token, and waits for its audit.
       </p>
       <div className="mt-5 overflow-x-auto rounded-2xl border border-pot-border">
         <table className="w-full min-w-[640px] text-sm">
@@ -24,7 +24,7 @@ export function BagVsPotfolio() {
             <tr className="border-b border-pot-border bg-pot-card text-left">
               <th className="w-[22%] px-4 py-3 font-mono text-xs font-normal uppercase tracking-[0.12em] text-pot-muted" />
               <th className="px-4 py-3 font-semibold text-pot-green">BAG <span className="ml-1 rounded-full border border-pot-green px-1.5 py-0.5 font-mono text-[9px] uppercase">live</span></th>
-              <th className="px-4 py-3 font-semibold text-white">POTFolio <span className="ml-1 rounded-full border border-pot-border px-1.5 py-0.5 font-mono text-[9px] uppercase text-pot-muted">demo</span></th>
+              <th className="px-4 py-3 font-semibold text-white">POTfolio <span className="ml-1 rounded-full border border-pot-border px-1.5 py-0.5 font-mono text-[9px] uppercase text-pot-muted">demo</span></th>
             </tr>
           </thead>
           <tbody>
@@ -40,7 +40,7 @@ export function BagVsPotfolio() {
       </div>
       <div className="mt-5 flex flex-wrap gap-3">
         <Link href="/bag" className="btn-primary px-5 py-2.5 text-sm">Open BAG</Link>
-        <Link href="/portfolios" className="btn-secondary px-5 py-2.5 text-sm">See the POTFolio demo</Link>
+        <Link href="/portfolios" className="btn-secondary px-5 py-2.5 text-sm">See the POTfolio demo</Link>
       </div>
     </section>
   )

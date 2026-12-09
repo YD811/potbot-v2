@@ -126,7 +126,7 @@ function Kpi({ label, value, sub, cls }: { label: string; value: string; sub?: s
 }
 
 /**
- * Full analytics for one POTFolio: how the basket moved and which asset drove it (CoinGecko
+ * Full analytics for one POTfolio: how the basket moved and which asset drove it (CoinGecko
  * history), market data for every asset inside (CoinGecko), and the connected wallet's position
  * from its own on-chain deposits and exits.
  */

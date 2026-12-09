@@ -13,7 +13,7 @@ export function ProtocolStats({ pots }: { pots: PotView[] }) {
   const rows = stats.data ? Object.values(stats.data) : null
   const fmt = (n: number) => `$${n.toLocaleString(undefined, { maximumFractionDigits: 0 })}`
   const items = [
-    { label: 'POTFolios', value: String(pots.length) },
+    { label: 'POTfolios', value: String(pots.length) },
     { label: 'Total value', value: rows ? fmt(rows.reduce((a, r) => a + r.navUsd, 0)) : '—' },
     { label: 'Holders', value: rows ? String(rows.reduce((a, r) => a + r.holders, 0)) : '—' },
   ]
