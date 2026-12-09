@@ -1,15 +1,15 @@
 {
   "cluster": "devnet",
-  "programId": "7bULMGNu443EVE48Cmfp42rvAaW2CJbKLv8fsPZBSRsV",
+  "programId": "GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK",
   "usdcMint": "AYLYmXfkfveAAU3gZwjHqFXePi459yumVw4NYJhHVjeN",
-  "treasury": "JHV4qhTEhEKMkugYXuPURzwunYBiCUVji9ZrRiA5rvG",
-  "flagship": "Pot6gaQTW8NeMckGDWg4MRGvMaq5QNYimj1xRwQKVka",
+  "treasury": "64gamndr5uTxFEkYCgG1dZytp2VdKp1mzurVA3Yf9Hq6",
+  "flagship": "G6dcFEh8iiEffxh5YsbA6HhQEcf6JzC8N9dMbFSVChFx",
   "pots": {
-    "SBC": "Pot6gaQTW8NeMckGDWg4MRGvMaq5QNYimj1xRwQKVka",
-    "SOLN": "PotzuWSUkEkJg4u8dSTPG9dZVmdydPoiuD5W3TWGDYH",
-    "MJR5": "PotdDQXTGbL1x3ZyKXJY4ktZkR26idc8fk7kAwtd7yy",
-    "WSTS": "Potqvh3mnU3TfiKRqQg93D6xTqA24NFpFape2Wf4TBP",
-    "DGSL": "PotaoNkiqtR4m9g5v63veF9X1NrbNEH6i6LERtR7NPf"
+    "SBC": "G6dcFEh8iiEffxh5YsbA6HhQEcf6JzC8N9dMbFSVChFx",
+    "SOLN": "9mLDusLKFEvPXSqG9iJG9NRRn4a6veMicuCcuriApS1L",
+    "MJR5": "8RDgtAZjXZDkcjjUXqhc2rymtT2ZhYAr4h3ScsaiFhks",
+    "WSTS": "GrQCs7ZvMW2CoB9DsPqrPLaqyip7sM8qrSYFRN8rD9jw",
+    "DGSL": "H87srP61du8F2cBs4aD2HUHTeyVgLqNMbCNKCkjg8Bgt"
   },
   "assets": {
     "SOL": {
