@@ -1,3 +1,4 @@
+import { SEASON_NAME } from '@/lib/garden/config'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { ImageResponse } from 'next/og'
@@ -27,8 +28,11 @@ export default async function OgImage() {
       .catch(() => null)
 
   let pots: GardenPot[] = []
+  let season: string | null = null
   try {
-    pots = (await getGarden()).pots
+    const garden = await getGarden()
+    pots = garden.pots
+    season = garden.climate ? SEASON_NAME[garden.climate.solana.season] : null
   } catch {
     pots = []
   }
@@ -42,7 +46,7 @@ export default async function OgImage() {
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: '#14120F', padding: '48px 56px', fontFamily: 'Georgia, serif' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span style={{ fontSize: 20, letterSpacing: 4, color: '#E07A4F', fontFamily: 'monospace' }}>SOLANA GARDEN · THIS WEEK</span>
+            <span style={{ fontSize: 20, letterSpacing: 4, color: '#E07A4F', fontFamily: 'monospace' }}>{season ? `SOLANA GARDEN · SOLANA SEASON: ${season.toUpperCase()}` : 'SOLANA GARDEN · THIS WEEK'}</span>
             <span style={{ marginTop: 10, fontSize: 56, fontWeight: 600, color: '#F2ECE0', letterSpacing: -1 }}>Which Solana narratives are blooming?</span>
           </div>
         </div>

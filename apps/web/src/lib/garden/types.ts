@@ -1,4 +1,4 @@
-import type { Condition, StageId } from './config'
+import type { Condition, Season, StageId } from './config'
 
 export type GardenToken = {
   id: string
@@ -12,6 +12,16 @@ export type GardenToken = {
   change24h?: number | null
   change7d: number | null
   change14d: number | null
+  /** Absent in snapshots recorded before seasons existed. */
+  change30d?: number | null
+}
+
+export type GardenClimate = {
+  /** The whole crypto market. Trend and momentum are null when the history call is unavailable. */
+  market: { season: Season | null; trend30d: number | null; momentum7d: number | null; fearGreed: { value: number; sentiment: string } | null }
+  /** Every Solana-native token the garden loaded, each counted once. */
+  solana: { season: Season; trend30d: number; momentum7d: number; breadth: { up: number; total: number } }
+  sectors: Record<string, { season: Season | null; trend30d: number | null; momentum7d: number | null; vsSolana: 'ahead' | 'with' | 'behind' | null }>
 }
 
 export type GardenPot = {
@@ -59,4 +69,6 @@ export type GardenSnapshot = {
   treasury: GardenTreasury | null
   note: string[]
   warnings: string[]
+  /** Absent in snapshots recorded before seasons existed. */
+  climate?: GardenClimate | null
 }

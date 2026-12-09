@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ATTRIBUTION, GARDEN_DISCLAIMER, POTS, RULES, STAGES, type Condition } from '@/lib/garden/config'
+import { ATTRIBUTION, GARDEN_DISCLAIMER, POTS, RULES, SEASON_RULES, STAGES, type Condition } from '@/lib/garden/config'
 import { POT_INDEX_SETTINGS } from '@/lib/pot-index/registry'
 import { getGarden } from '@/lib/garden/garden.server'
 import { usdCompact, utc } from '@/components/long-tail/format'
@@ -25,11 +25,12 @@ const CONDITIONS: { id: Condition; name: string; rule: string; means: string }[]
 
 const CALLS: { endpoint: string; drives: string }[] = [
   { endpoint: '/coins/categories/list', drives: 'Finds the CoinGecko category behind each narrative Pot.' },
-  { endpoint: '/coins/markets?category=solana-ecosystem (top 1,000, 7d sparkline, 7d and 14d change)', drives: 'Market cap, volume, 7d and 14d change and the daily series for every Solana token.' },
+  { endpoint: '/coins/markets?category=solana-ecosystem (top 1,000, 7d sparkline, 7d, 14d and 30d change)', drives: 'Market cap, volume, 7d, 14d and 30d change and the daily series for every Solana token.' },
   { endpoint: '/coins/markets?category=<narrative>', drives: 'Which tokens belong to each Pot.' },
   { endpoint: '/coins/markets?category=stablecoins', drives: 'Stablecoins are removed from every Pot, so a dollar never looks like growth.' },
   { endpoint: '/coins/list?include_platform=true', drives: 'Keeps only Solana-native tokens: CoinGecko must list Solana as the primary platform.' },
   { endpoint: '/companies/public_treasury/solana', drives: 'The Treasury Pot: SOL held by public companies.' },
+  { endpoint: '/global and /global/market_cap_chart (31 days)', drives: 'Climate: Fear & Greed and the season of the whole crypto market. Seasons of Solana and of each sector come from the 30d and 7d change of the market rows above.' },
   { endpoint: 'Onchain: /networks/solana/tokens/{mint}, /pools, /info', drives: 'Portfolio Lab: pools, liquidity flags, mint and freeze authority, holders.' },
 ]
 
@@ -204,6 +205,7 @@ export default async function LongTailPage() {
           <li><span className="text-pot-ink">Solana-native only:</span> bridged copies of other chains&apos; tokens are left out, so the Garden measures Solana, not Ethereum giants with a Solana address.</li>
           <li><span className="text-pot-ink">No single giant:</span> in the 7d and 14d change, no token weighs more than {RULES.tokenWeightCap * 100}% of its Pot.</li>
           <li><span className="text-pot-ink">Daily series:</span> each Pot&apos;s market cap for the last 7 days is rebuilt from the 7-day price sparkline of every member; the size rules run on it.</li>
+          <li><span className="text-pot-ink">Seasons:</span> the month against the week. Up over {SEASON_RULES.trendDays} days is summer, or autumn once the week turns down {SEASON_RULES.momentumTurn * 100}% or more; down over {SEASON_RULES.trendDays} days is winter, or spring once the week turns up {SEASON_RULES.momentumTurn * 100}% or more. Shown for the whole market, for Solana and for each sector. A season describes past prices, it is not a forecast.</li>
           <li><span className="text-pot-ink">Weekly note:</span> one paragraph written only from these numbers: who leads, who is weakest, what froze or wilted.</li>
           <li><span className="text-pot-ink">Treasury Pot:</span> SOL held by public companies, sized by its USD value.</li>
         </ul>
@@ -220,7 +222,7 @@ export default async function LongTailPage() {
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-sm">About 16 calls rebuild the whole Garden; the result is cached for 30 minutes. The API key stays on the server.</p>
+        <p className="mt-3 text-sm">About 18 calls rebuild the whole Garden; the result is cached for 30 minutes. The API key stays on the server.</p>
       </Section>
 
       <Section title="How Solana is used">
