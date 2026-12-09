@@ -5,6 +5,7 @@
  *   npm run pot-index:flow -- exit all|<shares> [indexMint]
  *   npm run pot-index:flow -- mint-usdc <wallet> [amount]      (admin only: mint test USDC)
  *   npm run pot-index:flow -- status [indexMint]
+ *   npm run pot-index:flow -- create "<name>" <SYMBOL> SOL:50,BTC:30,ETH:20   (same builders as /portfolios/new)
  *
  * Wallet: $POT_INDEX_WALLET_KEYPAIR (default ~/.config/solana/id.json).
  * Prices: PRICE_ORACLE=coingecko (default): CoinGecko, written on-chain with `update_price` at the
@@ -21,7 +22,7 @@ import { Connection, Keypair, PublicKey, Transaction, TransactionMessage, Versio
 import { createMintToInstruction, createTransferCheckedInstruction, getAssociatedTokenAddressSync, getOrCreateAssociatedTokenAccount, mintTo } from '@solana/spl-token'
 import idl from '../src/lib/pot-index/idl.json'
 import registry from '../src/lib/pot-index/assets.devnet.json'
-import { buildDeposit, buildExit, buildExitUsdcPair, buildRebalancePair, CASH_LEG, fetchPot, fetchPotBalances, navUsd } from '../src/lib/pot-index/client'
+import { buildCreatePot, buildSetIndexMetadata, buildDeposit, buildExit, buildExitUsdcPair, buildRebalancePair, CASH_LEG, fetchPot, fetchPotBalances, navUsd } from '../src/lib/pot-index/client'
 import { buildPythSession, buildWithPythUpdates, fetchHermesPrices } from '../src/lib/pot-index/pyth-post'
 import { fetchOraclePrices, PRICE_ORACLE, priceFeedPda, scriptOracleSigner, withPriceWrites } from '../src/lib/pot-index/coingecko-oracle.server'
 
@@ -54,6 +55,26 @@ async function main() {
     const acc = await getOrCreateAssociatedTokenAccount(connection, kp, USDC, to)
     const sig = await mintTo(connection, kp, USDC, acc.address, kp, amount)
     console.log(`minted ${Number(amount) / 1e6} tUSDC to ${to.toBase58()}`, explorer(sig))
+    return
+  }
+
+  if (cmd === 'create') {
+    // The same instructions the create page sends: create_pot, add_leg x n, finalize_pot, then metadata.
+    const [name, symbol, legSpec] = positional
+    const legs = (legSpec ?? '').split(',').map((part) => {
+      const [sym, w] = part.split(':')
+      const asset = (registry.assets as Record<string, { mint: string }>)[sym]
+      if (!asset) throw new Error(`unknown asset ${sym}`)
+      return { mint: new PublicKey(asset.mint), weightBps: Number(w) * 100 }
+    })
+    if (!name || !symbol || legs.length < 2 || legs.length > 3) throw new Error('usage: create "<name>" <SYMBOL> A:50,B:30,C:20 (2 or 3 legs)')
+    const { indexMint, instructions } = await buildCreatePot(program, kp.publicKey, USDC, { name, symbol, legs, depositCapUsd: 0, slippageBps: 50, maxTradeBps: 1000 })
+    const sig = await sendAndConfirmTransaction(connection, new Transaction().add(...instructions), [kp, indexMint], { commitment: 'confirmed' })
+    console.log('create', explorer(sig))
+    const metaUri = `${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://potbot.fun'}/api/pot-index/meta/${indexMint.publicKey.toBase58()}`
+    const metaSig = await sendAndConfirmTransaction(connection, new Transaction().add(await buildSetIndexMetadata(program, kp.publicKey, indexMint.publicKey, metaUri)), [kp], { commitment: 'confirmed' })
+    console.log('metadata', explorer(metaSig))
+    console.log('index mint', indexMint.publicKey.toBase58())
     return
   }
 

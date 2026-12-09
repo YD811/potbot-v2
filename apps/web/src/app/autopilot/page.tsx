@@ -293,7 +293,7 @@ export default function AutopilotPage() {
               {allowance && <span className="font-mono text-xs text-pot-muted">USDC balance {allowance.balanceUsdc} · allowance {allowance.amountUsdc}</span>}
             </div>
             {!owner && <p className="mt-3 text-sm text-pot-muted">Connect a wallet to see your rules.</p>}
-            {owner && !strats.length && <p className="mt-3 text-sm text-pot-muted">No rules yet. Need devnet USDC? Use the faucet on any <Link className="underline" href="/portfolios">POTFolio page</Link>.</p>}
+            {owner && !strats.length && <p className="mt-3 text-sm text-pot-muted">No rules yet. Need devnet USDC? Use the faucet on any <Link className="underline" href="/portfolios">POTfolio page</Link>.</p>}
             <div className="mt-4 space-y-4">
               {strats.map((s) => (
                 <div key={s.id} className="rounded-xl border border-pot-border bg-pot-dark p-4">

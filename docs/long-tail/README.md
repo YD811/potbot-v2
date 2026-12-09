@@ -4,7 +4,7 @@ CoinGecko × Superteam Long Tail Hackathon, track **Analytics, Data & Media**.
 
 **Question it answers:** "Which Solana narratives are blooming right now, and which are drying up?" Each narrative (Memes, AI, DePIN, RWA, Gaming, Payments, LST, DeFi) is a Pot of its top Solana-native tokens, drawn as a plant. Size = the Pot's market cap. Condition = how it moved over 7 and 14 days. Anyone can read the state of a narrative from the picture, without a chart.
 
-Routes: `/garden` (the garden), `/long-tail` (how it works, for judges) · API: `/api/garden` (`?summary=1` for a short view)
+Routes: `/portfolios/garden` (the garden; `/garden` redirects), `/long-tail` (hub for judges) · API: `/api/garden` (`?summary=1` for a short view)
 
 Full spec of stages, conditions, Pot building and every CoinGecko call: **[garden.md](garden.md)**.
 

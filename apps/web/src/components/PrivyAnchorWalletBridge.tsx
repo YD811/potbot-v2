@@ -107,7 +107,7 @@ function AuthedBridge({ children }: { children: ReactNode }) {
         return out
       },
       payer: undefined as any,
-      // BAG always trades on mainnet, whatever cluster the POTFolio demo uses.
+      // BAG always trades on mainnet, whatever cluster the POTfolio demo uses.
       async signMainnetTransaction(tx: VersionedTransaction): Promise<VersionedTransaction> {
         const out = await privySign({ transaction: new Uint8Array(tx.serialize()), wallet: wallet!, chain: 'solana:mainnet' })
         return VersionedTransaction.deserialize(out.signedTransaction)

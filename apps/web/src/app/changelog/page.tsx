@@ -3,8 +3,8 @@ import Link from 'next/link'
 import { Reveal } from '@/components/v3/Reveal'
 
 export const metadata: Metadata = {
-  title: 'What changed: POTFolio v2',
-  description: 'POTFolio v1.2 (October 2026) next to v2 (December 2026): exit to SOL, tokenized stocks on Token-2022, claims for blocked assets.',
+  title: 'What changed: POTfolio v2',
+  description: 'POTfolio v1.2 (October 2026) next to v2 (December 2026): exit to SOL, tokenized stocks on Token-2022, claims for blocked assets.',
 }
 
 const V1 = 'https://explorer.solana.com/address/7bULMGNu443EVE48Cmfp42rvAaW2CJbKLv8fsPZBSRsV?cluster=devnet'
@@ -46,7 +46,7 @@ export default function ChangelogPage() {
       <header>
         <p className="v3-rise font-mono text-xs uppercase tracking-[0.14em] text-pot-accent">What changed</p>
         <h1 className="mt-3 font-display text-[44px] font-semibold leading-[1.02] tracking-[-0.03em] text-white sm:text-6xl">
-          <span className="v3-line"><span>POTFolio v1.2 to</span></span>
+          <span className="v3-line"><span>POTfolio v1.2 to</span></span>
           <span className="v3-line"><span className="italic text-pot-accent" style={{ animationDelay: '90ms' }}>v2.</span></span>
         </h1>
         <p className="v3-rise mt-6 max-w-[36em] text-lg text-pot-muted sm:text-xl" style={{ animationDelay: '200ms' }}>
@@ -112,8 +112,8 @@ export default function ChangelogPage() {
         <h2 className="font-display text-3xl font-semibold leading-tight">Try it on devnet.</h2>
         <p className="mt-3 max-w-[34em] text-base opacity-80">Build a basket, deposit test USDC, exit to the assets, USDC or SOL.</p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/portfolios/new" className="inline-flex rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:opacity-80">Build a POTFolio</Link>
-          <Link href="/portfolios" className="inline-flex rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:opacity-80">All POTFolios</Link>
+          <Link href="/portfolios/new" className="inline-flex rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:opacity-80">Build a POTfolio</Link>
+          <Link href="/portfolios" className="inline-flex rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:opacity-80">All POTfolios</Link>
           <a href="https://github.com/YD811/potbot-v2/tree/main/packages/pot-index" target="_blank" rel="noopener noreferrer" className="inline-flex rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:opacity-80">Source</a>
         </div>
       </Reveal>

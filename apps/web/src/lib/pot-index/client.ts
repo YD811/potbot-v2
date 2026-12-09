@@ -38,8 +38,8 @@ export const POT_SEED = Buffer.from('pot')
 export const CLAIM_SEED = Buffer.from('claim')
 export const CASH_LEG = 255
 
-export const ENTRY_FEE_BPS = 30
-export const EXIT_FEE_BPS = 50
+import { ENTRY_FEE_BPS, EXIT_FEE_BPS } from './fees'
+export { ENTRY_FEE_BPS, EXIT_FEE_BPS }
 /** Conversion fee on exit-to-USDC sales, to the protocol treasury. */
 export const CONVERSION_FEE_BPS = 10
 export const INDEX_DECIMALS = 6
@@ -53,7 +53,7 @@ export interface AssetInfo {
   decimals: number
   feedId: string // 0x-prefixed Pyth feed id
   logo?: string
-  category?: 'crypto' | 'solana' | 'stock' | 'meme'
+  category?: 'crypto' | 'solana' | 'stock' | 'meme' | 'garden'
 }
 
 export interface LegView {
@@ -233,6 +233,24 @@ export async function fetchConfig(connection: Connection) {
   return (program.account as any).config.fetchNullable(configPda())
 }
 
+/** Balances of many Pots with one `getMultipleAccounts` call per 100 accounts, keyed by Pot address. */
+export async function fetchPotsBalances(connection: Connection, pots: PotView[]) {
+  const keys = pots.flatMap((p) => [p.cashVault, ...p.legs.map((l) => l.vault), p.indexMint])
+  const infos: Awaited<ReturnType<Connection['getMultipleAccountsInfo']>> = []
+  for (let i = 0; i < keys.length; i += 100) infos.push(...(await connection.getMultipleAccountsInfo(keys.slice(i, i + 100))))
+  const tokenAmount = (data: Buffer | null) => (data ? Number(data.readBigUInt64LE(64)) : 0)
+  const out: Record<string, { cash: number; legs: number[]; supply: number }> = {}
+  let at = 0
+  for (const p of pots) {
+    const cash = tokenAmount(infos[at]?.data ?? null)
+    const legs = p.legs.map((_, i) => tokenAmount(infos[at + 1 + i]?.data ?? null))
+    const mintData = infos[at + 1 + p.legs.length]?.data
+    out[p.address.toBase58()] = { cash, legs, supply: mintData ? Number(mintData.readBigUInt64LE(36)) : 0 }
+    at += p.legs.length + 2
+  }
+  return out
+}
+
 /** Balances of every leg + cash + index supply, in base units. */
 export async function fetchPotBalances(connection: Connection, pot: PotView) {
   const keys = [pot.cashVault, ...pot.legs.map((l) => l.vault), pot.indexMint]
@@ -282,7 +300,7 @@ export async function buildCreatePot(
   args: CreatePotArgs,
   opts: { indexMint?: Keypair; onGrind?: (tries: number) => void } = {},
 ): Promise<{ indexMint: Keypair; instructions: TransactionInstruction[] }> {
-  // Vanity mint: every POTFolio token address starts with "Pot".
+  // Vanity mint: every POTfolio token address starts with "Pot".
   const indexMint = opts.indexMint ?? (await grindKeypair(INDEX_MINT_PREFIX, { onProgress: opts.onGrind }))
   const pot = potPda(indexMint.publicKey)
   const sum = args.legs.reduce((s, l) => s + l.weightBps, 0)

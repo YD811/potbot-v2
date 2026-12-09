@@ -1,5 +1,5 @@
 /**
- * Garden Pots as POTFolios on devnet: one index token per Solana Garden narrative.
+ * Garden Pots as POTfolios on devnet: one index token per Solana Garden narrative.
  *
  * Legs are the top 3 or 4 Solana-native tokens of each narrative, weights by market cap with no
  * token above 40%, taken from the recorded Garden snapshot of 2026-12-08 19:54 UTC (CoinGecko data).
@@ -27,7 +27,8 @@ export const GARDEN_DEVNET_ASSETS: Array<{ symbol: string; name: string; mint: s
   { symbol: 'INF8', name: 'Infinity Gaming', mint: 'J6MZ299GjaeEXMk7easK9NkpiRHKsmxnQDr2ZqiqVYUL', decimals: 9, expo: -10, coingeckoId: 'infinity-gaming' },
   { symbol: 'ZYLO', name: 'Zylo Ecosystem', mint: 'HnGCbLLonRzNRAFHqv5AbvZ4FixMkUQztE2egh4sAmqZ', decimals: 9, expo: -10, coingeckoId: 'zylo-ecosystem' },
   { symbol: 'MPLX', name: 'Metaplex', mint: 'METAewgxyPbgwsseH8T16a39CQ5VyVxZi9zXiDPY18m', decimals: 6, expo: -10, coingeckoId: 'metaplex' },
-  { symbol: 'GMT', name: 'GMT', mint: '7i5KKsX2weiTkry7jA4ZwSuXGhs5eJBEjY8vVxR4pfRx', decimals: 9, expo: -10, coingeckoId: 'stepn' },
+  // GMT (next by market cap) is left out: CoinGecko and Jupiter disagree on it by more than the oracle's 3% limit.
+  { symbol: 'IDLE', name: 'IdleMine', mint: 'BjcRmwm8e25RgjkyaFE56fc7bxRgGPw96JUkXRJFEroT', decimals: 9, expo: -10, coingeckoId: 'idlemine' },
   { symbol: 'BNSOL', name: 'Binance Staked SOL', mint: 'BNso1VUJnh4zcfpZa6986Ea66P6TCp59hvtNJ8b1X85', decimals: 9, expo: -8, coingeckoId: 'binance-staked-sol' },
   { symbol: 'JUPSOL', name: 'Jupiter Staked SOL', mint: 'jupSoLaHXQiZZTSfEWMTRRgpnyFm8f6sZdosWBjx93v', decimals: 9, expo: -8, coingeckoId: 'jupiter-staked-sol' },
   { symbol: 'MSOL', name: 'Marinade Staked SOL', mint: 'mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So', decimals: 9, expo: -8, coingeckoId: 'msol' },
@@ -36,13 +37,13 @@ export const GARDEN_DEVNET_ASSETS: Array<{ symbol: string; name: string; mint: s
   { symbol: 'RAY', name: 'Raydium', mint: '4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R', decimals: 6, expo: -8, coingeckoId: 'raydium' },
 ]
 
-/** One POTFolio per Garden narrative. `gardenId` links it to /garden/<id>. Weights in basis points. */
+/** One POTfolio per Garden narrative. `gardenId` links it to /garden/<id>. Weights in basis points. */
 export const GARDEN_DEVNET_POTS: Array<{ gardenId: string; name: string; symbol: string; legs: Array<[string, number]> }> = [
   { gardenId: 'memes', name: 'Garden · Memes', symbol: 'GMEMES', legs: [['TRUMP', 3150], ['PENGU', 2950], ['BONK', 2300], ['WIF', 1600]] },
   { gardenId: 'ai', name: 'Garden · AI', symbol: 'GAI', legs: [['ARC', 4000], ['CLAUDIA', 2550], ['PIPPIN', 1950], ['AVA', 1500]] },
   { gardenId: 'depin', name: 'Garden · DePIN', symbol: 'GDEPIN', legs: [['GRASS', 4000], ['ZBCN', 3950], ['HNT', 1150], ['BLESS', 900]] },
   { gardenId: 'rwa', name: 'Garden · RWA', symbol: 'GRWA', legs: [['ONYC', 4000], ['CARDS', 3200], ['CRCLX', 2800]] },
-  { gardenId: 'gaming', name: 'Garden · Gaming', symbol: 'GGAMING', legs: [['INF8', 4000], ['ZYLO', 2300], ['MPLX', 2150], ['GMT', 1550]] },
+  { gardenId: 'gaming', name: 'Garden · Gaming', symbol: 'GGAMING', legs: [['INF8', 4000], ['ZYLO', 2450], ['MPLX', 2300], ['IDLE', 1250]] },
   { gardenId: 'lst', name: 'Garden · Liquid staking', symbol: 'GLST', legs: [['JITOSOL', 3850], ['BNSOL', 3450], ['JUPSOL', 1850], ['MSOL', 850]] },
   { gardenId: 'defi', name: 'Garden · DeFi', symbol: 'GDEFI', legs: [['PUMP', 3500], ['JUP', 2750], ['JLP', 2400], ['RAY', 1350]] },
 ]
