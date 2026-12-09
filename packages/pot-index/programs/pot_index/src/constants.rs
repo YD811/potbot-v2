@@ -13,10 +13,24 @@ pub const ASSET_SEED: &[u8] = b"asset";
 pub const POT_SEED: &[u8] = b"pot";
 #[constant]
 pub const CLAIM_SEED: &[u8] = b"claim";
-/// Devnet-only price account (not in the mainnet build). PDA: ["devprice", feed_id].
-pub const DEV_PRICE_SEED: &[u8] = b"devprice";
-/// The mainnet build refuses every dev-oracle path.
-pub const DEV_ORACLE_ENABLED: bool = !cfg!(feature = "mainnet");
+/// Program-owned price account. PDA: ["price", feed_id].
+#[constant]
+pub const PRICE_SEED: &[u8] = b"price";
+/// `PriceFeed` accounts are written and read only outside the mainnet build: there a price signed
+/// by one key is not an acceptable oracle. Re-enabling it for mainnet is a deliberate code change.
+pub const PRICE_FEED_ENABLED: bool = !cfg!(feature = "mainnet");
+/// `PriceFeed.source`.
+pub const PRICE_SOURCE_COINGECKO: u8 = 1;
+/// `Config.oracle_conf_bps` at `init_config` / `migrate_config`: 0.5%.
+pub const DEFAULT_ORACLE_CONF_BPS: u16 = 50;
+/// `update_price` refuses a price that moved more than this against the one it replaces, while
+/// that one is younger than `ORACLE_MOVE_WINDOW_SECS`: a bad tick or a stolen key cannot reprice a
+/// Pot in one step.
+pub const MAX_ORACLE_MOVE_BPS: u64 = 1_500; // 15%
+pub const ORACLE_MOVE_WINDOW_SECS: i64 = 600; // 10 minutes
+/// Exponents `update_price` accepts (Pyth uses -8 for most feeds).
+pub const MIN_ORACLE_EXPO: i32 = -12;
+pub const MAX_ORACLE_EXPO: i32 = 0;
 
 /// `AssetConfig.flags`: issuer powers found on the mint at registration.
 pub const ASSET_FLAG_TOKEN_2022: u8 = 1 << 0;

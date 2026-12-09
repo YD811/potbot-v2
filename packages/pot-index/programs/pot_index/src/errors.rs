@@ -120,8 +120,16 @@ pub enum PotError {
     BadTokenProgram,
     #[msg("Issuer multiplier is not a positive finite number")]
     BadMultiplier,
-    #[msg("The devnet price oracle does not exist in this build")]
-    DevOracleDisabled, // 6059
+    #[msg("Program-owned price feeds do not exist in this build")]
+    PriceFeedDisabled, // 6059
     #[msg("Price account is for a different feed")]
-    FeedMismatch,
+    FeedMismatch, // 6060
+    #[msg("Price moved more than the oracle allows in one update")]
+    OracleMoveTooLarge,
+    #[msg("Oracle confidence must be between 1 bps and the 2% the program accepts")]
+    OracleConfOutOfRange,
+    #[msg("Price exponent is outside the supported range or differs from the feed's")]
+    BadOracleExpo,
+    #[msg("Publish time is in the future or older than the price being replaced")]
+    BadPublishTime,
 }

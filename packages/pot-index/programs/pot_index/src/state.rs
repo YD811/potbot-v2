@@ -21,6 +21,12 @@ pub struct Config {
     /// Last slot at which `pending_admin` may accept. Appended after `bump` so `migrate_config`
     /// can grow a v1.1 account in place: the old bytes stay where they are, the new field reads 0.
     pub pending_admin_expiry_slot: u64,
+    /// The only key `update_price` accepts as signer. The default key (nobody) until the admin
+    /// sets one with `set_oracle`. Appended with `oracle_conf_bps` for the same in-place growth.
+    pub oracle_authority: Pubkey,
+    /// Confidence band written with every `update_price`, in bps of the price: the market data
+    /// behind a `PriceFeed` publishes none.
+    pub oracle_conf_bps: u16,
 }
 
 /// Allowlisted asset. PDA: ["asset", mint].
@@ -119,20 +125,23 @@ pub struct LegClaim {
     pub bump: u8,
 }
 
-/// Devnet-only price for one feed, written by `authority` (the keeper) from public market data,
-/// so v2 runs on devnet without a paid Pyth key. Read by `oracle::read_price` with the same age,
-/// posting-slot and confidence checks as a Pyth update. The mainnet build never accepts it.
-/// PDA: ["devprice", feed_id].
+/// A price written by `Config.oracle_authority` from market data (CoinGecko), so pricing does not
+/// depend on a paid Pyth key. `oracle::read_price` reads it with the same feed, age, posting-slot
+/// and confidence checks as a Pyth update. The mainnet build never accepts it
+/// (`PRICE_FEED_ENABLED`). PDA: ["price", feed_id].
 #[account]
 #[derive(InitSpace)]
-pub struct DevPrice {
+pub struct PriceFeed {
+    /// The same 32-byte id `AssetConfig` and `Leg` carry: the asset's Pyth feed id where it has
+    /// one, else sha256("coingecko:" + CoinGecko id or Solana mint).
     pub feed_id: [u8; 32],
-    pub authority: Pubkey,
     /// Same encoding as Pyth: value = price * 10^expo.
     pub price: i64,
     pub conf: u64,
     pub expo: i32,
     pub publish_time: i64,
     pub posted_slot: u64,
+    /// `PRICE_SOURCE_*`: where the writer took the price from.
+    pub source: u8,
     pub bump: u8,
 }
