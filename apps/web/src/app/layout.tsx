@@ -84,14 +84,14 @@ const FOOTER_COLUMNS: { title: string; links: { label: string; href: string; ext
     title: 'Product',
     links: [
       { label: 'POTFolios', href: '/portfolios' },
-      { label: 'How it works', href: '/learn' },
+      { label: 'How it works', href: '/docs' },
       { label: 'FAQ', href: '/faq' },
     ],
   },
   {
     title: 'Project',
     links: [
-      { label: 'Roadmap', href: '/roadmap' },
+      { label: 'Roadmap', href: '/docs#roadmap' },
       { label: 'Careers', href: '/careers' },
       { label: 'Security', href: '/mainnet' },
       { label: 'Status', href: '/status' },

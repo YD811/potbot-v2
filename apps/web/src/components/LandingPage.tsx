@@ -680,7 +680,7 @@ export default function LandingPage() {
                 color: '#14F195',
                 rgb: '20,241,149',
                 text: 'A wallet owned by code, not by a person. It holds the basket, mints the token and lets every holder leave with their share. Nobody can withdraw.',
-                href: '/learn',
+                href: '/docs',
                 cta: 'How it works',
               },
               {

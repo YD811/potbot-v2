@@ -233,6 +233,24 @@ export async function fetchConfig(connection: Connection) {
   return (program.account as any).config.fetchNullable(configPda())
 }
 
+/** Balances of many Pots with one `getMultipleAccounts` call per 100 accounts, keyed by Pot address. */
+export async function fetchPotsBalances(connection: Connection, pots: PotView[]) {
+  const keys = pots.flatMap((p) => [p.cashVault, ...p.legs.map((l) => l.vault), p.indexMint])
+  const infos: Awaited<ReturnType<Connection['getMultipleAccountsInfo']>> = []
+  for (let i = 0; i < keys.length; i += 100) infos.push(...(await connection.getMultipleAccountsInfo(keys.slice(i, i + 100))))
+  const tokenAmount = (data: Buffer | null) => (data ? Number(data.readBigUInt64LE(64)) : 0)
+  const out: Record<string, { cash: number; legs: number[]; supply: number }> = {}
+  let at = 0
+  for (const p of pots) {
+    const cash = tokenAmount(infos[at]?.data ?? null)
+    const legs = p.legs.map((_, i) => tokenAmount(infos[at + 1 + i]?.data ?? null))
+    const mintData = infos[at + 1 + p.legs.length]?.data
+    out[p.address.toBase58()] = { cash, legs, supply: mintData ? Number(mintData.readBigUInt64LE(36)) : 0 }
+    at += p.legs.length + 2
+  }
+  return out
+}
+
 /** Balances of every leg + cash + index supply, in base units. */
 export async function fetchPotBalances(connection: Connection, pot: PotView) {
   const keys = [pot.cashVault, ...pot.legs.map((l) => l.vault), pot.indexMint]

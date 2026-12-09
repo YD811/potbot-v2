@@ -1,6 +1,6 @@
 import 'server-only'
 import { labMode, MarketDataError } from '@/lib/long-tail/coingecko.server'
-import { POTS, SOLANA_ECOSYSTEM_CATEGORY } from './config'
+import { EXCLUDED_TOKENS, POTS, SOLANA_ECOSYSTEM_CATEGORY } from './config'
 import { buildPots, buildTreasury, gardenNote, solanaNativeIds, type MarketRow, type TreasuryRaw } from './build'
 import { GARDEN_SNAPSHOT } from './snapshot'
 import type { GardenSnapshot } from './types'
@@ -81,7 +81,7 @@ export async function buildLiveGarden(fetchImpl: typeof fetch = fetch): Promise<
     }),
   ])
   const categoryIds = new Map<string, Set<string>>(catRows.map(([c, rows]) => [c, new Set(rows.map(r => r.id).filter((x): x is string => !!x))]))
-  const excluded = new Set<string>(['solana', 'wrapped-solana', ...stableRows.map(r => r.id).filter((x): x is string => !!x)])
+  const excluded = new Set<string>(['solana', 'wrapped-solana', ...EXCLUDED_TOKENS.map(t => t.id), ...stableRows.map(r => r.id).filter((x): x is string => !!x)])
 
   const pots = buildPots(solanaRows, categoryIds, resolved, excluded, coinList && coinList.size ? coinList : null)
   const solRow = solanaRows.find(r => r.id === 'solana')

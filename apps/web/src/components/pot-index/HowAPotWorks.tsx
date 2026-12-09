@@ -83,7 +83,7 @@ export function HowAPotWorks({ compact = false }: { compact?: boolean }) {
           <Link href={who === 'holders' ? '/portfolios' : '/portfolios/new'} className="btn-primary">
             {who === 'holders' ? 'See live POTFolios' : 'Create a POTFolio'}
           </Link>
-          <Link href="/learn" className="btn-secondary">Learn more</Link>
+          <Link href="/docs" className="btn-secondary">Learn more</Link>
         </div>
       )}
     </section>

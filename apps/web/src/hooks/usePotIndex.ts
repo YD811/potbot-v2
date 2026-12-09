@@ -18,6 +18,7 @@ import {
   fetchPot,
   fetchPotActivity,
   fetchPotBalances,
+  fetchPotsBalances,
   fetchWalletPosition,
   makePotIndexProgram,
   navUsd,
@@ -137,24 +138,28 @@ export function usePotActivity(pot: PotView | null | undefined) {
 export function usePotStats(pot: PotView | null | undefined) {
   const { connection } = useConnection()
   const prices = useAssetPrices()
-  return useQuery({
-    queryKey: ['pot-index', 'stats', pot?.address.toBase58(), prices.dataUpdatedAt],
-    enabled: !!pot && !!prices.data,
+  // The balance read does not depend on prices: a price refresh recomputes the numbers without an RPC call.
+  const balances = useQuery({
+    queryKey: ['pot-index', 'balances', pot?.address.toBase58()],
+    enabled: !!pot,
     placeholderData: keepPreviousData,
-    queryFn: async () => {
-      const bal = await fetchPotBalances(connection, pot!)
-      const nav = navUsd(pot!, bal, prices.data!)
-      const supply = bal.supply / 1e6
-      return {
-        ...bal,
-        navUsd: nav,
-        supply,
-        indexPrice: supply > 0 ? nav / supply : 1,
-        legsUsd: pot!.legs.map((l, i) => (bal.legs[i] / 10 ** l.decimals) * (prices.data![l.mint.toBase58()] ?? 0)),
-      }
-    },
+    queryFn: () => fetchPotBalances(connection, pot!),
     refetchInterval: 15_000,
   })
+  const data = useMemo(() => {
+    const bal = balances.data
+    if (!pot || !bal || !prices.data) return undefined
+    const nav = navUsd(pot, bal, prices.data)
+    const supply = bal.supply / 1e6
+    return {
+      ...bal,
+      navUsd: nav,
+      supply,
+      indexPrice: supply > 0 ? nav / supply : 1,
+      legsUsd: pot.legs.map((l, i) => (bal.legs[i] / 10 ** l.decimals) * (prices.data![l.mint.toBase58()] ?? 0)),
+    }
+  }, [pot, balances.data, prices.data])
+  return { data, isLoading: balances.isLoading || prices.isLoading, refetch: balances.refetch }
 }
 
 /** Per-Pot stats for the whole list in one query: TVL, price, performance since launch, holders. */
@@ -169,32 +174,51 @@ export function useAllPotStats(pots: PotView[] | undefined) {
   const { connection } = useConnection()
   const prices = useAssetPrices()
   const key = (pots ?? []).map((p) => p.address.toBase58()).join(',')
-  return useQuery({
-    queryKey: ['pot-index', 'list-stats', key, prices.dataUpdatedAt],
-    enabled: !!pots && pots.length > 0 && !!prices.data,
-    // The key changes with every price refresh; keep the last stats on screen so the list never collapses to zeros.
+  // Balances of every Pot in one RPC call. The key does not depend on prices: a price refresh
+  // recomputes the numbers below without touching the RPC.
+  const balances = useQuery({
+    queryKey: ['pot-index', 'list-balances', key],
+    enabled: !!pots && pots.length > 0,
     placeholderData: keepPreviousData,
-    staleTime: 20_000,
-    refetchInterval: 30_000,
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+    queryFn: () => fetchPotsBalances(connection, pots!),
+  })
+  // Holder counts change slowly and cost one call per Pot with a holder: read them rarely, and only for Pots with supply.
+  const funded = (pots ?? []).filter((p) => (balances.data?.[p.address.toBase58()]?.supply ?? 0) > 0)
+  const fundedKey = funded.map((p) => p.address.toBase58()).join(',')
+  const holders = useQuery({
+    queryKey: ['pot-index', 'list-holders', fundedKey],
+    enabled: funded.length > 0,
+    placeholderData: keepPreviousData,
+    staleTime: 5 * 60_000,
     queryFn: async () => {
-      const out: Record<string, PotListStats> = {}
-      for (const p of pots!) {
-        const bal = await fetchPotBalances(connection, p)
-        const nav = navUsd(p, bal, prices.data!)
-        const supply = bal.supply / 1e6
-        const indexPrice = supply > 0 ? nav / supply : 1
-        let holders = 0
+      const out: Record<string, number> = {}
+      for (const p of funded) {
         try {
           const largest = await connection.getTokenLargestAccounts(p.indexMint)
-          holders = largest.value.filter((a) => Number(a.amount) > 0).length
+          out[p.address.toBase58()] = largest.value.filter((a) => Number(a.amount) > 0).length
         } catch {
-          holders = 0
+          out[p.address.toBase58()] = 0
         }
-        out[p.address.toBase58()] = { navUsd: nav, supply, indexPrice, perf: indexPrice - 1, holders }
       }
       return out
     },
   })
+  const data = useMemo(() => {
+    if (!pots || !balances.data || !prices.data) return undefined
+    const out: Record<string, PotListStats> = {}
+    for (const p of pots) {
+      const bal = balances.data[p.address.toBase58()]
+      if (!bal) continue
+      const nav = navUsd(p, bal, prices.data)
+      const supply = bal.supply / 1e6
+      const indexPrice = supply > 0 ? nav / supply : 1
+      out[p.address.toBase58()] = { navUsd: nav, supply, indexPrice, perf: indexPrice - 1, holders: holders.data?.[p.address.toBase58()] ?? 0 }
+    }
+    return out
+  }, [pots, balances.data, prices.data, holders.data])
+  return { data, isLoading: balances.isLoading || prices.isLoading }
 }
 
 export function useMyIndexBalance(pot: PotView | null | undefined) {

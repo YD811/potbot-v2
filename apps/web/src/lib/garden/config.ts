@@ -72,6 +72,15 @@ export const TREASURY_POT = {
   blurb: 'SOL held by public companies (CoinGecko public treasury data).',
 }
 
+/**
+ * Tokens left out of every Pot, in the Garden view and in the devnet POTFolios alike.
+ * Rule: the price oracle's two sources (CoinGecko and Jupiter) disagree on the token by more than 3%,
+ * so its price cannot be signed and a basket could not hold it. Remove an entry once the sources agree again.
+ */
+export const EXCLUDED_TOKENS: { id: string; symbol: string; reason: string; since: string }[] = [
+  { id: 'stepn', symbol: 'GMT', reason: 'CoinGecko and Jupiter prices 3.7% to 5.3% apart (limit 3%)', since: '2026-12-09' },
+]
+
 export const ATTRIBUTION = 'Data provided by CoinGecko'
 export const GARDEN_DISCLAIMER = 'Curated by category from CoinGecko data. Not investment advice.'
 /** A donut slice smaller than this joins "Other". */
