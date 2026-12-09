@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { HYBRID_DENYLIST, HYBRID_POTS, HYBRID_RULES, TREASURY_XSTOCK, type HybridPotDef } from './config'
 import { buildHybridPot, buildHybridPots, hybridWeights, narrativeGap, passesGate, sleeveCandidates, sleeveIndex, type HybridRaw } from './hybrid'
 import { loadHybridRaw } from './hybrid-load'
+import { HYBRID_DEVNET_ASSETS, HYBRID_DEVNET_POTS } from './hybrid-devnet'
 import { isUsMarketOpen, NYSE_HOLIDAYS, usMarketState } from './market-hours'
 import recorded from './fixtures/hybrid-raw.json'
 import snapshot from './fixtures/garden-snapshot.json'
@@ -185,4 +186,18 @@ test('recorded data: four Hybrid Pots, weights 10000, cap kept, both halves pres
   }
   assert.deepEqual(pots.find(p => p.id === 'btc')!.legs.map(l => l.symbol), ['MSTRX', 'COINX', 'CBBTC'])
   assert.deepEqual((snapshot as unknown as { hybrid: HybridPot[] }).hybrid, JSON.parse(JSON.stringify(pots)))
+})
+
+test('devnet Hybrid Pots: weights by the same rule, xStocks with 8 decimals, one Pot per Hybrid Pot', () => {
+  assert.deepEqual(HYBRID_DEVNET_POTS.map(p => p.hybridId), HYBRID_POTS.map(p => p.id))
+  for (const p of HYBRID_DEVNET_POTS) {
+    assert.equal(sum(p.legs.map(l => l[1])), 10_000, p.symbol)
+    assert.ok(p.legs.every(l => l[1] <= HYBRID_RULES.legCap * 10_000), p.symbol)
+    assert.ok(p.legs.length <= HYBRID_RULES.maxLegs)
+  }
+  assert.deepEqual(HYBRID_DEVNET_POTS.find(p => p.symbol === 'HBTC')!.legs, [['MSTRX', 3000], ['COINX', 3000], ['CBBTC', 4000]])
+  assert.ok(HYBRID_DEVNET_ASSETS.filter(a => a.isStock).every(a => a.decimals === 8 && a.symbol.endsWith('X') && a.coingeckoId.endsWith('-xstock')))
+  // Every devnet mint is the one CoinGecko lists for that coin.
+  for (const a of HYBRID_DEVNET_ASSETS) assert.equal(RAW.addresses[a.coingeckoId] ?? a.mint, a.mint, a.symbol)
+  assert.equal(new Set(HYBRID_DEVNET_ASSETS.map(a => a.mint)).size, HYBRID_DEVNET_ASSETS.length)
 })

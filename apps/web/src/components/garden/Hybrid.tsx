@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { ATTRIBUTION, HYBRID_DISCLAIMER, HYBRID_RULES, XSTOCK_FLOAT_NOTE, XSTOCK_TOOLTIP } from '@/lib/garden/config'
 import { HYBRID_SPECIES } from '@/lib/garden/garden-art'
+import { HYBRID_POT_DEVNET_NOTE } from '@/lib/garden/hybrid-devnet'
 import { usMarketState } from '@/lib/garden/market-hours'
 import type { HybridLeg, HybridPot } from '@/lib/garden/types'
 import { usdCompact } from '@/components/long-tail/format'
@@ -170,7 +171,7 @@ export function HybridDetail({ pot, devnetHref = null }: { pot: HybridPot; devne
           {devnetHref ? (
             <p className="mt-4 text-sm">
               <Link href={devnetHref} className="font-medium text-pot-accent underline">Hold this basket as one token (devnet)</Link>
-              <span className="ml-2 text-pot-muted">Devnet test tokens priced by the real xStock price from CoinGecko.</span>
+              <span className="ml-2 text-pot-muted">{HYBRID_POT_DEVNET_NOTE}</span>
             </p>
           ) : null}
         </div>
