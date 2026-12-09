@@ -71,4 +71,51 @@ export type GardenSnapshot = {
   warnings: string[]
   /** Absent in snapshots recorded before seasons existed. */
   climate?: GardenClimate | null
+  /** Hybrid Pots (tokenized stocks next to crypto). Not part of the sector Pots or of any share math. */
+  hybrid?: HybridPot[]
+}
+
+export type HybridLeg = {
+  id: string
+  symbol: string
+  name: string
+  image: string | null
+  isStock: boolean
+  /** Issuer of a tokenized stock; null for crypto. */
+  issuer: string | null
+  /** Solana mint. */
+  address: string
+  priceUsd: number | null
+  /** For a tokenized stock this is the onchain float, not the company's market cap. */
+  marketCapUsd: number
+  change7d: number | null
+  change14d: number | null
+  weightBps: number
+  /** Liquidity in Solana DEX pools. */
+  reserveUsd: number
+  volume24hSolanaUsd: number
+}
+
+export type HybridPot = {
+  id: string
+  kind: 'hybrid'
+  name: string
+  color: string
+  blurb: string
+  status: 'ok' | 'nodata'
+  reason: string
+  legs: HybridLeg[]
+  marketCapUsd: number
+  reserveUsd: number
+  change7d: number | null
+  change14d: number | null
+  /** 7-day change of each half of the Pot. */
+  sleeveChange7d: { stock: number | null; crypto: number | null }
+  /** Stocks minus tokens over 7 days, in points. Positive: the stocks did better. */
+  narrativeGap: number | null
+  stage: StageId
+  stageName: string
+  condition: Condition
+  /** Each half as an index (100 at the start), daily, oldest first. Empty without history. */
+  history: { stock: number[]; crypto: number[] }
 }

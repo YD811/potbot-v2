@@ -7,6 +7,7 @@ import { memberWeights, weightSlices } from '@/lib/garden/state'
 import type { GardenPot, GardenSnapshot, GardenToken } from '@/lib/garden/types'
 import { usdCompact, utc } from '@/components/long-tail/format'
 import { Plant, Sprite } from './Plant'
+import { HybridRow } from './Hybrid'
 import { MOOD_ART, MOOD_LABEL, moodFor, speciesForSector, TREASURY_ART, type ArtSpecies } from '@/lib/garden/garden-art'
 import { NOT_ENOUGH_ASSETS } from '@/lib/garden/potfolio-link'
 import { SeasonHero, SeasonIcon, SeasonLegend, SectorStrip, seasonTint, vsSolanaText } from './Climate'
@@ -309,6 +310,8 @@ export function SolanaGarden({ garden, error }: { garden: GardenSnapshot | null;
         {pots.map((p, i) => <PotCard key={p.id} pot={p} index={i} season={garden.climate?.sectors[p.id]?.season ?? null} />)}
       </div>
       <p className="mt-3 text-xs text-pot-muted">Open a Pot for its tokens, weights and history. {GARDEN_DISCLAIMER}</p>
+
+      <HybridRow pots={garden.hybrid ?? []} />
 
       {t ? (
         <section className="mt-6 flex flex-col items-center gap-6 rounded-2xl border border-pot-border bg-pot-card p-5 md:flex-row">

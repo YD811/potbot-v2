@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { POTS } from '@/lib/garden/config'
+import { HYBRID_POTS, POTS } from '@/lib/garden/config'
 
 const PAGES: [string, number, 'daily' | 'weekly' | 'monthly'][] = [
   ['', 1, 'daily'],
@@ -7,6 +7,7 @@ const PAGES: [string, number, 'daily' | 'weekly' | 'monthly'][] = [
   ['/portfolios/new', 0.7, 'weekly'],
   ['/portfolios/garden', 0.8, 'daily'],
   ...POTS.map((p): [string, number, 'daily'] => [`/portfolios/garden/${p.id}`, 0.6, 'daily']),
+  ...HYBRID_POTS.map((p): [string, number, 'daily'] => [`/portfolios/garden/hybrid/${p.id}`, 0.5, 'daily']),
   ['/long-tail', 0.7, 'weekly'],
   ['/changelog', 0.6, 'weekly'],
   ['/careers', 0.7, 'weekly'],

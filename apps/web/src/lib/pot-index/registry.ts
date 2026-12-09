@@ -16,6 +16,8 @@ interface Registry {
   pots?: Record<string, string>
   /** Solana Garden narrative id → index mint of its POTFolio. */
   garden?: Record<string, string>
+  /** Hybrid Pot id to its devnet index mint. */
+  hybrid?: Record<string, string>
   assets: Record<string, AssetInfo>
 }
 
@@ -29,6 +31,7 @@ export const POT_INDEX_SETTINGS = {
   flagship: REGISTRY.flagship,
   showcasePots: REGISTRY.pots ?? {},
   gardenPots: REGISTRY.garden ?? {},
+  hybridPots: (REGISTRY.hybrid ?? {}) as Record<string, string>,
   explorerCluster: cluster === 'mainnet-beta' || cluster === 'mainnet' ? '' : `?cluster=${cluster}`,
 }
 
