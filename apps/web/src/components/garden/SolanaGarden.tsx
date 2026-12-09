@@ -42,7 +42,7 @@ function PotCard({ pot }: { pot: GardenPot }) {
   const nodata = pot.status === 'nodata'
   return (
     <Link
-      href={`/garden/${pot.id}`}
+      href={`/portfolios/garden/${pot.id}`}
       className="flex flex-col items-center rounded-2xl border border-pot-border bg-pot-card p-3 text-left transition hover:border-pot-accent/60 focus-visible:border-pot-accent focus-visible:outline-none"
     >
       <div className="flex h-[200px] w-full items-end justify-center sm:h-[276px]">

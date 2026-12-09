@@ -59,7 +59,7 @@ export default async function OgImage({ params }: { params: Promise<{ id: string
             <span style={{ marginTop: 18, fontSize: 32, color: '#8A8276' }}>Not enough data this week.</span>
           )}
           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 44, fontSize: 20, color: '#8A8276', fontFamily: 'monospace' }}>
-            <span>{`potbot.fun/garden/${id}`}</span>
+            <span>{`potbot.fun/portfolios/garden/${id}`}</span>
             <span>Data provided by CoinGecko</span>
           </div>
         </div>

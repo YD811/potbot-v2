@@ -23,6 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${def.name} Pot · Solana Garden`,
     description: `How the ${def.name} narrative on Solana is doing this week, drawn as a plant. Built on CoinGecko data.`,
+    alternates: { canonical: `/portfolios/garden/${id}` },
   }
 }
 
@@ -42,7 +43,7 @@ export default async function PotPage({ params }: Props) {
   }
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <Link href="/garden" className="text-sm text-pot-accent underline">← The whole garden</Link>
+      <Link href="/portfolios/garden" className="text-sm text-pot-accent underline">← The whole garden</Link>
       {observedAt ? (
         <p className="mt-3 text-xs text-pot-muted">
           {mode === 'live' ? 'Live CoinGecko data' : 'Recorded CoinGecko snapshot'}, updated {utc(observedAt)}

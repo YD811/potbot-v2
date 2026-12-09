@@ -19,7 +19,7 @@ const CONDITION: Record<GardenPot['condition'], { label: string; color: string }
 
 const pct = (v: number | null) => (v === null ? 'n/a' : `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`)
 
-/** Shared-link card for /garden: the whole garden this week, one plant per narrative. */
+/** Shared-link card for /portfolios/garden: the whole garden this week, one plant per narrative. */
 export default async function OgImage() {
   const art = (name: string) =>
     readFile(path.join(process.cwd(), 'public/garden-v1/og', `${name}.png`))
@@ -70,7 +70,7 @@ export default async function OgImage() {
           })}
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 18, fontSize: 18, color: '#8A8276', fontFamily: 'monospace' }}>
-          <span>potbot.fun/garden</span>
+          <span>potbot.fun/portfolios/garden</span>
           <span>Data provided by CoinGecko</span>
         </div>
       </div>
