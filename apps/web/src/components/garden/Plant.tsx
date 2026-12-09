@@ -8,6 +8,9 @@ const EFFECT_FILTER: Record<Condition, string> = {
   wilting: 'sepia(0.65) saturate(0.6) brightness(0.95)',
 }
 
+/** Where the pot begins, as % of the image height (same canvas for every set). */
+const POT_TOP = 66
+
 function Sparkles() {
   return (
     <g fill="#E9C46A">
@@ -54,10 +57,15 @@ export function Plant({
         src={src}
         alt={alt}
         className="absolute inset-0 h-full w-full object-contain"
-        style={{ filter: effect ? EFFECT_FILTER[effect] : undefined, transform: effect === 'wilting' ? 'rotate(-3deg)' : undefined }}
+        style={effect ? { filter: EFFECT_FILTER[effect], clipPath: `inset(0 0 ${100 - POT_TOP}% 0)`, transform: effect === 'wilting' ? 'rotate(-3deg)' : undefined, transformOrigin: `50% ${POT_TOP}%` } : undefined}
         loading="lazy"
         draggable={false}
       />
+      {/* A CSS condition colours the plant only: the pot is the same terracotta in every Pot. */}
+      {effect ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt="" aria-hidden className="absolute inset-0 h-full w-full object-contain" style={{ clipPath: `inset(${POT_TOP}% 0 0 0)` }} loading="lazy" draggable={false} />
+      ) : null}
       {effect === 'rising' || effect === 'frozen' ? (
         <svg viewBox="0 0 100 150" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
           {effect === 'rising' ? <Sparkles /> : <Flakes />}

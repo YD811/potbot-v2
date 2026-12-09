@@ -8,6 +8,9 @@ const config = {
   async redirects() {
     return [
       // v2 vault product, retired: the live product is POTFolio. Source kept for reference.
+      // Solana Garden moved under Portfolios. The id list keeps /garden/<file> art in public/ reachable.
+      { source: '/garden', destination: '/portfolios/garden', permanent: true },
+      { source: '/garden/:id(memes|ai|depin|rwa|gaming|payments|lst|defi)', destination: '/portfolios/garden/:id', permanent: true },
       { source: '/pots', destination: '/portfolios', permanent: true },
       { source: '/pots/:path*', destination: '/portfolios', permanent: true },
       { source: '/my-pots', destination: '/portfolios', permanent: true },

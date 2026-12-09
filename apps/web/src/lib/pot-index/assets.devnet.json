@@ -16,6 +16,7 @@
     "ai": "PotF7kcR9pbakenDU2xYLWAM28tB1hauKUjp3HWmvVm",
     "depin": "PotFrXwrxCiU4E4aWvyrprUwYeRkz6N5zP7ATbUnGpm",
     "rwa": "PotKy1QYHPJyzDK6K8kUV9dQkwMdFV2hgKWYtigQgdt",
+    "gaming": "PotrN4ww7qyX8rxWCJdrUfSwkqaRR9DSsnvbXUXkhCi",
     "lst": "PotTDQBLfJRC2GaDR4tzWSuSdasf57ZFmSwWVwkRoi7",
     "defi": "Potm95KGepCKPUmKvdt9bw7UM74nhuNrLDSJueazKba"
   },
@@ -250,6 +251,14 @@
       "mint": "Bp5oaZYdzEsLGXsrDFcvqBQXwmTTFCcVqjX7DiQLpCRN",
       "decimals": 6,
       "feedId": "0x53dbc009ab5ef65685ebe0dc8ff083cef8dc279c6067c1e044a3073e2c5b7942",
+      "category": "garden"
+    },
+    "IDLE": {
+      "symbol": "IDLE",
+      "name": "IdleMine (test)",
+      "mint": "9qS3cNyGdgfYv1hgxFYDFBeZ5abGwNRv7JWtk6GwVURj",
+      "decimals": 9,
+      "feedId": "0xbb736d83108a33f7b7ea04a2fa9bf0f288391fc04c0d0af2442cb108c6c61fb5",
       "category": "garden"
     },
     "BNSOL": {

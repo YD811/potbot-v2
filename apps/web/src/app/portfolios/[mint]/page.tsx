@@ -197,7 +197,7 @@ export default function PotPage() {
       {gardenId && (
         <p className="mb-5 rounded-2xl border border-pot-border bg-pot-card px-4 py-3 text-sm text-pot-muted">
           {GARDEN_POT_DISCLAIMER}{' '}
-          <Link href={`/garden/${gardenId}`} className="text-pot-accent underline">See this narrative in the Solana Garden</Link>
+          <Link href={`/portfolios/garden/${gardenId}`} className="text-pot-accent underline">See this narrative in the Solana Garden</Link>
           <span className="ml-1">· Data provided by CoinGecko</span>
         </p>
       )}

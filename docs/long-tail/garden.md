@@ -1,6 +1,6 @@
 # Solana Garden
 
-Live: `/garden` · Explainer for judges: `/long-tail` · API: `/api/garden` (`?summary=1` for a compact view)
+Live: `/portfolios/garden` (`/garden` redirects there) · Hub for judges: `/long-tail` · API: `/api/garden` (`?summary=1` for a compact view)
 
 Built for the CoinGecko × Superteam Long Tail hackathon (Analytics, Data & Media track), December 2026.
 
@@ -65,7 +65,7 @@ The key (`COINGECKO_PRO_API_KEY`) is server-only. Without it (or with `LONG_TAIL
 - `state.ts` stage, hysteresis, condition, weights, image choice
 - `build.ts` Pots, treasury, note, Solana-native filter
 - `garden.server.ts` CoinGecko calls and caching
-- `components/garden/*` UI; `app/garden`, `app/long-tail`, `app/api/garden`
+- `components/garden/*` UI; `app/portfolios/garden`, `app/long-tail`, `app/api/garden`
 - Tests: `cd apps/web && npm run test:garden`
 
 ## 7. Next (after the hackathon)
@@ -73,8 +73,11 @@ A plant species per narrative (sunflower for memes, cactus for stablecoins, oliv
 
 ## Garden v2 (December 2026)
 
-- A Pot card is a link to `/garden/<id>`; the page shows a donut of token weights (capped market cap, tokens under 3% grouped as "Other") and a card with market data on hover, focus or tap of a token row.
+- A Pot card is a link to `/portfolios/garden/<id>`; the page shows a donut of token weights (capped market cap, tokens under 3% grouped as "Other") and a card with market data on hover, focus or tap of a token row.
 - Each Pot has a flower `species` (`lib/garden/config.ts`). Art is read from `public/garden-v2/<species>/`; a species with no art is drawn with the garden-v1 set. Missing art and prompts: `docs/garden-art-prompts.md`.
 - Each narrative also exists as a devnet POTFolio (`lib/garden/devnet-pots.ts`, registry key `garden` in `lib/pot-index/assets.devnet.json`), listed in `/portfolios` under the Garden filter. They hold test tokens priced by the CoinGecko oracle.
 - Adding them to devnet: `PRICE_ORACLE=coingecko POT_INDEX_ADMIN_KEYPAIR=<admin> POT_INDEX_ORACLE_KEYPAIR=<oracle authority> POT_INDEX_MINT_AUTHORITY=<operator pubkey> npm run pot-index:init`. The run is resumable, never moves the oracle authority, and leaves out an asset (and its Pots) when the oracle's CoinGecko/Jupiter sanity check refuses the price.
 - Curated by category from CoinGecko data. Not investment advice.
+- Navigation: top nav is BAG · Portfolios · Long Tail. Portfolios has tabs All | Garden. `/long-tail` is the hub: Garden and the CoinGecko PriceFeed oracle are always shown; Autopilot and Pocket Garden cards appear only with `NEXT_PUBLIC_LT_SHOW_AUTOPILOT=true` / `NEXT_PUBLIC_LT_SHOW_POCKET_GARDEN=true`.
+- Gaming POTFolio holds IDLE instead of GMT: the oracle's 3% CoinGecko/Jupiter check refused GMT. The Garden view still lists GMT as a member of the narrative.
+- A condition without its own art is a CSS effect on the plant only; the pot keeps its colour.

@@ -10,6 +10,7 @@ import { MyPositions } from '@/components/pot-index/MyPositions'
 import { potCategory } from '@/lib/pot-index/garden'
 import type { PotView } from '@/lib/pot-index/client'
 import { PageHeader } from '@/components/PageHeader'
+import { PortfolioTabs } from '@/components/pot-index/PortfolioTabs'
 import { BagArt } from '@/components/bag/BagArt'
 import { BagCard, useBagRecipes } from '@/components/bag/BagCard'
 
@@ -20,7 +21,6 @@ const CATS = [
   { id: 'solana', label: 'Solana' },
   { id: 'stock', label: 'Stocks' },
   { id: 'meme', label: 'Memes' },
-  { id: 'garden', label: 'Garden' },
 ] as const
 
 const SORTS = [
@@ -62,6 +62,7 @@ export default function PortfoliosPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+      <PortfolioTabs active="all" />
       <PageHeader
         eyebrow="Catalog"
         title="Baskets"

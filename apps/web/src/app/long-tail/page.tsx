@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ATTRIBUTION, POTS, RULES, STAGES, type Condition } from '@/lib/garden/config'
+import { ATTRIBUTION, GARDEN_DISCLAIMER, POTS, RULES, STAGES, type Condition } from '@/lib/garden/config'
+import { POT_INDEX_SETTINGS } from '@/lib/pot-index/registry'
 import { getGarden } from '@/lib/garden/garden.server'
 import { usdCompact, utc } from '@/components/long-tail/format'
 
@@ -8,8 +9,9 @@ const floor = (v: number) => (v >= 1e9 ? `$${v / 1e9}B` : v >= 1e6 ? `$${v / 1e6
 import { Plant } from '@/components/garden/Plant'
 
 export const metadata: Metadata = {
-  title: 'Long Tail: Solana Garden',
-  description: 'What PotBot built for the CoinGecko × Superteam Long Tail hackathon: Solana narratives as living plants, driven by CoinGecko data.',
+  title: 'Long Tail: PotBot on CoinGecko data',
+  description: 'What PotBot built for the CoinGecko × Superteam Long Tail hackathon: Solana narratives as living plants and an on-chain price feed, both driven by CoinGecko data.',
+  alternates: { canonical: '/long-tail' },
 }
 
 export const revalidate = 900
@@ -31,6 +33,35 @@ const CALLS: { endpoint: string; drives: string }[] = [
   { endpoint: 'Onchain: /networks/solana/tokens/{mint}, /pools, /info', drives: 'Portfolio Lab: pools, liquidity flags, mint and freeze authority, holders.' },
 ]
 
+type Demo = { id: string; title: string; what: string; href: string; cta: string }
+
+/** Autopilot and Pocket Garden are shown only when their flag is on. Off: no card, no link (the routes still open by URL). */
+const SHOW_AUTOPILOT = process.env.NEXT_PUBLIC_LT_SHOW_AUTOPILOT === 'true'
+const SHOW_POCKET_GARDEN = process.env.NEXT_PUBLIC_LT_SHOW_POCKET_GARDEN === 'true'
+
+function demos(): Demo[] {
+  const oraclePot = POT_INDEX_SETTINGS.gardenPots.ai ?? POT_INDEX_SETTINGS.flagship
+  const list: Demo[] = [
+    {
+      id: 'garden',
+      title: 'Solana Garden',
+      what: 'Every Solana narrative is a Pot of its top tokens, drawn as a plant. Size is market cap, condition is what the market cap did lately. Each narrative can also be held as one index token.',
+      href: '/portfolios/garden',
+      cta: 'Open demo',
+    },
+    {
+      id: 'oracle',
+      title: 'CoinGecko PriceFeed oracle',
+      what: 'CoinGecko prices written on-chain for the POTFolio program, so a basket can hold long-tail Solana tokens that have no other price feed. Every price is checked against a second source before it is signed.',
+      href: oraclePot ? `/portfolios/${oraclePot}` : '/portfolios',
+      cta: 'Open demo',
+    },
+  ]
+  if (SHOW_AUTOPILOT) list.push({ id: 'autopilot', title: 'Autopilot', what: 'Describe a rule in plain words and it runs on your POTFolio, using CoinGecko prices.', href: '/autopilot', cta: 'Open demo' })
+  if (SHOW_POCKET_GARDEN) list.push({ id: 'pocket-garden', title: 'Pocket Garden', what: 'Plant a basket of assets, water it with small buys and watch it grow with the days you show up. Market data from CoinGecko.', href: '/grow', cta: 'Open demo' })
+  return list
+}
+
 function Section({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} className="mt-14">
@@ -46,16 +77,39 @@ export default async function LongTailPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <p className="text-xs uppercase tracking-[0.2em] text-pot-accent">CoinGecko × Superteam · Long Tail · Analytics, Data &amp; Media</p>
-      <h1 className="mt-3 text-4xl font-semibold leading-tight text-pot-ink sm:text-5xl">Solana Garden: read a narrative&apos;s health in one glance</h1>
+      <h1 className="mt-3 text-4xl font-semibold leading-tight text-pot-ink sm:text-5xl">PotBot: one index token for a basket of tokenized assets on Solana</h1>
       <p className="mt-4 max-w-3xl text-lg text-pot-muted">
-        Every Solana narrative is a Pot of its top tokens, drawn as a plant. The bigger the plant, the bigger the market cap.
-        Frost, sparkles or wilting leaves show what that market cap did lately. No charts to read: if the plant looks sad, the narrative is.
+        A PotBot basket (a POTFolio) holds several Solana tokens and mints one token for the whole basket. You buy one token, you hold the basket.
+        For the Long Tail hackathon we built the parts that make this work for small, long-tail tokens, all on CoinGecko data.
       </p>
-      <div className="mt-6 flex flex-wrap gap-3">
-        <Link href="/garden" className="rounded-full bg-pot-accent px-5 py-2.5 font-semibold text-white transition hover:opacity-90">Open the Garden</Link>
-        <Link href="/lab" className="rounded-full border border-pot-border px-5 py-2.5 text-pot-ink transition hover:border-pot-accent">Portfolio Lab</Link>
-        <a href="https://github.com/YD811/potbot-v2/tree/main/docs/long-tail" target="_blank" rel="noreferrer" className="rounded-full border border-pot-border px-5 py-2.5 text-pot-ink transition hover:border-pot-accent">Docs on GitHub</a>
+
+      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+        {demos().map(d => (
+          <article key={d.id} className="flex flex-col rounded-2xl border border-pot-border bg-pot-card p-5">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-xl font-semibold text-pot-ink">{d.title}</h2>
+              <span className="rounded-full border border-pot-border px-2.5 py-0.5 text-xs text-pot-muted">devnet</span>
+            </div>
+            <p className="mt-2 flex-1 text-sm text-pot-muted">{d.what}</p>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+              <Link href={d.href} className="rounded-full bg-pot-accent px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90">{d.cta}</Link>
+              <span className="text-xs text-pot-muted">{ATTRIBUTION}</span>
+            </div>
+          </article>
+        ))}
       </div>
+      <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <a href="#garden" className="text-pot-accent underline">How the Garden works</a>
+        <a href="#oracle" className="text-pot-accent underline">How the oracle works</a>
+        <a href="#next" className="text-pot-accent underline">What&apos;s next</a>
+        <a href="https://github.com/YD811/potbot-v2/tree/main/docs/long-tail" target="_blank" rel="noreferrer" className="text-pot-accent underline">Docs on GitHub</a>
+      </div>
+
+      <h2 id="garden" className="mt-16 scroll-mt-28 text-3xl font-semibold text-pot-ink">Solana Garden: read a narrative&apos;s health in one glance</h2>
+      <p className="mt-3 max-w-3xl text-pot-muted">
+        The bigger the plant, the bigger the market cap. Frost, sparkles or wilting leaves show what that market cap did lately.
+        No charts to read: if the plant looks sad, the narrative is.
+      </p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/garden-v1/hero-garden.webp" alt="Six pots on a shelf, from a seedling to a flowering tree" className="mt-10 w-full rounded-3xl" />
 
@@ -64,7 +118,7 @@ export default async function LongTailPage() {
           <p>{garden?.mode === 'live' ? 'Live from CoinGecko' : 'Recorded CoinGecko snapshot'}, updated {garden ? utc(garden.observedAt) : ''}.</p>
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {live.slice(0, 8).map(p => (
-              <Link key={p.id} href="/garden" className="flex flex-col items-center rounded-2xl border border-pot-border bg-pot-card p-3 transition hover:border-pot-accent/60">
+              <Link key={p.id} href={`/portfolios/garden/${p.id}`} className="flex flex-col items-center rounded-2xl border border-pot-border bg-pot-card p-3 transition hover:border-pot-accent/60">
                 <Plant stage={p.stage} condition={p.condition} species={POTS.find(d => d.id === p.id)?.species} alt={`${p.name}: ${p.stageName}, ${p.condition}`} size="sm" />
                 <span className="mt-1 text-sm font-semibold text-pot-ink">{p.name}</span>
                 <span className="text-xs">{usdCompact(p.marketCapUsd)} · {p.change7d === null ? 'n/a' : `${p.change7d >= 0 ? '+' : ''}${(p.change7d * 100).toFixed(1)}%`} 7d</span>
@@ -122,7 +176,7 @@ export default async function LongTailPage() {
         <p className="mt-3 text-sm">Rules are checked in this order: wilting, rising fast, frozen, healthy. The first match wins.</p>
 
         <h3 className="mt-8 text-lg font-semibold text-pot-ink">Every picture in the Garden</h3>
-        <p className="mt-1 text-sm">6 sizes × 4 conditions = 24 plants. The sector name is printed on the pot.</p>
+        <p className="mt-1 text-sm">6 sizes × 4 conditions = 24 plants.</p>
         <div className="mt-3 overflow-x-auto rounded-2xl border border-pot-border bg-pot-card p-4">
           <table className="min-w-[720px] text-xs">
             <thead>
@@ -181,12 +235,38 @@ export default async function LongTailPage() {
       <Section title="Built for Long Tail">
         <p>Built during the hackathon (December 2026):</p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li>Solana Garden (<Link href="/garden" className="underline">/garden</Link>): narrative Pots, the size and condition engine, 24 new plant images, weekly note, Treasury Pot.</li>
+          <li>Solana Garden (<Link href="/portfolios/garden" className="underline">/portfolios/garden</Link>): narrative Pots, the size and condition engine, 24 new plant images, weekly note, Treasury Pot.</li>
+          <li>CoinGecko PriceFeed oracle: an on-chain price account per token, written from CoinGecko, and seven narrative POTFolios on devnet that use it.</li>
           <li>Portfolio Lab (<Link href="/lab" className="underline">/lab</Link>): onchain token checks and basket sizing on CoinGecko onchain data.</li>
           <li>Pot analytics (<Link href="/portfolios/Pot6gaQTW8NeMckGDWg4MRGvMaq5QNYimj1xRwQKVka#analytics" className="underline">example</Link>): each POTfolio&apos;s legs priced on CoinGecko market data, with weights, recent moves and price history.</li>
           <li>This page, the API at <span className="font-mono text-xs">/api/garden</span> and the tests behind both.</li>
         </ul>
         <p className="mt-3">Already existed before December: PotBot&apos;s Solana program, POTfolios and BAG. The old Garden mode of potbot.fun is a separate, earlier feature; Solana Garden reuses only its visual style. What changed in the POTfolio program itself, v1.2 next to v2: <Link href="/changelog" className="underline">/changelog</Link>.</p>
+      </Section>
+
+      <Section id="oracle" title="CoinGecko PriceFeed oracle">
+        <p>
+          A basket can only hold a token the program can price. Long-tail Solana tokens have no on-chain price feed, so PotBot writes one:
+          a PriceFeed account per token, filled from CoinGecko and read by the POTFolio program on every deposit, exit and rebalance.
+        </p>
+        <ul className="mt-3 list-disc space-y-2 pl-5">
+          <li><span className="text-pot-ink">Checked before it is signed:</span> each CoinGecko price is compared with a second source (Jupiter). More than 3% apart and nothing is written. One Gaming token was left out of its Pot for exactly this reason.</li>
+          <li><span className="text-pot-ink">Guarded on-chain:</span> the program refuses a stale price and a price that jumps more than 15% in one update.</li>
+          <li><span className="text-pot-ink">In the same transaction:</span> the price is written at the start of the deposit or exit that uses it.</li>
+          <li><span className="text-pot-ink">Devnet only:</span> the mainnet build has this oracle switched off until the audit.</li>
+        </ul>
+        <p className="mt-3 text-sm">
+          Try it: open a <Link href="/portfolios/garden" className="underline">Garden Pot</Link>, follow &quot;Hold this narrative as one token (devnet)&quot; and deposit test USDC.
+        </p>
+      </Section>
+
+      <Section id="next" title="What&apos;s next">
+        <ul className="list-disc space-y-2 pl-5">
+          <li><span className="text-pot-ink">Audit:</span> an external audit of the POTFolio program, including the price feed.</li>
+          <li><span className="text-pot-ink">Mainnet:</span> POTFolios open on mainnet after the audit.</li>
+          <li><span className="text-pot-ink">Tokenized stocks:</span> baskets that mix crypto with tokenized stocks.</li>
+        </ul>
+        <p className="mt-3 text-sm">What already shipped: <Link href="/changelog" className="underline">changelog</Link>.</p>
       </Section>
 
       <Section title="Honest limits">
@@ -200,7 +280,7 @@ export default async function LongTailPage() {
 
       <p className="mt-14 border-t border-pot-border pt-6 text-xs text-pot-muted">
         {ATTRIBUTION} <a href="https://www.coingecko.com/en/api" target="_blank" rel="noreferrer" className="underline">(CoinGecko API)</a>.
-        Narratives tracked: {POTS.map(p => p.name).join(', ')}, plus SOL treasuries.
+        {GARDEN_DISCLAIMER} Narratives tracked: {POTS.map(p => p.name).join(', ')}, plus SOL treasuries.
       </p>
     </div>
   )
