@@ -72,11 +72,11 @@ export function GardenMode({ series: fixed }: { series?: PlantSeries }) {
             <span className="h-px w-6 bg-gradient-to-l from-transparent to-pot-green/60" />
           </div>
           <h2 className="mb-4 font-display text-4xl font-semibold leading-[1.1] tracking-[-0.02em] text-white sm:text-5xl">
-            Watch your POTFolio{' '}
+            Watch your POTfolio{' '}
             <span className="italic text-pot-green">grow.</span>
           </h2>
           <p className="mx-auto max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
-            Every POTFolio is a plant. Deposits water it, exits dry it out. The level comes from on-chain value, so it cannot be faked.
+            Every POTfolio is a plant. Deposits water it, exits dry it out. The level comes from on-chain value, so it cannot be faked.
           </p>
         </div>
 

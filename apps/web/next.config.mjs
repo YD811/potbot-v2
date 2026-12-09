@@ -8,6 +8,9 @@ const config = {
   async redirects() {
     return [
       // v2 vault product, retired: the live product is POTFolio. Source kept for reference.
+      // Solana Garden moved under Portfolios. The id list keeps /garden/<file> art in public/ reachable.
+      { source: '/garden', destination: '/portfolios/garden', permanent: true },
+      { source: '/garden/:id(memes|ai|depin|rwa|gaming|payments|lst|defi)', destination: '/portfolios/garden/:id', permanent: true },
       { source: '/pots', destination: '/portfolios', permanent: true },
       { source: '/pots/:path*', destination: '/portfolios', permanent: true },
       { source: '/my-pots', destination: '/portfolios', permanent: true },
@@ -17,7 +20,10 @@ const config = {
       { source: '/leaderboard', destination: '/portfolios', permanent: true },
       { source: '/for-agents', destination: '/integrate', permanent: true },
       { source: '/beta', destination: '/signup', permanent: true },
-      { source: '/pricing', destination: '/learn', permanent: true },
+      { source: '/pricing', destination: '/docs', permanent: true },
+      // Learn and Roadmap are sections of /docs now.
+      { source: '/learn', destination: '/docs', permanent: true },
+      { source: '/roadmap', destination: '/docs#roadmap', permanent: true },
     ]
   },
   transpilePackages: [

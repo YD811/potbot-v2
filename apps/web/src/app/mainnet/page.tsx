@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/PageHeader'
 export const metadata: Metadata = {
   title: 'Security',
   description:
-    'How PotBot POTFolio keeps assets safe: program-owned accounts with no withdraw instruction, exits that cannot be paused, keepers bounded by code, three security reviews with every finding published, and the checklist before mainnet.',
+    'How PotBot POTfolio keeps assets safe: program-owned accounts with no withdraw instruction, exits that cannot be paused, keepers bounded by code, three security reviews with every finding published, and the checklist before mainnet.',
 }
 
 const isMainnet = POT_INDEX_SETTINGS.cluster === 'mainnet-beta'
@@ -52,7 +52,7 @@ const GUARANTEES: { title: string; body: string }[] = [
   { title: 'Exit always works', body: 'Redeeming the token for the assets needs no oracle, no keeper and no permission. It cannot be paused.' },
   { title: 'Keepers are boxed in', body: 'Toward the target weights only, at most 25% of the basket per trade, price inside the Pyth band. Under-delivery reverts the whole transaction.' },
   { title: 'Upgrades need two people', body: 'Before the first mainnet deposit the upgrade authority, the protocol admin and asset registration move to a Squads multisig, 2 of 3, with a timelock.' },
-  { title: 'Everything is public', body: 'Program source on GitHub, every deposit, trade and exit on Explorer, the activity feed on each POTFolio page, every finding and its status in the repository.' },
+  { title: 'Everything is public', body: 'Program source on GitHub, every deposit, trade and exit on Explorer, the activity feed on each POTfolio page, every finding and its status in the repository.' },
 ]
 
 const CHECKLIST: { step: string; done: boolean }[] = [
@@ -60,7 +60,7 @@ const CHECKLIST: { step: string; done: boolean }[] = [
   { step: 'Independent review of the whole program, findings fixed and published.', done: true },
   { step: 'External audit of the final program.', done: false },
   { step: 'Program deployed to mainnet, verified on Explorer, authority moved to the multisig.', done: isMainnet },
-  { step: 'Flagship POTFolio created with a cap. First deposit, first rebalance and first exit published with links.', done: false },
+  { step: 'Flagship POTfolio created with a cap. First deposit, first rebalance and first exit published with links.', done: false },
   { step: 'Caps lift and creator access opens.', done: false },
 ]
 
@@ -70,7 +70,7 @@ export default function SecurityPage() {
       <PageHeader
         eyebrow="Security"
         title="Security"
-        lede="Open code. No withdraw instruction. Reviewed three times, every finding published. BAG is live because it holds nothing: swaps go through Jupiter into your wallet. The POTFolio program opens on mainnet after the external audit, with a multisig and a capped first POTFolio."
+        lede="Open code. No withdraw instruction. Reviewed three times, every finding published. BAG is live because it holds nothing: swaps go through Jupiter into your wallet. The POTfolio program opens on mainnet after the external audit, with a multisig and a capped first POTfolio."
       />
 
       <div className="grid gap-3 sm:grid-cols-3">
@@ -145,9 +145,9 @@ export default function SecurityPage() {
           <div className="rounded-2xl border border-pot-border p-5">
             <h3 className="font-semibold text-white">Limited at launch, on purpose</h3>
             <ul className="mt-2 space-y-1 text-[15px] text-pot-muted">
-              <li>One flagship POTFolio with a hard cap on total size.</li>
+              <li>One flagship POTfolio with a hard cap on total size.</li>
               <li>Up to 5 assets per basket, 10 next.</li>
-              <li>Fixed weights only. Managed and Community POTFolios come after the audit.</li>
+              <li>Fixed weights only. Managed and Community POTfolios come after the audit.</li>
             </ul>
           </div>
           <div className="rounded-2xl border border-pot-border p-5">

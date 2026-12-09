@@ -17,7 +17,7 @@ function LivePriceTicker() {
     <div className="border-b border-pot-border/60 bg-pot-dark/60">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-7 flex items-center gap-4">
         {solPrice != null && (
-          <div className="flex items-center gap-1.5 text-[11px]">
+          <div className="flex items-center gap-1.5 text-xs">
             <span className="text-pot-muted">◎</span>
             <span className="font-mono font-medium tabular-nums text-white">
               ${solPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -26,7 +26,7 @@ function LivePriceTicker() {
           </div>
         )}
         {/* Current season: BAG Points on mainnet */}
-        <div className="hidden sm:flex items-center gap-1.5 text-[11px]">
+        <div className="hidden sm:flex items-center gap-1.5 text-xs">
           <span className="w-px h-3 bg-pot-border" />
           <Link href="/bag#rules" className="text-pot-muted hover:text-white hover:underline underline-offset-2 transition">
             Season 0 Genesis: BAG Points are live
@@ -42,11 +42,9 @@ function LivePriceTicker() {
 // Home ⇄ Vaults is handled by the pill toggle below. Leaderboard now lives
 // as a tab inside /pots. FAQ lives in the footer only.
 const NAV_LINKS: { href: string; emoji: string; term: string; hot?: boolean; tag?: string }[] = [
-  { href: '/bag',         emoji: '',     term: 'BAG', hot: true },
-  { href: '/portfolios',  emoji: '',     term: 'POTFolios' },
-  { href: '/garden',      emoji: '',     term: 'Garden' },
-  { href: '/learn',       emoji: '',     term: 'Learn' },
-  { href: '/roadmap',     emoji: '',     term: 'Roadmap' },
+  { href: '/portfolios',  emoji: '',     term: 'POTfolios' },
+  { href: '/long-tail',   emoji: '',     term: 'Long Tail' },
+  { href: '/docs',        emoji: '',     term: 'Docs' },
 ]
 
 export function Navbar() {
@@ -58,7 +56,7 @@ export function Navbar() {
     l.emoji ? `${l.emoji} ${t(l.term)}` : t(l.term)
 
   const isActive = (href: string) =>
-    href === '/' ? pathname === '/' : pathname.startsWith(href)
+    href === '/' ? pathname === '/' : pathname.startsWith(href) || (href === '/portfolios' && pathname.startsWith('/bag'))
 
   // Only pages where a wallet is actually used get the login button. On
   // content pages (home, learn, faq, roadmap, careers...) the first click
@@ -92,8 +90,8 @@ export function Navbar() {
           {needsWallet ? (
             <ConnectButton />
           ) : (
-            <Link href="/bag" className="btn-primary inline-flex items-center px-4 py-1.5 text-sm whitespace-nowrap">
-              Get BAG
+            <Link href="/portfolios" className="btn-primary inline-flex items-center px-4 py-1.5 text-sm whitespace-nowrap">
+              Launch app
             </Link>
           )}
           <button onClick={() => setMenuOpen((v) => !v)}
@@ -124,7 +122,7 @@ export function Navbar() {
               }`}>{navLabel(link)}{link.tag && <span className={`ml-1.5 rounded-full px-1.5 py-0.5 align-middle font-mono text-[9px] uppercase tracking-wider ${link.hot ? 'bg-pot-green/20 text-pot-green' : 'border border-pot-border text-pot-muted'}`}>{link.tag}</span>}</Link>
           ))}
           <div className="pt-2 border-t border-pot-border/50 grid grid-cols-2 gap-x-2">
-            {[['/careers', 'Careers'], ['/mainnet', 'Security'], ['/faq', 'FAQ']].map(([href, label]) => (
+            {[['/docs#roadmap', 'Roadmap'], ['/careers', 'Careers'], ['/mainnet', 'Security'], ['/faq', 'FAQ']].map(([href, label]) => (
               <Link key={href} href={href} onClick={() => setMenuOpen(false)} className="block px-4 py-2 text-sm text-pot-muted hover:text-white transition">{label}</Link>
             ))}
           </div>
