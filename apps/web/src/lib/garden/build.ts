@@ -11,6 +11,7 @@ export type MarketRow = {
   current_price?: number | null
   market_cap?: number | null
   total_volume?: number | null
+  price_change_percentage_24h?: number | null
   price_change_percentage_7d_in_currency?: number | null
   price_change_percentage_14d_in_currency?: number | null
   sparkline_in_7d?: { price?: number[] } | null
@@ -31,6 +32,7 @@ export function toToken(r: MarketRow): GardenToken | null {
     priceUsd: num(r.current_price),
     marketCapUsd: mcap,
     volume24hUsd: num(r.total_volume) ?? 0,
+    change24h: num(r.price_change_percentage_24h) === null ? null : (num(r.price_change_percentage_24h) as number) / 100,
     // Market cap change approximated by price change (constant supply over the window).
     change7d: p7 === null ? null : p7 / 100,
     change14d: p14 === null ? null : p14 / 100,

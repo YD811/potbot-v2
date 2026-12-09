@@ -1,4 +1,4 @@
-import { RULES, STAGES, type Condition, type StageId } from './config'
+import { OTHER_BELOW, RULES, STAGES, type Condition, type Species, type StageId } from './config'
 
 /** Raw stage for one market cap value, no hysteresis. */
 export function rawStage(mcapUsd: number): StageId {
@@ -117,11 +117,56 @@ export function dailyPotSeries(tokens: { marketCapUsd: number; sparkline: number
   return out
 }
 
-export function plantImage(stage: StageId, condition: Condition, available: ReadonlySet<string>): { src: string; effect: Condition | null } {
+/**
+ * Image for a plant. Order: the species' own art for this stage and condition; the species' healthy
+ * plant plus a CSS effect for the condition; then the garden-v1 set (purple), which is how a species
+ * with no art yet is drawn. New art dropped into public/garden-v2/<species>/ needs only its file
+ * names added to SPECIES_ART.
+ */
+export function plantImage(
+  stage: StageId,
+  condition: Condition,
+  available: ReadonlySet<string>,
+  species: Species = 'purple',
+  speciesArt: Readonly<Partial<Record<Species, ReadonlySet<string>>>> = SPECIES_ART,
+): { src: string; effect: Condition | null } {
   const exact = `stage-${stage}-${condition}`
+  const healthy = `stage-${stage}-healthy`
+  const own = species === 'purple' ? undefined : speciesArt[species]
+  if (own?.has(exact)) return { src: `/garden-v2/${species}/${exact}.webp`, effect: null }
+  if (own?.has(healthy)) return { src: `/garden-v2/${species}/${healthy}.webp`, effect: condition === 'healthy' ? null : condition }
   if (available.has(exact)) return { src: `/garden-v1/${exact}.webp`, effect: null }
   // Missing art: healthy plant of the same size plus a CSS effect for the condition.
-  return { src: `/garden-v1/stage-${stage}-healthy.webp`, effect: condition === 'healthy' ? null : condition }
+  return { src: `/garden-v1/${healthy}.webp`, effect: condition === 'healthy' ? null : condition }
+}
+
+const healthyStages = new Set([1, 2, 3, 4, 5, 6].map(s => `stage-${s}-healthy`))
+/** Art files present in public/garden-v2/<species> (update when new art lands). */
+export const SPECIES_ART: Readonly<Partial<Record<Species, ReadonlySet<string>>>> = {
+  coral: healthyStages,
+  blue: healthyStages,
+  pink: healthyStages,
+}
+
+/** Weight of every member, as fractions that sum to 1: market cap share under the Pot's cap. */
+export function memberWeights(members: { marketCapUsd: number }[]): number[] {
+  return capWeights(members.map(m => m.marketCapUsd))
+}
+
+export type WeightSlice = { key: string; label: string; weight: number; tokens: number }
+
+/**
+ * Donut slices of a Pot: one per member by capped market cap weight (the Pot's own rule), largest
+ * first; members under `otherBelow` are summed into one "Other" slice. Weights sum to 1.
+ */
+export function weightSlices(members: { id: string; symbol: string; marketCapUsd: number }[], otherBelow: number = OTHER_BELOW): WeightSlice[] {
+  const w = capWeights(members.map(m => m.marketCapUsd))
+  const rows = members.map((m, i) => ({ key: m.id, label: m.symbol, weight: w[i], tokens: 1 })).filter(r => r.weight > 0).sort((a, b) => b.weight - a.weight)
+  const big = rows.filter(r => r.weight >= otherBelow)
+  const small = rows.filter(r => r.weight < otherBelow)
+  // A single small token keeps its own name: "Other" is for a group.
+  if (small.length < 2) return rows
+  return [...big, { key: 'other', label: 'Other', weight: small.reduce((a, r) => a + r.weight, 0), tokens: small.length }]
 }
 
 /** Art files present in public/garden-v1 (update when new art lands). */

@@ -2,7 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Legend, PotDetail } from '@/components/garden/SolanaGarden'
-import { ATTRIBUTION, POTS } from '@/lib/garden/config'
+import { ATTRIBUTION, GARDEN_DISCLAIMER, POTS } from '@/lib/garden/config'
+import { POT_INDEX_SETTINGS } from '@/lib/pot-index/registry'
 import { getGarden } from '@/lib/garden/garden.server'
 import type { GardenPot } from '@/lib/garden/types'
 import { utc } from '@/components/long-tail/format'
@@ -48,14 +49,14 @@ export default async function PotPage({ params }: Props) {
         </p>
       ) : null}
       {pot && pot.status === 'ok' ? (
-        <PotDetail pot={pot} standalone />
+        <PotDetail pot={pot} potfolioHref={POT_INDEX_SETTINGS.gardenPots[id] ? `/portfolios/${POT_INDEX_SETTINGS.gardenPots[id]}` : null} />
       ) : (
         <p className="mt-6 rounded-2xl border border-pot-border bg-pot-card p-4 text-sm text-pot-ink">
           {pot ? pot.reason : 'This Pot is unavailable right now. Try again in a minute.'}
         </p>
       )}
       <Legend />
-      <p className="mt-8 text-xs text-pot-muted">{ATTRIBUTION}. Analytics only, not investment advice.</p>
+      <p className="mt-8 text-xs text-pot-muted">{ATTRIBUTION}. {GARDEN_DISCLAIMER}</p>
     </div>
   )
 }

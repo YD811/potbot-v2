@@ -65,7 +65,7 @@ export default async function LongTailPage() {
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {live.slice(0, 8).map(p => (
               <Link key={p.id} href="/garden" className="flex flex-col items-center rounded-2xl border border-pot-border bg-pot-card p-3 transition hover:border-pot-accent/60">
-                <Plant stage={p.stage} condition={p.condition} label={p.label} color={p.color} alt={`${p.name}: ${p.stageName}, ${p.condition}`} size="sm" />
+                <Plant stage={p.stage} condition={p.condition} species={POTS.find(d => d.id === p.id)?.species} alt={`${p.name}: ${p.stageName}, ${p.condition}`} size="sm" />
                 <span className="mt-1 text-sm font-semibold text-pot-ink">{p.name}</span>
                 <span className="text-xs">{usdCompact(p.marketCapUsd)} · {p.change7d === null ? 'n/a' : `${p.change7d >= 0 ? '+' : ''}${(p.change7d * 100).toFixed(1)}%`} 7d</span>
               </Link>
@@ -94,7 +94,7 @@ export default async function LongTailPage() {
           <div className="flex min-w-[640px] items-end justify-between gap-2">
             {STAGES.map(s => (
               <div key={s.id} className="flex flex-col items-center">
-                <Plant stage={s.id} condition="healthy" label="POT" color="#9A8E7A" alt={s.name} size="sm" />
+                <Plant stage={s.id} condition="healthy" alt={s.name} size="sm" />
                 <span className="mt-1 text-sm font-semibold text-pot-ink">{s.name}</span>
                 <span className="text-xs">{s.minUsd ? `${floor(s.minUsd)}+` : 'under $50M'}</span>
               </div>
@@ -110,7 +110,7 @@ export default async function LongTailPage() {
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {CONDITIONS.map(c => (
             <div key={c.id} className="flex items-center gap-4 rounded-2xl border border-pot-border bg-pot-card p-4">
-              <Plant stage={4} condition={c.id} label="POT" color="#9A8E7A" alt={c.name} size="sm" />
+              <Plant stage={4} condition={c.id} alt={c.name} size="sm" />
               <div>
                 <div className="font-semibold text-pot-ink">{c.name}</div>
                 <div className="text-sm text-pot-ink">{c.rule}</div>
@@ -135,7 +135,7 @@ export default async function LongTailPage() {
               {CONDITIONS.map(c => (
                 <tr key={c.id}>
                   <th className="pr-2 text-left font-semibold text-pot-ink">{c.name}</th>
-                  {STAGES.map(s => <td key={s.id} className="px-1"><Plant stage={s.id} condition={c.id} label="POT" color="#9A8E7A" alt={`${s.name}, ${c.name}`} size="sm" /></td>)}
+                  {STAGES.map(s => <td key={s.id} className="px-1"><Plant stage={s.id} condition={c.id} alt={`${s.name}, ${c.name}`} size="sm" /></td>)}
                 </tr>
               ))}
             </tbody>

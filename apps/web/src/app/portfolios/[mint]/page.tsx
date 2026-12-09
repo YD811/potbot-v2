@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { GARDEN_POT_DISCLAIMER, gardenIdForSymbol } from '@/lib/garden/devnet-pots'
 import { useParams, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -154,6 +155,7 @@ export default function PotPage() {
       </div>
     )
   const p = pot.data
+  const gardenId = p ? gardenIdForSymbol(p.symbol) : null
   const pageUrl = typeof window !== 'undefined' ? `${window.location.origin}/portfolios/${mint}` : ''
   const shareLink = refLink || pageUrl
 
@@ -192,6 +194,13 @@ export default function PotPage() {
           <p className="font-mono text-xs text-pot-muted">${p.symbol}{stats.data ? ` · $${stats.data.indexPrice.toFixed(4)}` : ''}{nav7d != null ? ` · ${nav7d >= 0 ? '+' : ''}${nav7d.toFixed(2)}% 7d` : ''}</p>
         </div>
       </div>
+      {gardenId && (
+        <p className="mb-5 rounded-2xl border border-pot-border bg-pot-card px-4 py-3 text-sm text-pot-muted">
+          {GARDEN_POT_DISCLAIMER}{' '}
+          <Link href={`/garden/${gardenId}`} className="text-pot-accent underline">See this narrative in the Solana Garden</Link>
+          <span className="ml-1">· Data provided by CoinGecko</span>
+        </p>
+      )}
       <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
         {/* Left: POTFolio info */}
         <section className="space-y-6">

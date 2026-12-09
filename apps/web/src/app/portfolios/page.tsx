@@ -20,6 +20,7 @@ const CATS = [
   { id: 'solana', label: 'Solana' },
   { id: 'stock', label: 'Stocks' },
   { id: 'meme', label: 'Memes' },
+  { id: 'garden', label: 'Garden' },
 ] as const
 
 const SORTS = [

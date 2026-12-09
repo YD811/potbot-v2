@@ -1,4 +1,4 @@
-import type { Condition, StageId } from '@/lib/garden/config'
+import type { Condition, Species, StageId } from '@/lib/garden/config'
 import { AVAILABLE_ART, plantImage } from '@/lib/garden/state'
 
 const EFFECT_FILTER: Record<Condition, string> = {
@@ -33,19 +33,19 @@ function Flakes() {
 }
 
 export function Plant({
-  stage, condition, label, color, alt, src: forcedSrc, size = 'md', scaleByStage = false,
+  stage, condition, species, alt, src: forcedSrc, size = 'md', scaleByStage = false,
 }: {
   stage: StageId
   condition: Condition
-  label: string
-  color: string
+  /** Which flower. A species with no art yet is drawn with the original set. */
+  species?: Species
   alt: string
   src?: string
   size?: 'sm' | 'md' | 'lg'
   /** Card mode: plant width grows with the stage so market cap reads at a glance. */
   scaleByStage?: boolean
 }) {
-  const { src, effect } = forcedSrc ? { src: forcedSrc, effect: null } : plantImage(stage, condition, AVAILABLE_ART)
+  const { src, effect } = forcedSrc ? { src: forcedSrc, effect: null } : plantImage(stage, condition, AVAILABLE_ART, species)
   const w = size === 'lg' ? 'w-56' : size === 'sm' ? 'w-24' : 'w-36'
   return (
     <div className={`relative ${scaleByStage ? '' : w} aspect-[2/3] select-none [container-type:inline-size]`} style={scaleByStage ? { width: `${58 + 8.4 * (stage - 1)}%`, maxWidth: 112 + 14 * (stage - 1) } : undefined}>
@@ -63,14 +63,6 @@ export function Plant({
           {effect === 'rising' ? <Sparkles /> : <Flakes />}
         </svg>
       ) : null}
-      {/* Sector name painted on the pot: cream lettering with a thin sector-colour rule under it. */}
-      <span
-        className="pointer-events-none absolute left-1/2 top-[83%] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center font-display font-semibold uppercase leading-none"
-        style={{ fontSize: `${Math.min(9.5, 36 / Math.max(label.length, 1))}cqw`, letterSpacing: '0.12em', color: '#FFF3E2', textShadow: '0 1px 0 rgba(90,40,18,0.55), 0 0 6px rgba(90,40,18,0.25)' }}
-      >
-        {label}
-        <span className="mt-[0.3em] block h-[0.18em] w-[70%] rounded-full" style={{ backgroundColor: color, boxShadow: '0 0 0 0.06em rgba(255,243,226,0.55)' }} />
-      </span>
     </div>
   )
 }
