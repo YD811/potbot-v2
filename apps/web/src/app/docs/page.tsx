@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { PageHeader } from '@/components/PageHeader'
+import { DocsNav, type DocsSection } from '@/components/docs/DocsNav'
 import { HowAPotWorks } from '@/components/pot-index/HowAPotWorks'
 import { FeeCalculator } from '@/components/pot-index/FeeCalculator'
 import { BagVsPotfolio } from '@/components/bag/BagVsPotfolio'
@@ -14,20 +15,20 @@ export const metadata: Metadata = {
 
 const GH = 'https://github.com/YD811/potbot-v2/blob/main'
 
-const TOC: [string, string][] = [
-  ['what', 'What is PotBot'],
-  ['potfolio', 'How a POTFolio works'],
-  ['bag', 'BAG'],
-  ['garden', 'Garden'],
-  ['roadmap', 'Roadmap'],
-  ['risks', 'Risks and disclaimers'],
-  ['litepaper', 'Litepaper'],
-  ['reference', 'Reference'],
+const SECTIONS: DocsSection[] = [
+  { id: 'what', label: 'Overview' },
+  { id: 'potfolio', label: 'How a POTFolio works' },
+  { id: 'bag', label: 'BAG' },
+  { id: 'garden', label: 'Garden' },
+  { id: 'roadmap', label: 'Roadmap' },
+  { id: 'risks', label: 'Risks & disclaimers' },
+  { id: 'litepaper', label: 'Litepaper' },
+  { id: 'reference', label: 'Reference' },
 ]
 
 const ROADMAP: { state: 'Live' | 'Devnet' | 'Next'; t: string; b: string }[] = [
   { state: 'Live', t: 'BAG on mainnet', b: 'Bitcoin, Anthropic and gold in one buy through Jupiter, straight into your wallet. Unaudited beta with a limit per buy. BAG holds nothing: it only routes swaps.' },
-  { state: 'Devnet', t: 'POTFolio v2', b: 'Create a basket, deposit, hold one token, exit to the assets, USDC or SOL. Runs on test tokens.' },
+  { state: 'Devnet', t: 'POTFolio v2', b: 'Create a basket, deposit, hold one token, exit to the assets or to USDC. Deposits are in USDC only. Runs on test tokens.' },
   { state: 'Devnet', t: 'CoinGecko PriceFeed oracle', b: 'CoinGecko prices written on-chain, so a basket can hold long-tail Solana tokens. Used by the Garden POTFolios.' },
   { state: 'Next', t: 'External audit, then mainnet', b: 'One full audit of the POTFolio program before it takes a real deposit. Then one capped flagship POTFolio, then invited creators.' },
   { state: 'Next', t: 'Tokenized stocks via Token-2022', b: 'Baskets that mix crypto with tokenized stocks. The v2 program already lists Token-2022 assets on devnet.' },
@@ -65,9 +66,9 @@ function ItemLink({ href, children, className }: { href: string; children: React
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="mt-16 scroll-mt-28">
+    <section id={id} className="mt-16 scroll-mt-36 lg:scroll-mt-28">
       <h2 className="mb-4 font-display text-2xl font-semibold tracking-[-0.02em] text-white sm:text-3xl">{title}</h2>
-      <div className="space-y-4 text-[15px] leading-relaxed text-pot-muted">{children}</div>
+      <div className="space-y-4 text-base leading-relaxed text-pot-muted">{children}</div>
     </section>
   )
 }
@@ -76,7 +77,7 @@ function Point({ title, children }: { title: string; children: React.ReactNode }
   return (
     <div className="rounded-3xl border border-pot-border bg-pot-card p-5">
       <h3 className="font-semibold text-white">{title}</h3>
-      <p className="mt-1 text-[15px] leading-relaxed text-pot-muted">{children}</p>
+      <p className="mt-1 text-base leading-relaxed text-pot-muted">{children}</p>
     </div>
   )
 }
@@ -87,18 +88,16 @@ function Num({ children }: { children: React.ReactNode }) {
 
 export default function DocsPage() {
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <PageHeader
         eyebrow="Docs"
         title="How PotBot works"
         lede="One index token for a basket of tokenized assets on Solana. What it is, how it works, where it stands, and what can go wrong."
+        className="!mb-6"
       />
-
-      <nav aria-label="On this page" className="flex flex-wrap gap-2">
-        {TOC.map(([id, label]) => (
-          <a key={id} href={`#${id}`} className="rounded-full border border-pot-border px-3.5 py-1.5 text-sm text-pot-muted transition hover:border-pot-muted/60 hover:text-white">{label}</a>
-        ))}
-      </nav>
+      <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
+        <DocsNav sections={SECTIONS} />
+        <div className="min-w-0 max-w-3xl [&>section:first-child]:mt-8 lg:[&>section:first-child]:mt-0">
 
       <Section id="what" title="What is PotBot">
         <p>
@@ -117,7 +116,7 @@ export default function DocsPage() {
         <HowAPotWorks compact />
         <div className="grid gap-3 sm:grid-cols-2">
           <Point title="Deposit">
-            Deposit USDC with one approval. The program values the basket at current prices, mints your tokens at that value, then buys the
+            Deposits are in USDC only, with one approval. The program values the basket at current prices, mints your tokens at that value, then buys the
             basket leg by leg with your cash. On devnet this is test USDC.
           </Point>
           <Point title="Mint">
@@ -126,7 +125,7 @@ export default function DocsPage() {
           </Point>
           <Point title="Exit any time">
             Redeem for your share of every asset in kind: this needs no price, no keeper and no permission, and it cannot be paused. Or
-            exit to USDC or SOL: the assets are sold in the same transaction and the program checks you received at least a minimum.
+            exit to USDC: the assets are sold in the same transaction and the program checks you received at least a minimum.
           </Point>
           <Point title="No withdraw instruction">
             The Pot is an address owned by the program, with no private key. The program can mint, redeem and let keepers swap inside
@@ -183,9 +182,9 @@ export default function DocsPage() {
         <ol className="grid gap-3 sm:grid-cols-2">
           {ROADMAP.map((r) => (
             <li key={r.t} className="rounded-3xl border border-pot-border bg-pot-card p-5">
-              <span className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.12em] ${r.state === 'Live' ? 'border-pot-green text-pot-green' : r.state === 'Devnet' ? 'border-pot-accent text-pot-accent' : 'border-pot-border text-pot-muted'}`}>{r.state}</span>
+              <span className={`rounded-full border px-2.5 py-0.5 font-mono text-xs uppercase tracking-[0.12em] ${r.state === 'Live' ? 'border-pot-green text-pot-green' : r.state === 'Devnet' ? 'border-pot-accent text-pot-accent' : 'border-pot-border text-pot-muted'}`}>{r.state}</span>
               <h3 className="mt-3 font-semibold text-white">{r.t}</h3>
-              <p className="mt-1 text-[15px] leading-relaxed text-pot-muted">{r.b}</p>
+              <p className="mt-1 text-base leading-relaxed text-pot-muted">{r.b}</p>
             </li>
           ))}
         </ol>
@@ -230,7 +229,7 @@ export default function DocsPage() {
             <h3 className="font-display text-lg font-semibold text-white">Product</h3>
             <p className="mt-1">
               A POTFolio is a basket with fixed weights and one index token. Depositing mints the token at the basket&apos;s current value.
-              Holding the token is holding the basket. Exiting burns the token for the assets, or for USDC or SOL, in the same transaction.
+              Holding the token is holding the basket. Exiting burns the token for the assets or for USDC, in the same transaction.
               BAG is the simpler first step, live on mainnet: one buy that puts the assets straight into your wallet. The Solana Garden is the
               analytics layer: it shows which narratives are growing, and each one can become a basket.
             </p>
@@ -284,9 +283,11 @@ export default function DocsPage() {
 
       <section className="mt-16 rounded-[28px] bg-pot-accent p-8 text-[#1A120C] sm:p-10">
         <h2 className="font-display text-3xl font-semibold leading-tight">Questions the docs do not answer?</h2>
-        <p className="mt-3 max-w-[34em] text-base opacity-90">Ask in public on X. Every answer becomes a docs page.</p>
+        <p className="mt-3 max-w-[34em] text-base">Ask in public on X. Every answer becomes a docs page.</p>
         <a href="https://x.com/PotBot_sol" target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:bg-[#1A120C]/10">Ask @PotBot_sol</a>
       </section>
+        </div>
+      </div>
     </div>
   )
 }

@@ -741,3 +741,5 @@ html[data-theme="light"] .text-sky-500 { color: #0B6A9C !important; }
 /* Nothing smaller than 12 px; running text 16 px on desktop, 15 px on phones. */
 html { font-size: 16px; }
 @media (max-width: 639px) { html { font-size: 15px; } }
+/* Floor for the smallest labels, site-wide. */
+.text-\[9px\], .text-\[10px\], .text-\[11px\] { font-size: 12px !important; }
