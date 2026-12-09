@@ -81,3 +81,33 @@ A plant species per narrative (sunflower for memes, cactus for stablecoins, oliv
 - Navigation: top nav is BAG · Portfolios · Long Tail. Portfolios has tabs All | Garden. `/long-tail` is the hub: Garden and the CoinGecko PriceFeed oracle are always shown; Autopilot and Pocket Garden cards appear only with `NEXT_PUBLIC_LT_SHOW_AUTOPILOT=true` / `NEXT_PUBLIC_LT_SHOW_POCKET_GARDEN=true`.
 - Gaming POTFolio holds IDLE instead of GMT: the oracle's 3% CoinGecko/Jupiter check refused GMT. The Garden view still lists GMT as a member of the narrative.
 - A condition without its own art is a CSS effect on the plant only; the pot keeps its colour.
+
+## Climate & seasons
+
+A layer above the plants: what the last month and the last week did, for the whole crypto market, for Solana and for each sector. Plant size and condition are unchanged by it.
+
+**Formula** (`apps/web/src/lib/garden/season.ts`, thresholds in `SEASON_RULES` in `config.ts`):
+
+| Season | Trend over 30 days | Momentum over 7 days |
+|---|---|---|
+| Summer | 0 or up | above -2% |
+| Autumn | 0 or up | -2% or lower |
+| Winter | down | below +2% |
+| Spring | down | +2% or higher |
+
+- `momentumTurn` 0.02: how far the week must move against the month before the season turns. `relStrengthBand` 0.03: a sector whose week is within 3 points of Solana's moves "with" it, otherwise "ahead" or "behind".
+- Changes are market cap weighted with each token capped at 40% (`tokenWeightCap`, the same rule and code as the Pot change).
+- Solana = every Solana-native token the garden loaded (union of Pot members, each counted once). Sector = that Pot's members. A Pot without data has no season.
+- Breadth = tokens with a 7d change above 0, out of tokens with a 7d change.
+
+**Endpoints** (CoinGecko only):
+
+- `/coins/markets?category=solana-ecosystem&price_change_percentage=7d,14d,30d`: 30d and 7d change per token.
+- `/global`: `fear_and_greed_index {value, sentiment}`, `total_market_cap.usd`.
+- `/global/market_cap_chart?vs_currency=usd&days=31`: daily total market cap; the market's 30d and 7d change are read from it against the current total.
+
+**Fallback**: `/global/market_cap_chart` needs the Analyst plan. If it fails (for example 403 after the key's plan ends), the market has no season: `climate.market.trend30d` and `momentum7d` are `null`, the page shows "no history", and a warning is added. If `/global` fails there is no Fear & Greed. Neither call can fail the garden. No third-party Fear & Greed source is used.
+
+**Snapshot**: `GardenSnapshot.climate = { market, solana, sectors }` (`types.ts`); it is part of `/api/garden`, `?summary=1` and `?compact=1`, and of the recorded fixture, so snapshot mode shows seasons too.
+
+**UI**: season hero and sector strip at the top of `/portfolios/garden`, a season tint and icon on each Pot card, a season line on the Pot page, a Seasons table in the legend, the Solana season on the share card. Copy rule: a season describes past prices; it is never called a forecast.

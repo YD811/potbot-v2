@@ -2,11 +2,12 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { ATTRIBUTION, GARDEN_DISCLAIMER, POTS, RULES, STAGES, type Condition } from '@/lib/garden/config'
+import { ATTRIBUTION, GARDEN_DISCLAIMER, POTS, RULES, SEASON_COPY, SEASON_NAME, STAGES, type Condition, type Season } from '@/lib/garden/config'
 import { memberWeights, weightSlices } from '@/lib/garden/state'
 import type { GardenPot, GardenSnapshot, GardenToken } from '@/lib/garden/types'
 import { usdCompact, utc } from '@/components/long-tail/format'
 import { Plant } from './Plant'
+import { SeasonHero, SeasonIcon, SeasonLegend, SectorStrip, seasonTint, vsSolanaText } from './Climate'
 
 const CONDITION_COPY: Record<Condition, { label: string; cls: string; rule: string }> = {
   rising: { label: 'Rising fast', cls: 'border-pot-green/60 text-pot-green', rule: `market cap +${RULES.risingAt7d * 100}% or more in 7 days` },
@@ -38,13 +39,16 @@ function Spark({ values, color }: { values: number[]; color: string }) {
 const speciesOf = (potId: string) => POTS.find(p => p.id === potId)?.species
 
 /** A Pot in the garden: a link to its own page, so opening it never lands off-screen. */
-function PotCard({ pot }: { pot: GardenPot }) {
+function PotCard({ pot, season = null }: { pot: GardenPot; season?: Season | null }) {
   const nodata = pot.status === 'nodata'
   return (
     <Link
+      id={`pot-${pot.id}`}
       href={`/portfolios/garden/${pot.id}`}
-      className="flex flex-col items-center rounded-2xl border border-pot-border bg-pot-card p-3 text-left transition hover:border-pot-accent/60 focus-visible:border-pot-accent focus-visible:outline-none"
+      style={seasonTint(season)}
+      className="relative flex scroll-mt-32 flex-col items-center rounded-2xl border border-pot-border bg-pot-card p-3 text-left transition hover:border-pot-accent/60 focus-visible:border-pot-accent focus-visible:outline-none"
     >
+      {season ? <span className="absolute right-3 top-3" title={`Sector season: ${SEASON_NAME[season]}`}><SeasonIcon season={season} className="h-5 w-5" /></span> : null}
       <div className="flex h-[200px] w-full items-end justify-center sm:h-[276px]">
         {nodata ? (
           <Plant stage={1} condition="healthy" alt={`${pot.name}: not enough data`} src="/garden-v1/state-nodata.webp" />
@@ -167,11 +171,17 @@ function TokenRow({ token: t, weight, openUp }: { token: GardenToken; weight: nu
   )
 }
 
-export function PotDetail({ pot, potfolioHref = null }: { pot: GardenPot; potfolioHref?: string | null }) {
+export function PotDetail({ pot, potfolioHref = null, climate = null }: { pot: GardenPot; potfolioHref?: string | null; climate?: { season: Season | null; vsSolana: 'ahead' | 'with' | 'behind' | null } | null }) {
   const next = pot.stage < 6 ? STAGES[pot.stage] : null
   const weights = memberWeights(pot.members)
   return (
     <section className="mt-6 rounded-2xl border border-pot-border bg-pot-card p-5">
+      {climate?.season ? (
+        <p className="mb-4 flex flex-wrap items-center gap-2 text-sm text-pot-ink">
+          <SeasonIcon season={climate.season} className="h-5 w-5" />
+          <span><span className="font-semibold">Sector season: {SEASON_NAME[climate.season]}</span> — {SEASON_COPY[climate.season].replace(/^./, c => c.toLowerCase())}{vsSolanaText(climate.vsSolana) ? ` · ${vsSolanaText(climate.vsSolana)}` : ''}</span>
+        </p>
+      ) : null}
       <div className="flex flex-col gap-6 md:flex-row">
         <div className="flex justify-center md:w-64">
           <Plant stage={pot.stage} condition={pot.condition} species={speciesOf(pot.id)} alt={pot.name} size="lg" />
@@ -223,7 +233,7 @@ export function PotDetail({ pot, potfolioHref = null }: { pot: GardenPot; potfol
   )
 }
 
-export function Legend() {
+export function Legend({ seasons = false }: { seasons?: boolean }) {
   return (
     <section className="mt-10 grid gap-6 md:grid-cols-2">
       <div className="rounded-2xl border border-pot-border bg-pot-card p-5">
@@ -249,6 +259,7 @@ export function Legend() {
         </ul>
         <p className="mt-3 text-xs text-pot-muted">Checked in this order; the first match wins. Changes are weighted by market cap, with no token above {RULES.tokenWeightCap * 100}% of its Pot, and use price change over the window (constant supply).</p>
       </div>
+      {seasons ? <SeasonLegend /> : null}
     </section>
   )
 }
@@ -269,12 +280,15 @@ export function SolanaGarden({ garden, error }: { garden: GardenSnapshot | null;
         <span>Updated {utc(garden.observedAt)}</span>
       </div>
 
+      {garden.climate ? <SeasonHero climate={garden.climate} observedAt={garden.observedAt} /> : null}
+      {garden.climate ? <SectorStrip climate={garden.climate} pots={pots} /> : null}
+
       {garden.note.length ? (
         <p className="mb-6 rounded-2xl border border-pot-border bg-pot-card p-4 text-sm text-pot-ink"><span className="font-semibold">This week: </span>{garden.note.join(' ')}</p>
       ) : null}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {pots.map(p => <PotCard key={p.id} pot={p} />)}
+        {pots.map(p => <PotCard key={p.id} pot={p} season={garden.climate?.sectors[p.id]?.season ?? null} />)}
       </div>
       <p className="mt-3 text-xs text-pot-muted">Open a Pot for its tokens, weights and history. {GARDEN_DISCLAIMER}</p>
 
@@ -290,7 +304,7 @@ export function SolanaGarden({ garden, error }: { garden: GardenSnapshot | null;
         </section>
       ) : null}
 
-      <Legend />
+      <Legend seasons={!!garden.climate} />
 
       {garden.warnings.length ? <ul className="mt-6 list-disc pl-5 text-xs text-pot-muted">{garden.warnings.map(w => <li key={w}>{w}</li>)}</ul> : null}
 

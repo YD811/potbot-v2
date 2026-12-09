@@ -3,6 +3,7 @@ import { labMode, MarketDataError } from '@/lib/long-tail/coingecko.server'
 import { EXCLUDED_TOKENS, POTS, SOLANA_ECOSYSTEM_CATEGORY } from './config'
 import { buildPots, buildTreasury, gardenNote, solanaNativeIds, type MarketRow, type TreasuryRaw } from './build'
 import { GARDEN_SNAPSHOT } from './snapshot'
+import { buildClimate, seriesChange, type MarketInput } from './season'
 import type { GardenSnapshot } from './types'
 
 const BASE = 'https://pro-api.coingecko.com/api/v3/'
@@ -45,6 +46,29 @@ async function nativeList(fetchImpl: typeof fetch): Promise<Set<string>> {
   return ids
 }
 
+type GlobalRaw = { data?: { total_market_cap?: { usd?: number }; market_cap_change_percentage_24h_usd?: number; fear_and_greed_index?: { value?: number; sentiment?: string } } }
+type GlobalChartRaw = { market_cap_chart?: { market_cap?: [number, number][] } }
+
+/**
+ * Whole-market climate from CoinGecko only: /global (Fear & Greed, total market cap) and
+ * /global/market_cap_chart (daily history; needs the Analyst plan). Neither call can fail the garden:
+ * without history the market has no season, without /global no Fear & Greed.
+ */
+async function marketClimate(fetchImpl: typeof fetch, warnings: string[]): Promise<MarketInput> {
+  const [global, chart] = await Promise.all([
+    cg<GlobalRaw>('global', fetchImpl).catch(() => null),
+    cg<GlobalChartRaw>('global/market_cap_chart?vs_currency=usd&days=31', fetchImpl).catch(() => null),
+  ])
+  const fg = global?.data?.fear_and_greed_index
+  const fearGreed = fg && typeof fg.value === 'number' && Number.isFinite(fg.value) ? { value: fg.value, sentiment: typeof fg.sentiment === 'string' ? fg.sentiment : '' } : null
+  const series = chart?.market_cap_chart?.market_cap ?? []
+  const now = global?.data?.total_market_cap?.usd ?? null
+  const trend30d = seriesChange(series, 30, now)
+  const momentum7d = seriesChange(series, 7, now)
+  if (trend30d === null || momentum7d === null) warnings.push('Whole-market history was unavailable: the market has no season (no history).')
+  return { trend30d: momentum7d === null ? null : trend30d, momentum7d: trend30d === null ? null : momentum7d, fearGreed }
+}
+
 const markets = (q: string) => `coins/markets?vs_currency=usd&per_page=250&${q}`
 
 export async function buildLiveGarden(fetchImpl: typeof fetch = fetch): Promise<GardenSnapshot> {
@@ -61,14 +85,14 @@ export async function buildLiveGarden(fetchImpl: typeof fetch = fetch): Promise<
 
   const pages = await Promise.all(
     Array.from({ length: SOLANA_PAGES }, (_, i) =>
-      cg<MarketRow[]>(markets(`category=${SOLANA_ECOSYSTEM_CATEGORY}&page=${i + 1}&sparkline=true&price_change_percentage=7d,14d`), fetchImpl),
+      cg<MarketRow[]>(markets(`category=${SOLANA_ECOSYSTEM_CATEGORY}&page=${i + 1}&sparkline=true&price_change_percentage=7d,14d,30d`), fetchImpl),
     ),
   )
   const solanaRows = pages.flat()
   const observedAt = new Date().toISOString()
 
   const cats = [...new Set([...resolved.values()].filter((c): c is string => !!c))]
-  const [catRows, stableRows, treasuryRaw, coinList] = await Promise.all([
+  const [catRows, stableRows, treasuryRaw, coinList, market] = await Promise.all([
     Promise.all(cats.map(c => cg<MarketRow[]>(markets(`category=${c}&page=1`), fetchImpl).then(rows => [c, rows] as const))),
     known.has('stablecoins') ? cg<MarketRow[]>(markets('category=stablecoins&page=1'), fetchImpl) : Promise.resolve([] as MarketRow[]),
     cg<TreasuryRaw>('companies/public_treasury/solana', fetchImpl).catch(() => {
@@ -79,6 +103,7 @@ export async function buildLiveGarden(fetchImpl: typeof fetch = fetch): Promise<
       warnings.push('Could not load token platforms; Pots may include tokens bridged from other chains.')
       return null
     }),
+    marketClimate(fetchImpl, warnings),
   ])
   const categoryIds = new Map<string, Set<string>>(catRows.map(([c, rows]) => [c, new Set(rows.map(r => r.id).filter((x): x is string => !!x))]))
   const excluded = new Set<string>(['solana', 'wrapped-solana', ...EXCLUDED_TOKENS.map(t => t.id), ...stableRows.map(r => r.id).filter((x): x is string => !!x)])
@@ -86,7 +111,7 @@ export async function buildLiveGarden(fetchImpl: typeof fetch = fetch): Promise<
   const pots = buildPots(solanaRows, categoryIds, resolved, excluded, coinList && coinList.size ? coinList : null)
   const solRow = solanaRows.find(r => r.id === 'solana')
   const treasury = treasuryRaw ? buildTreasury(treasuryRaw, solRow) : null
-  return { mode: 'live', observedAt, servedAt: new Date().toISOString(), pots, treasury, note: gardenNote(pots), warnings }
+  return { mode: 'live', observedAt, servedAt: new Date().toISOString(), pots, treasury, note: gardenNote(pots), warnings, climate: buildClimate(pots, market) }
 }
 
 let cached: { at: number; value: GardenSnapshot } | null = null

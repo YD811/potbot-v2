@@ -7,6 +7,8 @@ import { buildPots, buildTreasury, gardenNote, solanaNativeIds, type MarketRow }
 import { EXCLUDED_TOKENS, POTS, RULES } from './config'
 import { GARDEN_DEVNET_ASSETS, GARDEN_DEVNET_POTS, gardenIdForSymbol } from './devnet-pots'
 import { buildLiveGarden } from './garden.server'
+import { breadth, buildClimate, classifySeason, relativeStrength, seriesChange, weightedChange as seasonChange } from './season'
+import { SEASON_COPY, SEASON_RULES } from './config'
 
 test('raw stage thresholds', () => {
   assert.equal(rawStage(10e6), 1)
@@ -187,4 +189,81 @@ test('excluded tokens are in no devnet Pot and in no recorded Pot', () => {
   assert.ok(GARDEN_DEVNET_ASSETS.every(a => !ids.has(a.coingeckoId)))
   const snap = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src/lib/garden/fixtures/garden-snapshot.json'), 'utf8')) as { pots: { members: { id: string }[] }[] }
   assert.ok(snap.pots.every(p => p.members.every(m => !ids.has(m.id))))
+})
+
+test('season: four quadrants', () => {
+  assert.equal(classifySeason(0.12, 0.05), 'summer')
+  assert.equal(classifySeason(0.12, -0.05), 'autumn')
+  assert.equal(classifySeason(-0.12, -0.05), 'winter')
+  assert.equal(classifySeason(-0.12, 0.05), 'spring')
+  assert.deepEqual(Object.keys(SEASON_COPY).sort(), ['autumn', 'spring', 'summer', 'winter'])
+})
+
+test('season: dead band edges at exactly the turn threshold, and a flat month', () => {
+  const t = SEASON_RULES.momentumTurn
+  assert.equal(t, 0.02)
+  // Up month: exactly -2% turns to autumn, just inside the band stays summer.
+  assert.equal(classifySeason(0.1, -t), 'autumn')
+  assert.equal(classifySeason(0.1, -t + 1e-9), 'summer')
+  // Down month: exactly +2% turns to spring, just inside the band stays winter.
+  assert.equal(classifySeason(-0.1, t), 'spring')
+  assert.equal(classifySeason(-0.1, t - 1e-9), 'winter')
+  // A month at exactly 0 counts as up.
+  assert.equal(classifySeason(0, 0), 'summer')
+  assert.equal(classifySeason(0, -t), 'autumn')
+})
+
+test('season: weighted change caps one token at 40% and returns null without data', () => {
+  const rows = [
+    { marketCapUsd: 900, change7d: 1, change30d: 0.5 },
+    { marketCapUsd: 50, change7d: 0, change30d: null },
+    { marketCapUsd: 50, change7d: 0, change30d: 0 },
+  ]
+  assert.equal(SEASON_RULES.tokenWeightCap, RULES.tokenWeightCap)
+  // The giant is 90% of the market cap but weighs 40%.
+  assert.ok(Math.abs((seasonChange(rows, 'change7d') as number) - 0.4) < 1e-9)
+  assert.equal(seasonChange([], 'change7d'), null)
+  assert.equal(seasonChange([{ marketCapUsd: 10, change7d: null }], 'change7d'), null)
+  assert.equal(seasonChange([{ marketCapUsd: 10, change7d: 0.1 }], 'change30d'), null)
+  assert.ok(seasonChange(rows, 'change30d') !== null)
+})
+
+test('season: relative strength band and breadth', () => {
+  const b = SEASON_RULES.relStrengthBand
+  assert.equal(relativeStrength(0.1, 0.1 - b - 0.001), 'ahead')
+  assert.equal(relativeStrength(0.1, 0.1 + b + 0.001), 'behind')
+  assert.equal(relativeStrength(0.1, 0.1), 'with')
+  assert.equal(relativeStrength(0.03, 0), 'with')
+  assert.deepEqual(breadth([{ change7d: 0.1 }, { change7d: -0.1 }, { change7d: 0 }, { change7d: null }]), { up: 1, total: 3 })
+  assert.deepEqual(breadth([]), { up: 0, total: 0 })
+})
+
+test('season: change over a daily series, and null when the series is too short', () => {
+  const day = 86_400_000
+  const series = Array.from({ length: 32 }, (_, i) => [i * day, 100 + i] as [number, number])
+  assert.ok(Math.abs((seriesChange(series, 30) as number) - (131 / 101 - 1)) < 1e-9)
+  assert.ok(Math.abs((seriesChange(series, 7) as number) - (131 / 124 - 1)) < 1e-9)
+  assert.ok(Math.abs((seriesChange(series, 7, 248) as number) - 1) < 1e-9, 'a current value replaces the last point')
+  assert.equal(seriesChange(series.slice(-10), 30), null)
+  assert.equal(seriesChange([], 30), null)
+})
+
+test('climate: Solana counts each token once, nodata Pots have no season, market without history is null', () => {
+  const tok = (id: string, m: number, c7: number, c30: number) => ({ id, symbol: id, name: id, image: null, priceUsd: 1, marketCapUsd: m, volume24hUsd: 1, change7d: c7, change14d: 0, change30d: c30 })
+  const pots = [
+    { id: 'a', status: 'ok' as const, members: [tok('x', 100, 0.1, 0.2), tok('y', 100, 0.1, 0.2), tok('z', 100, 0.1, 0.2)] },
+    { id: 'b', status: 'ok' as const, members: [tok('x', 100, 0.1, 0.2), tok('u', 100, -0.2, -0.3), tok('v', 100, -0.2, -0.3)] },
+    { id: 'c', status: 'nodata' as const, members: [tok('w', 100, 0.5, 0.5)] },
+  ]
+  const c = buildClimate(pots, { trend30d: null, momentum7d: null, fearGreed: { value: 14, sentiment: 'extreme_fear' } })!
+  assert.equal(c.solana.breadth.total, 6)
+  assert.equal(c.solana.breadth.up, 4)
+  assert.equal(c.sectors.a.season, 'summer')
+  assert.equal(c.sectors.a.vsSolana, 'ahead')
+  assert.equal(c.sectors.b.season, 'winter')
+  assert.equal(c.sectors.b.vsSolana, 'behind')
+  assert.deepEqual(c.sectors.c, { season: null, trend30d: null, momentum7d: null, vsSolana: null })
+  assert.equal(c.market.season, null)
+  assert.equal(c.market.fearGreed?.value, 14)
+  assert.equal(buildClimate([{ id: 'a', status: 'ok', members: [] }], { trend30d: 0.1, momentum7d: 0.1, fearGreed: null }), null)
 })

@@ -72,6 +72,29 @@ export const TREASURY_POT = {
   blurb: 'SOL held by public companies (CoinGecko public treasury data).',
 }
 
+/** Seasons: trend over the month against momentum over the week. See lib/garden/season.ts. */
+export const SEASON_RULES = {
+  /** The week has "turned" once it moves this far against the month's direction. */
+  momentumTurn: 0.02,
+  /** A sector within this many points of Solana's week moves "with" it. */
+  relStrengthBand: 0.03,
+  trendDays: 30,
+  momentumDays: 7,
+  tokenWeightCap: RULES.tokenWeightCap,
+} as const
+
+export type Season = 'summer' | 'autumn' | 'winter' | 'spring'
+
+export const SEASON_COPY: Record<Season, string> = {
+  summer: 'Up over the month and still rising this week',
+  autumn: 'Up over the month, cooling this week',
+  winter: 'Down over the month, not turning yet',
+  spring: 'Down over the month, picking up this week',
+}
+
+export const SEASON_NAME: Record<Season, string> = { summer: 'Summer', autumn: 'Autumn', winter: 'Winter', spring: 'Spring' }
+export const SEASON_DISCLAIMER = 'Seasons describe past prices. Not a forecast or investment advice.'
+
 /**
  * Tokens left out of every Pot, in the Garden view and in the devnet POTFolios alike.
  * Rule: the price oracle's two sources (CoinGecko and Jupiter) disagree on the token by more than 3%,
