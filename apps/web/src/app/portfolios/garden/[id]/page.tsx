@@ -3,7 +3,9 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { Legend, PotDetail } from '@/components/garden/SolanaGarden'
 import { ATTRIBUTION, GARDEN_DISCLAIMER, POTS, type Season } from '@/lib/garden/config'
-import { POT_INDEX_SETTINGS } from '@/lib/pot-index/registry'
+import { POT_INDEX_ASSETS, POT_INDEX_SETTINGS } from '@/lib/pot-index/registry'
+import { COINGECKO_IDS, MINT_PRICED } from '@/lib/pot-index/coingecko-oracle.server'
+import { makePotfolioHref } from '@/lib/garden/potfolio-link'
 import { getGarden } from '@/lib/garden/garden.server'
 import type { GardenPot } from '@/lib/garden/types'
 import { utc } from '@/components/long-tail/format'
@@ -25,6 +27,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: `How the ${def.name} narrative on Solana is doing this week, drawn as a plant. Built on CoinGecko data.`,
     alternates: { canonical: `/portfolios/garden/${id}` },
   }
+}
+
+/** CoinGecko coin id → symbol, for assets that are registered on this network. */
+function registeredByCoinId(): Map<string, string> {
+  const registered = new Set(POT_INDEX_ASSETS.map(a => a.symbol))
+  const out = new Map<string, string>()
+  for (const [symbol, id] of Object.entries(COINGECKO_IDS)) if (registered.has(symbol)) out.set(id, symbol)
+  for (const a of MINT_PRICED) if (registered.has(a.symbol) && !out.has(a.coingeckoId)) out.set(a.coingeckoId, a.symbol)
+  return out
 }
 
 export default async function PotPage({ params }: Props) {
@@ -52,7 +63,7 @@ export default async function PotPage({ params }: Props) {
         </p>
       ) : null}
       {pot && pot.status === 'ok' ? (
-        <PotDetail pot={pot} climate={climate} potfolioHref={POT_INDEX_SETTINGS.gardenPots[id] ? `/portfolios/${POT_INDEX_SETTINGS.gardenPots[id]}` : null} />
+        <PotDetail pot={pot} climate={climate} makeHref={makePotfolioHref(pot, registeredByCoinId())} potfolioHref={POT_INDEX_SETTINGS.gardenPots[id] ? `/portfolios/${POT_INDEX_SETTINGS.gardenPots[id]}` : null} />
       ) : (
         <p className="mt-6 rounded-2xl border border-pot-border bg-pot-card p-4 text-sm text-pot-ink">
           {pot ? pot.reason : 'This Pot is unavailable right now. Try again in a minute.'}

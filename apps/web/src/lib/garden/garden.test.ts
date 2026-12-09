@@ -7,6 +7,8 @@ import { buildPots, buildTreasury, gardenNote, solanaNativeIds, type MarketRow }
 import { EXCLUDED_TOKENS, POTS, RULES } from './config'
 import { GARDEN_DEVNET_ASSETS, GARDEN_DEVNET_POTS, gardenIdForSymbol } from './devnet-pots'
 import { buildLiveGarden } from './garden.server'
+import { makePotfolioHref, sectorLegs } from './potfolio-link'
+import { parsePrefill } from '../pot-index/prefill'
 import { breadth, buildClimate, classifySeason, relativeStrength, seriesChange, weightedChange as seasonChange } from './season'
 import { SEASON_COPY, SEASON_RULES } from './config'
 
@@ -277,4 +279,34 @@ test('recorded snapshot carries climate with a season for Solana and for every P
     assert.ok(sector, `sector ${p.id}`)
     assert.equal(sector!.season === null, p.status !== 'ok', `season presence for ${p.id}`)
   }
+})
+
+test('sector to legs: mapped by CoinGecko id, largest first, max 5, whole percents summing to 100', () => {
+  const ids = new Map([['a', 'AAA'], ['b', 'BBB'], ['c', 'CCC'], ['d', 'DDD'], ['e', 'EEE'], ['f', 'FFF']])
+  const m = (id: string, marketCapUsd: number) => ({ id, marketCapUsd })
+  assert.deepEqual(sectorLegs([m('b', 300), m('x', 9999), m('a', 600), m('c', 100)], ids), [{ symbol: 'AAA', weight: 60 }, { symbol: 'BBB', weight: 30 }, { symbol: 'CCC', weight: 10 }])
+  const six = sectorLegs([m('a', 6), m('b', 5), m('c', 4), m('d', 3), m('e', 2), m('f', 1)], ids)!
+  assert.deepEqual(six.map(l => l.symbol), ['AAA', 'BBB', 'CCC', 'DDD', 'EEE'])
+  assert.equal(six.reduce((s, l) => s + l.weight, 0), 100)
+  const skewed = sectorLegs([m('a', 1e9), m('b', 1), m('c', 1)], ids)!
+  assert.equal(skewed.reduce((s, l) => s + l.weight, 0), 100)
+  assert.ok(skewed.every(l => Number.isInteger(l.weight) && l.weight >= 1))
+})
+
+test('sector to legs: fewer than 2 mapped assets gives no link', () => {
+  const ids = new Map([['a', 'AAA']])
+  assert.equal(sectorLegs([{ id: 'a', marketCapUsd: 5 }, { id: 'zz', marketCapUsd: 9 }], ids), null)
+  assert.equal(sectorLegs([], ids), null)
+  assert.equal(makePotfolioHref({ name: 'AI', members: [] }, ids), null)
+  // Two ids that map to one registered asset count once.
+  assert.equal(sectorLegs([{ id: 'a', marketCapUsd: 5 }, { id: 'a2', marketCapUsd: 4 }], new Map([['a', 'AAA'], ['a2', 'AAA']])), null)
+})
+
+test('sector to legs: the link opens the create form with the same legs', () => {
+  const ids = new Map([['jup', 'JUP'], ['pyth', 'PYTH']])
+  const href = makePotfolioHref({ name: 'DeFi', members: [{ id: 'jup', marketCapUsd: 3 }, { id: 'pyth', marketCapUsd: 1 }] as never }, ids)!
+  const p = parsePrefill(href.split('?')[1], ['JUP', 'PYTH'])!
+  assert.equal(p.name, 'DeFi Garden')
+  assert.deepEqual(p.legs, [{ symbol: 'JUP', weight: 75 }, { symbol: 'PYTH', weight: 25 }])
+  assert.equal(p.total, 100)
 })
