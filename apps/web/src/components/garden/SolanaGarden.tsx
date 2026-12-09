@@ -7,6 +7,7 @@ import { memberWeights, weightSlices } from '@/lib/garden/state'
 import type { GardenPot, GardenSnapshot, GardenToken } from '@/lib/garden/types'
 import { usdCompact, utc } from '@/components/long-tail/format'
 import { Plant } from './Plant'
+import { NOT_ENOUGH_ASSETS } from '@/lib/garden/potfolio-link'
 import { SeasonHero, SeasonIcon, SeasonLegend, SectorStrip, seasonTint, vsSolanaText } from './Climate'
 
 const CONDITION_COPY: Record<Condition, { label: string; cls: string; rule: string }> = {
@@ -171,7 +172,7 @@ function TokenRow({ token: t, weight, openUp }: { token: GardenToken; weight: nu
   )
 }
 
-export function PotDetail({ pot, potfolioHref = null, climate = null }: { pot: GardenPot; potfolioHref?: string | null; climate?: { season: Season | null; vsSolana: 'ahead' | 'with' | 'behind' | null } | null }) {
+export function PotDetail({ pot, potfolioHref = null, makeHref, climate = null }: { pot: GardenPot; potfolioHref?: string | null; /** Prefilled create link; null = too few assets map; undefined = hide. */ makeHref?: string | null; climate?: { season: Season | null; vsSolana: 'ahead' | 'with' | 'behind' | null } | null }) {
   const next = pot.stage < 6 ? STAGES[pot.stage] : null
   const weights = memberWeights(pot.members)
   return (
@@ -211,6 +212,19 @@ export function PotDetail({ pot, potfolioHref = null, climate = null }: { pot: G
               <Link href={potfolioHref} className="font-medium text-pot-accent underline">Hold this narrative as one token (devnet)</Link>
               <span className="ml-2 text-pot-muted">Test tokens only.</span>
             </p>
+          ) : null}
+          {makeHref !== undefined ? (
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              {makeHref ? (
+                <Link href={makeHref} className="inline-flex min-h-[44px] items-center rounded-full border border-pot-accent px-5 text-sm font-semibold text-pot-accent transition hover:bg-pot-accent/10">Make this a POTfolio</Link>
+              ) : (
+                <>
+                  <button type="button" disabled aria-describedby={`make-${pot.id}`} className="inline-flex min-h-[44px] cursor-not-allowed items-center rounded-full border border-pot-border px-5 text-sm font-semibold text-pot-muted opacity-70">Make this a POTfolio</button>
+                  <span id={`make-${pot.id}`} className="text-sm text-pot-muted">{NOT_ENOUGH_ASSETS}</span>
+                </>
+              )}
+              {makeHref ? <span className="text-sm text-pot-muted">Your own basket from this sector&apos;s largest tokens, weights by market cap. Devnet, test tokens only.</span> : null}
+            </div>
           ) : null}
         </div>
       </div>
