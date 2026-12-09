@@ -2,11 +2,12 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import { capWeights, conditionFor, dailyPotSeries, rawStage, stageProgress, stageWithHysteresis, weightedChange, plantImage, memberWeights, weightSlices, SPECIES_ART } from './state'
+import { capWeights, conditionFor, dailyPotSeries, rawStage, stageProgress, stageWithHysteresis, weightedChange, memberWeights, weightSlices } from './state'
 import { buildPots, buildTreasury, gardenNote, solanaNativeIds, type MarketRow } from './build'
 import { EXCLUDED_TOKENS, POTS, RULES } from './config'
 import { GARDEN_DEVNET_ASSETS, GARDEN_DEVNET_POTS, gardenIdForSymbol } from './devnet-pots'
 import { buildLiveGarden } from './garden.server'
+import { shareCardFiles, allArtFiles, ART_CONDITIONS, ART_SPECIES, ART_STAGES, getPlantSprite, HERO_ART, heroForSeason, heroLoader, MOOD_ART, moodFor, SEASON_SIGNAL, SECTOR_SPECIES, SIGNAL_ART, speciesForSector, SPRITE, spriteLoader, STATE_ART, TREASURY_ART, type Mood, type Signal } from './garden-art'
 import { makePotfolioHref, sectorLegs } from './potfolio-link'
 import { parsePrefill } from '../pot-index/prefill'
 import { breadth, buildClimate, classifySeason, relativeStrength, seriesChange, weightedChange as seasonChange } from './season'
@@ -61,11 +62,9 @@ test('daily series rescales market cap with the price sparkline', () => {
   assert.equal(d[7], 200)
 })
 
-test('progress and art fallback', () => {
+test('stage progress', () => {
   assert.equal(stageProgress(6, 99e9), 1)
   assert.ok(Math.abs(stageProgress(4, 3e9) - 0.5) < 1e-9)
-  assert.deepEqual(plantImage(4, 'frozen', new Set(['stage-4-frozen'])), { src: '/garden-v1/stage-4-frozen.webp', effect: null })
-  assert.deepEqual(plantImage(2, 'frozen', new Set()), { src: '/garden-v1/stage-2-healthy.webp', effect: 'frozen' })
 })
 
 const row = (id: string, mcap: number, p7: number, p14: number): MarketRow => ({
@@ -152,23 +151,79 @@ test('donut slices: one small token keeps its name, an empty Pot has no slices',
   assert.deepEqual(weightSlices([]), [])
 })
 
-test('plant image: species art, then species healthy + effect, then the garden-v1 set', () => {
-  const v1 = new Set(['stage-3-healthy', 'stage-3-wilting'])
-  const art = { coral: new Set(['stage-3-healthy', 'stage-3-rising']) }
-  assert.deepEqual(plantImage(3, 'rising', v1, 'coral', art), { src: '/garden-v2/coral/stage-3-rising.webp', effect: null })
-  assert.deepEqual(plantImage(3, 'wilting', v1, 'coral', art), { src: '/garden-v2/coral/stage-3-healthy.webp', effect: 'wilting' })
-  // A species with no art yet, and purple itself, use garden-v1.
-  assert.deepEqual(plantImage(3, 'wilting', v1, 'lotus', art), { src: '/garden-v1/stage-3-wilting.webp', effect: null })
-  assert.deepEqual(plantImage(3, 'frozen', v1, 'purple', art), { src: '/garden-v1/stage-3-healthy.webp', effect: 'frozen' })
-  assert.deepEqual(plantImage(3, 'healthy', v1), { src: '/garden-v1/stage-3-healthy.webp', effect: null })
+test('art: the resolver picks the species, generic, dormant and no-data sprites', () => {
+  assert.equal(getPlantSprite('hibiscus', 4, 'wilting'), '/garden-v2/Solana-Garden-Species/hibiscus/stage-4-wilting')
+  assert.equal(getPlantSprite('azalea', 1, 'healthy'), '/garden-v2/Solana-Garden-Species/azalea/stage-1-healthy')
+  assert.equal(getPlantSprite(null, 5, 'healthy'), '/garden-v2/Solana-Garden/stage-5-fullbloom')
+  assert.equal(getPlantSprite(null, 5, 'frozen'), '/garden-v2/Solana-Garden-Conditions/stage-5-frozen')
+  assert.equal(getPlantSprite('plumbago', 3, 'dormant'), '/garden-v2/Solana-Garden/state-dormant')
+  assert.equal(getPlantSprite(null, 1, 'nodata'), '/garden-v2/Solana-Garden/state-nodata')
+  assert.equal(spriteLoader({ src: '/x/y', width: 384 }), '/x/y.webp')
+  assert.equal(spriteLoader({ src: '/x/y', width: 640 }), '/x/y@2x.webp')
+  assert.equal(heroLoader({ src: '/x/hero', width: 1080 }), '/x/hero-1280.webp')
+  assert.equal(heroLoader({ src: '/x/hero', width: 1920 }), '/x/hero-1920.webp')
 })
 
-test('every species set listed in SPECIES_ART exists on disk, and every Pot names a species', () => {
-  for (const [species, files] of Object.entries(SPECIES_ART)) {
-    for (const f of files ?? []) assert.ok(fs.existsSync(path.join(process.cwd(), 'public/garden-v2', species, `${f}.webp`)), `${species}/${f}.webp`)
+test('art: every file of the typed manifest exists, in both sizes', () => {
+  const files = allArtFiles()
+  assert.equal(new Set(files).size, files.length)
+  for (const f of files) assert.ok(fs.existsSync(path.join(process.cwd(), 'public', f)), f)
+  for (const f of shareCardFiles()) assert.ok(fs.existsSync(path.join(process.cwd(), 'public', f)), f)
+  assert.equal(shareCardFiles().length, 97)
+  // Nothing on disk that the manifest does not know about.
+  const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]))
+  const onDisk = walk(path.join(process.cwd(), 'public/garden-v2')).filter(f => f.endsWith('.webp')).map(f => '/' + path.relative(path.join(process.cwd(), 'public'), f))
+  assert.deepEqual(onDisk.filter(f => !files.includes(f)), [])
+})
+
+test('art: walking the handoff manifest.json, every entry resolves to the same sprite', () => {
+  const m = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/garden-v2/manifest.json'), 'utf8'))
+  const key = (p: string) => `/garden-v2/${p.replace(/\.png$/, '')}`
+  const exists = (k: string) => ['.webp', '@2x.webp'].every(ext => fs.existsSync(path.join(process.cwd(), 'public', k + ext)))
+  let n = 0
+  for (const stage of ART_STAGES) for (const c of ART_CONDITIONS) {
+    assert.equal(getPlantSprite(null, stage, c), key(m.generic[String(stage)][c]))
+    for (const sp of ART_SPECIES) assert.equal(getPlantSprite(sp, stage, c), key(m.species[sp].stages[String(stage)][c]))
+    n += 1 + ART_SPECIES.length
   }
-  assert.ok(POTS.every(p => typeof p.species === 'string'))
-  assert.ok(new Set(POTS.map(p => p.species)).size === POTS.length, 'one species per Pot')
+  assert.equal(n, 96)
+  assert.deepEqual(Object.keys(m.species).sort(), [...ART_SPECIES].sort())
+  for (const [mood, p] of Object.entries(m.moods)) assert.equal(MOOD_ART[mood as Mood], key(p as string))
+  for (const [sig, p] of Object.entries(m.signals)) assert.equal(SIGNAL_ART[sig as Signal], key(p as string))
+  assert.equal(STATE_ART.dormant, key(m.states.dormant))
+  assert.equal(STATE_ART.nodata, key(m.states.noData))
+  assert.equal(TREASURY_ART, key(m.treasury))
+  assert.equal(HERO_ART.base, key(m.hero.base))
+  assert.equal(HERO_ART.conditions, key(m.hero.conditions))
+  for (const k of [...Object.values(MOOD_ART), ...Object.values(SIGNAL_ART), STATE_ART.dormant, STATE_ART.nodata, TREASURY_ART]) assert.ok(exists(k), k)
+  assert.deepEqual(m.spriteDimensions, [SPRITE.width * 2, SPRITE.height * 2])
+})
+
+test('art: every sector has a species, and neighbouring beds never share one', () => {
+  const ids = POTS.map(p => p.id)
+  assert.deepEqual(Object.keys(SECTOR_SPECIES).sort(), [...ids].sort())
+  const sp = ids.map(speciesForSector)
+  assert.deepEqual([speciesForSector('memes'), speciesForSector('ai'), speciesForSector('gaming'), speciesForSector('defi')], ['hibiscus', 'plumbago', 'azalea', null])
+  // In a row, and one above the other in the two-column grid.
+  for (const step of [1, 2]) for (let i = 0; i + step < sp.length; i++) assert.notEqual(sp[i], sp[i + step], `${ids[i]} and ${ids[i + step]}`)
+  // Four columns: the one allowed pair is AI above Payments (Payments is an empty pot until it has data).
+  const clash = ids.filter((_, i) => i + 4 < sp.length && sp[i] === sp[i + 4])
+  assert.deepEqual(clash, ['ai'])
+})
+
+test('art: mood and season art', () => {
+  assert.equal(moodFor('rising', 0.2), 'thriving')
+  assert.equal(moodFor('healthy', 0.03), 'growing')
+  assert.equal(moodFor('healthy', -0.03), 'steady')
+  assert.equal(moodFor('healthy', null), 'steady')
+  assert.equal(moodFor('frozen', 0.01), 'thirsty')
+  assert.equal(moodFor('wilting', -0.2), 'wilting')
+  assert.equal(heroForSeason('winter'), HERO_ART.conditions)
+  assert.equal(heroForSeason('autumn'), HERO_ART.conditions)
+  assert.equal(heroForSeason('summer'), HERO_ART.base)
+  assert.equal(heroForSeason('spring'), HERO_ART.base)
+  assert.equal(heroForSeason(null), HERO_ART.base)
+  assert.deepEqual(SEASON_SIGNAL, { summer: 'sun', autumn: 'rain', winter: 'frost', spring: 'sprouts' })
 })
 
 test('devnet Garden Pots: legs are known assets, weights sum to 100% with none above the cap', () => {

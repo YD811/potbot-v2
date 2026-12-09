@@ -31,7 +31,7 @@ Hysteresis: up only after **3 days in a row** above the next threshold; down onl
 | 3 | Frozen | moved less than ±5% in 14 days | `-frozen` | grew to this size and stopped |
 | 4 | Healthy | anything else | `-healthy` | normal life |
 
-6 sizes × 4 conditions = **24 images** in `apps/web/public/garden-v1/` (`stage-{1..6}-{healthy|rising|frozen|wilting}.webp`), plus `state-nodata` (fewer than 3 qualifying tokens), `state-dormant` (reserved for stale data), `pot-treasury` and `hero-garden`.
+The original 24 images (6 sizes × 4 conditions) are in `apps/web/public/garden-v1/` and are now used only by Pocket Garden. The Garden itself draws from `public/garden-v2/` (see "Art" below).
 
 ## 3. How a Pot is built
 1. CoinGecko category per narrative (first existing id from a candidate list, resolved via `/coins/categories/list`).
@@ -74,13 +74,13 @@ A plant species per narrative (sunflower for memes, cactus for stablecoins, oliv
 ## Garden v2 (December 2026)
 
 - A Pot card is a link to `/portfolios/garden/<id>`; the page shows a donut of token weights (capped market cap, tokens under 3% grouped as "Other") and a card with market data on hover, focus or tap of a token row.
-- Each Pot has a flower `species` (`lib/garden/config.ts`). Art is read from `public/garden-v2/<species>/`; a species with no art is drawn with the garden-v1 set. Missing art and prompts: `docs/garden-art-prompts.md`.
+- Each Pot has a flower species (`SECTOR_SPECIES` in `lib/garden/garden-art.ts`). See "Art" below.
 - Each narrative also exists as a devnet POTFolio (`lib/garden/devnet-pots.ts`, registry key `garden` in `lib/pot-index/assets.devnet.json`), listed in `/portfolios` under the Garden filter. They hold test tokens priced by the CoinGecko oracle.
 - Adding them to devnet: `PRICE_ORACLE=coingecko POT_INDEX_ADMIN_KEYPAIR=<admin> POT_INDEX_ORACLE_KEYPAIR=<oracle authority> POT_INDEX_MINT_AUTHORITY=<operator pubkey> npm run pot-index:init`. The run is resumable, never moves the oracle authority, and leaves out an asset (and its Pots) when the oracle's CoinGecko/Jupiter sanity check refuses the price.
 - Curated by category from CoinGecko data. Not investment advice.
 - Navigation: top nav is BAG · Portfolios · Long Tail. Portfolios has tabs All | Garden. `/long-tail` is the hub: Garden and the CoinGecko PriceFeed oracle are always shown; Autopilot and Pocket Garden cards appear only with `NEXT_PUBLIC_LT_SHOW_AUTOPILOT=true` / `NEXT_PUBLIC_LT_SHOW_POCKET_GARDEN=true`.
 - Gaming POTFolio holds IDLE instead of GMT: the oracle's 3% CoinGecko/Jupiter check refused GMT. The Garden view still lists GMT as a member of the narrative.
-- A condition without its own art is a CSS effect on the plant only; the pot keeps its colour.
+- Every condition has its own sprite; no CSS filters stand in for art.
 
 ## Climate & seasons
 
@@ -111,3 +111,22 @@ A layer above the plants: what the last month and the last week did, for the who
 **Snapshot**: `GardenSnapshot.climate = { market, solana, sectors }` (`types.ts`); it is part of `/api/garden`, `?summary=1` and `?compact=1`, and of the recorded fixture, so snapshot mode shows seasons too.
 
 **UI**: season hero and sector strip at the top of `/portfolios/garden`, a season tint and icon on each Pot card, a season line on the Pot page, a Seasons table in the legend, the Solana season on the share card. Copy rule: a season describes past prices; it is never called a forecast.
+
+## Art
+
+Files: `apps/web/public/garden-v2/`, in the structure of the art handoff (`manifest.json` is kept next to them):
+
+- `Solana-Garden/`: generic (purple) healthy stages, `state-dormant`, `state-nodata`, `mood-*`, `signal-*`, `pot-treasury`, `hero-garden`.
+- `Solana-Garden-Conditions/`: generic `stage-{1..6}-{rising|frozen|wilting}` and the second hero.
+- `Solana-Garden-Species/{hibiscus|plumbago|azalea}/stage-{1..6}-{healthy|rising|frozen|wilting}`.
+
+Sizes: every sprite is WebP at 512 × 768 (`name.webp`) and 1024 × 1536 (`name@2x.webp`); heroes at 1280 and 1920 wide. Share cards read 360 × 540 PNG copies of the plant sprites (`name.png`). Total: 13.0 MB of WebP plus 3.2 MB of PNG.
+
+Code: `lib/garden/garden-art.ts` is the typed manifest.
+
+- `getPlantSprite(species | null, stage 1–6, condition)` with condition `healthy | rising | frozen | wilting | dormant | nodata`; `null` is the generic flower.
+- `SECTOR_SPECIES`: Memes hibiscus, AI plumbago, Gaming azalea, DeFi generic; DePIN generic, RWA hibiscus, Payments plumbago, Liquid staking hibiscus. Neighbouring beds never share a species in a row or in the two-column grid; in four columns the one pair is AI above Payments, which is an empty pot until it has data. Anything else that plants a sector's seed should read this map.
+- `moodFor(condition, 7d change)` picks the mood picture on a Pot page; `SEASON_SIGNAL` picks the weather picture for a season (sun, rain, frost, sprouts; `signal-pests` has no use yet); `heroForSeason` picks the hero.
+- `components/garden/Plant.tsx`: `next/image` with loaders that pick the prebuilt file (nothing is resized at request time), a fixed 2:3 frame aligned to the bottom, a 150 ms crossfade when a sprite changes, a slow sway of the plant above the pot rim that is off under `prefers-reduced-motion`. Only the hero is loaded with priority.
+
+Tests (`garden.test.ts`): every file of the typed manifest exists in both sizes, nothing extra is on disk, and walking `manifest.json` gives the same sprite as the resolver for all 96 stage × condition entries.

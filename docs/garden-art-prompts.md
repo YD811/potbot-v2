@@ -1,5 +1,7 @@
 # Solana Garden: art that is still missing, and prompts for it
 
+> Superseded: the full art set landed in `apps/web/public/garden-v2/` (three species and the generic flower, every stage and condition). See "Art" in `docs/long-tail/garden.md`. The prompts below are kept for adding new species later; the file layout they describe is the old one.
+
 Each Garden Pot grows its own flower species (`species` in `apps/web/src/lib/garden/config.ts`).
 Art lives in `apps/web/public/garden-v2/<species>/stage-{1..6}-{healthy|rising|frozen|wilting}.webp`.
 A species with no files is drawn with the original purple set (`public/garden-v1/`), and a missing

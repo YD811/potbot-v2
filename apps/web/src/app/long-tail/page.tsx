@@ -6,7 +6,8 @@ import { getGarden } from '@/lib/garden/garden.server'
 import { usdCompact, utc } from '@/components/long-tail/format'
 
 const floor = (v: number) => (v >= 1e9 ? `$${v / 1e9}B` : v >= 1e6 ? `$${v / 1e6}M` : `$${v / 1e3}K`)
-import { Plant } from '@/components/garden/Plant'
+import { GardenHero, Plant } from '@/components/garden/Plant'
+import { HERO_ART, heroForSeason, speciesForSector } from '@/lib/garden/garden-art'
 
 export const metadata: Metadata = {
   title: 'Long Tail: PotBot on CoinGecko data',
@@ -86,7 +87,8 @@ export default async function LongTailPage() {
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         {demos().map(d => (
-          <article key={d.id} className="flex flex-col rounded-2xl border border-pot-border bg-pot-card p-5">
+          <article key={d.id} className="garden-card flex flex-col rounded-2xl border border-pot-border bg-pot-card p-5">
+            {d.id === 'garden' ? <GardenHero path={heroForSeason(garden?.climate?.solana.season)} alt="Pots on a wooden shelf: the plants of the Solana Garden" priority className="mb-4 !rounded-xl" /> : null}
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-xl font-semibold text-pot-ink">{d.title}</h2>
               <span className="rounded-full border border-pot-border px-2.5 py-0.5 text-xs text-pot-muted">devnet</span>
@@ -111,8 +113,7 @@ export default async function LongTailPage() {
         The bigger the plant, the bigger the market cap. Frost, sparkles or wilting leaves show what that market cap did lately.
         No charts to read: if the plant looks sad, the narrative is.
       </p>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/garden-v1/hero-garden.webp" alt="Six pots on a shelf, from a seedling to a flowering tree" className="mt-10 w-full rounded-3xl" />
+      <GardenHero path={heroForSeason(garden?.climate?.solana.season) === HERO_ART.base ? HERO_ART.conditions : HERO_ART.base} alt="Pots on a wooden shelf: plants of the Solana Garden in different sizes and conditions" wide className="mt-10" />
 
       {live.length ? (
         <Section title="Right now">
@@ -120,7 +121,7 @@ export default async function LongTailPage() {
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {live.slice(0, 8).map(p => (
               <Link key={p.id} href={`/portfolios/garden/${p.id}`} className="flex flex-col items-center rounded-2xl border border-pot-border bg-pot-card p-3 transition hover:border-pot-accent/60">
-                <Plant stage={p.stage} condition={p.condition} species={POTS.find(d => d.id === p.id)?.species} alt={`${p.name}: ${p.stageName}, ${p.condition}`} size="sm" />
+                <Plant stage={p.stage} condition={p.condition} species={speciesForSector(p.id)} alt={`${p.name}: ${p.stageName}, ${p.condition}`} size="sm" />
                 <span className="mt-1 text-sm font-semibold text-pot-ink">{p.name}</span>
                 <span className="text-xs">{usdCompact(p.marketCapUsd)} · {p.change7d === null ? 'n/a' : `${p.change7d >= 0 ? '+' : ''}${(p.change7d * 100).toFixed(1)}%`} 7d</span>
               </Link>

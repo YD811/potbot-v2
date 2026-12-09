@@ -32,16 +32,11 @@ export const RULES = {
   staleAfterHours: 36,
 } as const
 
-/** Flower species. Art: public/garden-v2/<species>/stage-{n}-{condition}.webp; `purple` is the original garden-v1 set. */
-export type Species = 'purple' | 'coral' | 'blue' | 'pink' | 'sunflower' | 'succulent' | 'tulip' | 'lotus' | 'fern'
-
 export type PotDef = {
   id: string
   label: string
   name: string
   color: string
-  /** Which flower grows in this Pot. A species with no art yet is drawn with the garden-v1 set. */
-  species: Species
   /** CoinGecko category ids, first one that exists wins. */
   categories: string[]
   blurb: string
@@ -52,14 +47,14 @@ export type PotDef = {
  * so narrow narratives come before broad ones.
  */
 export const POTS: PotDef[] = [
-  { id: 'memes', label: 'MEMES', name: 'Memes', color: '#E8A33D', species: 'coral', categories: ['solana-meme-coins', 'meme-token'], blurb: 'Meme coins on Solana.' },
-  { id: 'ai', label: 'AI', name: 'AI', color: '#5B7CFA', species: 'blue', categories: ['solana-ai', 'ai-agents', 'artificial-intelligence'], blurb: 'AI and agent tokens on Solana.' },
-  { id: 'depin', label: 'DePIN', name: 'DePIN', color: '#3F9C7A', species: 'succulent', categories: ['depin'], blurb: 'Physical infrastructure networks on Solana.' },
-  { id: 'rwa', label: 'RWA', name: 'Real-world assets', color: '#9A7B4F', species: 'sunflower', categories: ['real-world-assets-rwa', 'tokenized-assets'], blurb: 'Tokenized real-world assets on Solana.' },
-  { id: 'gaming', label: 'GAMING', name: 'Gaming', color: '#C8577A', species: 'pink', categories: ['gaming', 'play-to-earn'], blurb: 'Games and metaverse tokens on Solana.' },
-  { id: 'payments', label: 'PAY', name: 'Payments', color: '#2E8FB8', species: 'tulip', categories: ['payment-solutions'], blurb: 'Payment tokens on Solana.' },
-  { id: 'lst', label: 'LST', name: 'Liquid staking', color: '#7A5BD6', species: 'lotus', categories: ['solana-liquid-staking-tokens', 'liquid-staking-tokens', 'liquid-staking'], blurb: 'Liquid staked SOL.' },
-  { id: 'defi', label: 'DeFi', name: 'DeFi', color: '#8E5BD6', species: 'purple', categories: ['solana-defi', 'decentralized-finance-defi'], blurb: 'DEXs, lending and DeFi protocols on Solana.' },
+  { id: 'memes', label: 'MEMES', name: 'Memes', color: '#E8A33D', categories: ['solana-meme-coins', 'meme-token'], blurb: 'Meme coins on Solana.' },
+  { id: 'ai', label: 'AI', name: 'AI', color: '#5B7CFA', categories: ['solana-ai', 'ai-agents', 'artificial-intelligence'], blurb: 'AI and agent tokens on Solana.' },
+  { id: 'depin', label: 'DePIN', name: 'DePIN', color: '#3F9C7A', categories: ['depin'], blurb: 'Physical infrastructure networks on Solana.' },
+  { id: 'rwa', label: 'RWA', name: 'Real-world assets', color: '#9A7B4F', categories: ['real-world-assets-rwa', 'tokenized-assets'], blurb: 'Tokenized real-world assets on Solana.' },
+  { id: 'gaming', label: 'GAMING', name: 'Gaming', color: '#C8577A', categories: ['gaming', 'play-to-earn'], blurb: 'Games and metaverse tokens on Solana.' },
+  { id: 'payments', label: 'PAY', name: 'Payments', color: '#2E8FB8', categories: ['payment-solutions'], blurb: 'Payment tokens on Solana.' },
+  { id: 'lst', label: 'LST', name: 'Liquid staking', color: '#7A5BD6', categories: ['solana-liquid-staking-tokens', 'liquid-staking-tokens', 'liquid-staking'], blurb: 'Liquid staked SOL.' },
+  { id: 'defi', label: 'DeFi', name: 'DeFi', color: '#8E5BD6', categories: ['solana-defi', 'decentralized-finance-defi'], blurb: 'DEXs, lending and DeFi protocols on Solana.' },
 ]
 
 export const SOLANA_ECOSYSTEM_CATEGORY = 'solana-ecosystem'

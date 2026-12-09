@@ -1,3 +1,4 @@
+import { getPlantSprite, speciesForSector } from '@/lib/garden/garden-art'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { ImageResponse } from 'next/og'
@@ -32,8 +33,8 @@ export default async function OgImage({ params }: { params: Promise<{ id: string
     pot = undefined
   }
   const ok = pot && pot.status === 'ok'
-  const file = ok ? `stage-${pot!.stage}-${pot!.condition}` : 'state-nodata'
-  const plant = await readFile(path.join(process.cwd(), 'public/garden-v1/og', `${file}.png`))
+  const sprite = ok ? getPlantSprite(speciesForSector(id), pot!.stage, pot!.condition) : getPlantSprite(null, 1, 'nodata')
+  const plant = await readFile(path.join(process.cwd(), 'public', `${sprite}.png`))
     .then(b => `data:image/png;base64,${b.toString('base64')}`)
     .catch(() => null)
   const c = ok ? CONDITION[pot!.condition] : null
