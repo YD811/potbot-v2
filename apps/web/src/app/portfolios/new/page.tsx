@@ -12,6 +12,7 @@ import { POT_INDEX_ASSETS } from '@/lib/pot-index/registry'
 import { legColor } from '@/components/pot-index/CompositionBar'
 import { ConnectButton } from '@/components/ConnectButton'
 import { PageHeader } from '@/components/PageHeader'
+import { parsePrefill, suggestSymbol, type Prefill } from '@/lib/pot-index/prefill'
 
 interface Row {
   mint: string
@@ -24,14 +25,6 @@ const CATEGORY_LABEL: Record<'solana' | 'crypto' | 'stock' | 'meme' | 'garden', 
   crypto: 'Crypto',
   stock: 'Stock',
   meme: 'Meme',
-}
-
-/** Ticker from the name: initials for multi-word names, first letters for one word. */
-function suggestSymbol(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean)
-  if (words.length === 0) return ''
-  const letters = words.length >= 2 ? words.map((w) => w[0]) : [...words[0].slice(0, 4)]
-  return letters.join('').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10)
 }
 
 const TEMPLATES: { name: string; symbol: string; blurb: string; legs: [string, number][] }[] = [
@@ -74,6 +67,7 @@ export default function NewPotPage() {
   const [error, setError] = useState<string | null>(null)
   const [filter, setFilter] = useState<Filter>('all')
   const [tpl, setTpl] = useState<string | null>(null)
+  const [prefill, setPrefill] = useState<Prefill | null>(null)
 
   const applyTemplate = (t: (typeof TEMPLATES)[number]) => {
     const legs = t.legs
@@ -90,6 +84,17 @@ export default function NewPotPage() {
 
   useEffect(() => {
     document.title = 'Create a POTFolio · PotBot'
+    // Prefill from a link: ?name=<name>&legs=SOL:50,BTC:30,ETH:20 (registered symbols only).
+    const p = parsePrefill(window.location.search, POT_INDEX_ASSETS.map((a) => a.symbol))
+    if (!p) return
+    setPrefill(p)
+    if (p.name) {
+      setName(p.name)
+      setSymbol(p.symbol)
+    }
+    if (p.legs.length >= 2) {
+      setRows(p.legs.map((l) => ({ mint: POT_INDEX_ASSETS.find((a) => a.symbol === l.symbol)!.mint, weight: l.weight })))
+    }
   }, [])
 
   const total = rows.reduce((s, r) => s + r.weight, 0)
@@ -180,6 +185,16 @@ export default function NewPotPage() {
           ))}
         </div>
       </section>
+
+      {prefill && (prefill.legs.length > 0 || prefill.skipped.length > 0) && (
+        <p className="mb-6 rounded-2xl border border-pot-border bg-pot-card px-5 py-4 text-sm text-pot-muted" role="status">
+          {prefill.legs.length >= 2
+            ? <>Filled in from your link: <span className="font-mono text-white">{prefill.legs.map((l) => `${l.symbol} ${l.weight}%`).join(' · ')}</span>.</>
+            : 'The link did not have 2 assets that are available here, so the basket below is the default one.'}
+          {prefill.skipped.length > 0 && <> Left out: <span className="font-mono text-white">{prefill.skipped.map((x) => `${x.symbol} (${x.reason})`).join(', ')}</span>.</>}
+          {prefill.legs.length >= 2 && prefill.total !== 100 && <> The weights add up to {prefill.total}%, so set them to 100% in step 03.</>}
+        </p>
+      )}
 
       {config.data === null && (
         <p className="mb-6 rounded-2xl border border-pot-border bg-pot-card px-5 py-4 text-sm text-pot-muted">
