@@ -72,7 +72,7 @@ function FearGreed({ value, sentiment }: { value: number; sentiment: string }) {
     <div>
       <div className="flex items-baseline justify-between gap-3 text-xs text-pot-muted">
         <span>Whole crypto market · Fear &amp; Greed by CoinGecko</span>
-        <span className="text-sm font-semibold tabular-nums text-pot-ink">{Math.round(v)}<span className="ml-1 font-normal text-pot-muted">{sentimentLabel(sentiment)}</span></span>
+        <span className="shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-pot-ink">{Math.round(v)}<span className="ml-1 font-normal text-pot-muted">{sentimentLabel(sentiment)}</span></span>
       </div>
       <div className="relative mt-2 h-2.5 rounded-full" style={{ background: 'linear-gradient(90deg, #5C86B4 0%, #9DB3C8 30%, #D9C89A 50%, #E0A458 72%, #D2603A 100%)' }} role="img" aria-label={`Fear and Greed index ${Math.round(v)} of 100, ${sentimentLabel(sentiment)}`}>
         <span className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-pot-ink bg-pot-card" style={{ left: `${v}%` }} />

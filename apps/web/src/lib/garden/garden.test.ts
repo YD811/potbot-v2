@@ -267,3 +267,14 @@ test('climate: Solana counts each token once, nodata Pots have no season, market
   assert.equal(c.market.fearGreed?.value, 14)
   assert.equal(buildClimate([{ id: 'a', status: 'ok', members: [] }], { trend30d: 0.1, momentum7d: 0.1, fearGreed: null }), null)
 })
+
+test('recorded snapshot carries climate with a season for Solana and for every Pot with data', async () => {
+  const snap = (await import('./fixtures/garden-snapshot.json')).default as unknown as import('./types').GardenSnapshot
+  assert.ok(snap.climate, 'fixture has climate')
+  assert.ok(['summer', 'autumn', 'winter', 'spring'].includes(snap.climate!.solana.season))
+  for (const p of snap.pots) {
+    const c = snap.climate!.sectors[p.id]
+    assert.ok(c, `sector ${p.id}`)
+    assert.equal(c.season === null, p.status !== 'ok', `season presence for ${p.id}`)
+  }
+})
