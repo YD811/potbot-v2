@@ -11,9 +11,9 @@ export default function SignupPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
       <PageHeader
-        eyebrow="POTFolio waitlist"
+        eyebrow="POTfolio waitlist"
         title="Get early access"
-        lede="BAG is live now. POTFolios, baskets minted as one token, are next. Leave an email and get one line from us when they open on mainnet."
+        lede="BAG is live now. POTfolios, baskets minted as one token, are next. Leave an email and get one line from us when they open on mainnet."
       />
       <WaitlistForm />
     </div>

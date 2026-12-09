@@ -18,6 +18,8 @@
 import crypto from 'node:crypto'
 import { BN, type Program } from '@coral-xyz/anchor'
 import { type Connection, Keypair, PACKET_DATA_SIZE, PublicKey, SYSVAR_CLOCK_PUBKEY, SystemProgram, TransactionMessage, type TransactionInstruction } from '@solana/web3.js'
+import { GARDEN_DEVNET_ASSETS } from '../garden/devnet-pots'
+import { HYBRID_DEVNET_ASSETS } from '../garden/hybrid-devnet'
 import registry from './assets.devnet.json'
 import { configPda, feedIdToBytes, POT_INDEX_PROGRAM_ID } from './client'
 
@@ -76,20 +78,34 @@ const JUPITER_MINTS: Record<string, string> = {
 }
 
 /**
- * Long-tail tokens: no Pyth feed on the free tier, priced from Solana DEX pools by mint. Their feed
- * id is `coingeckoFeedId(mint)`. The on-chain endpoint needs the Pro key.
+ * Long-tail tokens: no Pyth feed on the free tier. Their feed id is `coingeckoFeedId(mint)`.
+ * With the Pro key they are priced from Solana DEX pools by mint (the on-chain endpoint needs the
+ * key); without it, by their CoinGecko coin id from /simple/price.
  */
-export const LONG_TAIL: Array<{ symbol: string; name: string; mint: string; decimals: number; expo: number }> = [
-  { symbol: 'JUP', name: 'Jupiter', mint: 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN', decimals: 6, expo: -8 },
-  { symbol: 'BONK', name: 'Bonk', mint: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YrR2pB263', decimals: 5, expo: -12 },
-  { symbol: 'WIF', name: 'dogwifhat', mint: 'EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm', decimals: 6, expo: -8 },
+export interface LongTailAsset {
+  symbol: string
+  name: string
+  mint: string
+  decimals: number
+  expo: number
+  coingeckoId: string
+}
+export const LONG_TAIL: LongTailAsset[] = [
+  { symbol: 'JUP', name: 'Jupiter', mint: 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN', decimals: 6, expo: -8, coingeckoId: 'jupiter-exchange-solana' },
+  { symbol: 'BONK', name: 'Bonk', mint: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YrR2pB263', decimals: 5, expo: -12, coingeckoId: 'bonk' },
+  { symbol: 'WIF', name: 'dogwifhat', mint: 'EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm', decimals: 6, expo: -8, coingeckoId: 'dogwifcoin' },
 ]
+/** Every asset priced the long-tail way: the three above and the Solana Garden and Hybrid Pot legs. */
+export const MINT_PRICED: LongTailAsset[] = [...LONG_TAIL, ...GARDEN_DEVNET_ASSETS, ...HYBRID_DEVNET_ASSETS]
+const ONCHAIN_PRICES = Boolean(process.env.COINGECKO_PRO_API_KEY)
 
 const SOURCES = new Map<string, FeedSource>()
 for (const a of Object.values(registry.assets as Record<string, { symbol: string; feedId: string }>)) {
   if (COINGECKO_IDS[a.symbol]) SOURCES.set(a.feedId.toLowerCase(), { symbol: a.symbol, coingeckoId: COINGECKO_IDS[a.symbol], jupiterMint: JUPITER_MINTS[a.symbol], expo: -8 })
 }
-for (const t of LONG_TAIL) SOURCES.set(coingeckoFeedId(t.mint), { symbol: t.symbol, onchainMint: t.mint, jupiterMint: t.mint, expo: t.expo })
+for (const t of MINT_PRICED) {
+  SOURCES.set(coingeckoFeedId(t.mint), ONCHAIN_PRICES ? { symbol: t.symbol, onchainMint: t.mint, jupiterMint: t.mint, expo: t.expo } : { symbol: t.symbol, coingeckoId: t.coingeckoId, jupiterMint: t.mint, expo: t.expo })
+}
 
 /** Add a feed the registry file does not list yet (the init script registers assets before it writes the file). */
 export function registerFeedSource(feedId: string, symbol: string) {

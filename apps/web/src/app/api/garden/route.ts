@@ -21,7 +21,8 @@ export async function GET(req: Request) {
         }
       : summary
       ? {
-          mode: garden.mode, observedAt: garden.observedAt, note: garden.note, warnings: garden.warnings,
+          mode: garden.mode, observedAt: garden.observedAt, note: garden.note, warnings: garden.warnings, climate: garden.climate ?? null,
+          hybrid: (garden.hybrid ?? []).map(h => ({ id: h.id, status: h.status, stage: h.stage, condition: h.condition, change7d: h.change7d, sleeveChange7d: h.sleeveChange7d, narrativeGap: h.narrativeGap, legs: h.legs.map(l => ({ id: l.id, symbol: l.symbol, isStock: l.isStock, weightBps: l.weightBps })) })),
           pots: garden.pots.map(p => ({ id: p.id, status: p.status, category: p.category, stage: p.stage, condition: p.condition, marketCapUsd: Math.round(p.marketCapUsd), change7d: p.change7d, change14d: p.change14d, members: p.members.length, top: p.members.slice(0, 5).map(m => m.symbol) })),
           treasury: garden.treasury ? { stage: garden.treasury.stage, condition: garden.treasury.condition, holdingsSol: Math.round(garden.treasury.holdingsSol) } : null,
         }
