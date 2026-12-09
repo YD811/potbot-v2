@@ -74,8 +74,9 @@ export default function PortfoliosPage() {
       />
 
       {pots.data && pots.data.length > 0 && <MyPositions pots={pots.data} stats={stats.data} />}
-      {pots.data && pots.data.length > 0 && <ProtocolStats pots={pots.data} />}
-      {pots.data && pots.data.length > 0 && (
+      {/* Height held while the list loads, so nothing below jumps. */}
+      <div className="min-h-[72px]">{pots.data && pots.data.length > 0 && <ProtocolStats pots={pots.data} />}</div>
+      {(pots.isLoading || (pots.data && pots.data.length > 0)) && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Asset type">
             {TYPES.map((c) => (
