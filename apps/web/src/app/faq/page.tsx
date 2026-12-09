@@ -185,7 +185,7 @@ export default function FAQPage() {
       <PageHeader
         eyebrow="FAQ"
         title="Questions, answered"
-        lede={<>POTFolio in plain words. Longer explanations live on <Link href="/learn" className="text-white underline underline-offset-4">Learn</Link>, the mechanics in the <a href="https://github.com/YD811/potbot-v2/tree/main/docs/potfolio" target="_blank" rel="noreferrer" className="text-white underline underline-offset-4">docs</a>.</>}
+        lede={<>POTFolio in plain words. Longer explanations live on <Link href="/docs" className="text-white underline underline-offset-4">Learn</Link>, the mechanics in the <a href="https://github.com/YD811/potbot-v2/tree/main/docs/potfolio" target="_blank" rel="noreferrer" className="text-white underline underline-offset-4">docs</a>.</>}
       />
 
       <div className="mb-6 flex flex-wrap gap-2">

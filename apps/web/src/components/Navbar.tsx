@@ -45,6 +45,7 @@ const NAV_LINKS: { href: string; emoji: string; term: string; hot?: boolean; tag
   { href: '/bag',         emoji: '',     term: 'BAG', hot: true },
   { href: '/portfolios',  emoji: '',     term: 'Portfolios' },
   { href: '/long-tail',   emoji: '',     term: 'Long Tail' },
+  { href: '/docs',        emoji: '',     term: 'Docs' },
 ]
 
 export function Navbar() {
@@ -122,7 +123,7 @@ export function Navbar() {
               }`}>{navLabel(link)}{link.tag && <span className={`ml-1.5 rounded-full px-1.5 py-0.5 align-middle font-mono text-[9px] uppercase tracking-wider ${link.hot ? 'bg-pot-green/20 text-pot-green' : 'border border-pot-border text-pot-muted'}`}>{link.tag}</span>}</Link>
           ))}
           <div className="pt-2 border-t border-pot-border/50 grid grid-cols-2 gap-x-2">
-            {[['/learn', 'Learn'], ['/roadmap', 'Roadmap'], ['/careers', 'Careers'], ['/mainnet', 'Security'], ['/faq', 'FAQ']].map(([href, label]) => (
+            {[['/docs#roadmap', 'Roadmap'], ['/careers', 'Careers'], ['/mainnet', 'Security'], ['/faq', 'FAQ']].map(([href, label]) => (
               <Link key={href} href={href} onClick={() => setMenuOpen(false)} className="block px-4 py-2 text-sm text-pot-muted hover:text-white transition">{label}</Link>
             ))}
           </div>

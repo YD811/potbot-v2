@@ -3,14 +3,15 @@
 import { POT_INDEX_SETTINGS } from '@/lib/pot-index/registry'
 
 import Link from 'next/link'
-import { useNavHistoryAll, usePotStats, type PotListStats } from '@/hooks/usePotIndex'
+import { useNavHistoryAll, type PotListStats } from '@/hooks/usePotIndex'
 import { Sparkline } from './NavChart'
 import type { PotView } from '@/lib/pot-index/client'
 import { CompositionBar } from './CompositionBar'
 import { PlantBadge } from './PlantBadge'
 
 export function PotCard({ pot, list }: { pot: PotView; prices: Record<string, number>; list?: PotListStats }) {
-  const stats = usePotStats(pot)
+  // Numbers come from the list's one batched query: a card makes no RPC call of its own.
+  const stats = { data: list }
   const history = useNavHistoryAll()
   const series = history.data?.[pot.indexMint.toBase58()] ?? []
   const change7d = series.length >= 2 && series[0].price > 0 ? (series[series.length - 1].price / series[0].price - 1) * 100 : null

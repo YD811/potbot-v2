@@ -146,7 +146,7 @@ export default function WorldsFairPage() {
           <li>Then: Managed and Community POTFolios, 10 assets, a Meteora pool, real-world assets.</li>
         </ul>
         <p>
-          <Link href="/roadmap" className="text-pot-green underline">Roadmap</Link> ·{' '}
+          <Link href="/docs#roadmap" className="text-pot-green underline">Roadmap</Link> ·{' '}
           <Link href="/mainnet" className="text-pot-green underline">Mainnet plan</Link>
         </p>
       </Section>

@@ -9,7 +9,7 @@ const PROTOCOL = 0.2
 const CONVERSION = 0.001
 
 function usd(v: number) {
-  return v.toLocaleString(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+  return v.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
 }
 
 /** What a creator earns from the entry fee split, with the numbers typed in. */

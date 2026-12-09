@@ -66,7 +66,7 @@ export default function PortfoliosPage() {
       <PageHeader
         eyebrow="Catalog"
         title="Baskets"
-        lede={<>BAGs are live on mainnet. POTFolios, the one-token version, are a devnet demo until the audit. <Link href="/learn#bag-vs-potfolio" className="underline">What is the difference?</Link></>}
+        lede={<>BAGs are live on mainnet. POTFolios, the one-token version, are a devnet demo until the audit. <Link href="/docs#bag-vs-potfolio" className="underline">What is the difference?</Link></>}
         action={
           <Link href="/bag#build" className="btn-primary whitespace-nowrap">
             Build your BAG

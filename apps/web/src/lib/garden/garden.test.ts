@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { capWeights, conditionFor, dailyPotSeries, rawStage, stageProgress, stageWithHysteresis, weightedChange, plantImage, memberWeights, weightSlices, SPECIES_ART } from './state'
 import { buildPots, buildTreasury, gardenNote, solanaNativeIds, type MarketRow } from './build'
-import { POTS, RULES } from './config'
+import { EXCLUDED_TOKENS, POTS, RULES } from './config'
 import { GARDEN_DEVNET_ASSETS, GARDEN_DEVNET_POTS, gardenIdForSymbol } from './devnet-pots'
 import { buildLiveGarden } from './garden.server'
 
@@ -179,4 +179,12 @@ test('devnet Garden Pots: legs are known assets, weights sum to 100% with none a
     }
     assert.equal(gardenIdForSymbol(p.symbol), p.gardenId)
   }
+})
+
+test('excluded tokens are in no devnet Pot and in no recorded Pot', () => {
+  const ids = new Set(EXCLUDED_TOKENS.map(t => t.id))
+  assert.ok(ids.has('stepn'))
+  assert.ok(GARDEN_DEVNET_ASSETS.every(a => !ids.has(a.coingeckoId)))
+  const snap = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src/lib/garden/fixtures/garden-snapshot.json'), 'utf8')) as { pots: { members: { id: string }[] }[] }
+  assert.ok(snap.pots.every(p => p.members.every(m => !ids.has(m.id))))
 })

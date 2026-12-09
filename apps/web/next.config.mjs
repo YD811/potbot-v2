@@ -20,7 +20,10 @@ const config = {
       { source: '/leaderboard', destination: '/portfolios', permanent: true },
       { source: '/for-agents', destination: '/integrate', permanent: true },
       { source: '/beta', destination: '/signup', permanent: true },
-      { source: '/pricing', destination: '/learn', permanent: true },
+      { source: '/pricing', destination: '/docs', permanent: true },
+      // Learn and Roadmap are sections of /docs now.
+      { source: '/learn', destination: '/docs', permanent: true },
+      { source: '/roadmap', destination: '/docs#roadmap', permanent: true },
     ]
   },
   transpilePackages: [

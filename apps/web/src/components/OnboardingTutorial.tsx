@@ -38,7 +38,7 @@ export function OnboardingTutorial({ forceShow = false }: { forceShow?: boolean 
         <span>
           <span className="font-semibold text-white">Devnet preview.</span> Everything you see runs on Solana devnet with test tokens. Mainnet opens after the external audit.
         </span>
-        <Link href="/learn" className="underline underline-offset-2 hover:text-white">How it works</Link>
+        <Link href="/docs" className="underline underline-offset-2 hover:text-white">How it works</Link>
         <Link href="/status" className="underline underline-offset-2 hover:text-white">Status</Link>
         <button type="button" onClick={dismiss} className="ml-auto rounded-full border border-pot-border px-3 py-1 text-xs font-medium text-white hover:border-pot-muted" aria-label="Dismiss">
           Got it

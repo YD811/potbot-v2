@@ -1,46 +1,21 @@
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
-import { useConnection } from '@solana/wallet-adapter-react'
-import { useAssetPrices } from '@/hooks/usePotIndex'
-import { fetchPotActivity, fetchPotBalances, navUsd, type PotView } from '@/lib/pot-index/client'
+import { useAllPotStats } from '@/hooks/usePotIndex'
+import type { PotView } from '@/lib/pot-index/client'
 
-/** Protocol-wide counters computed client-side from chain: Pots, deposits, unique wallets, TVL. */
+/**
+ * Protocol-wide counters from chain: Pots, total value, holders. Reads the same cached queries as
+ * the list below it (one batched balance call for all Pots), so it adds no RPC load of its own.
+ * Holders = index-token accounts with a balance, summed over Pots.
+ */
 export function ProtocolStats({ pots }: { pots: PotView[] }) {
-  const { connection } = useConnection()
-  const prices = useAssetPrices()
-  const q = useQuery({
-    queryKey: ['pot-index', 'protocol-stats', pots.map((p) => p.address.toBase58()).join(','), !!prices.data],
-    enabled: pots.length > 0,
-    refetchInterval: 90_000,
-    staleTime: 60_000,
-    queryFn: async () => {
-      const px = prices.data ?? {}
-      let tvl = 0
-      let deposits = 0
-      let depositVolume = 0
-      const wallets = new Set<string>()
-      for (const p of pots) {
-        const [bal, events] = await Promise.all([fetchPotBalances(connection, p), fetchPotActivity(connection, p, 40)])
-        tvl += navUsd(p, bal, px)
-        for (const e of events) {
-          if (e.kind === 'deposit') {
-            deposits += 1
-            depositVolume += e.amountUsdc
-            wallets.add(e.user)
-          }
-          if (e.kind === 'exit') wallets.add(e.user)
-        }
-      }
-      return { tvl, deposits, depositVolume, wallets: wallets.size }
-    },
-  })
-  const d = q.data
+  const stats = useAllPotStats(pots)
+  const rows = stats.data ? Object.values(stats.data) : null
   const fmt = (n: number) => `$${n.toLocaleString(undefined, { maximumFractionDigits: 0 })}`
   const items = [
     { label: 'POTFolios', value: String(pots.length) },
-    { label: 'Total value', value: d ? fmt(d.tvl) : '—' },
-    { label: 'Wallets', value: d ? String(d.wallets) : '—' },
+    { label: 'Total value', value: rows ? fmt(rows.reduce((a, r) => a + r.navUsd, 0)) : '—' },
+    { label: 'Holders', value: rows ? String(rows.reduce((a, r) => a + r.holders, 0)) : '—' },
   ]
   return (
     <div className="mb-6 flex flex-wrap items-baseline gap-x-8 gap-y-2 border-b border-pot-border pb-4">
