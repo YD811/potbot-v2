@@ -7,7 +7,7 @@ import { useState } from 'react'
 const STORAGE_KEY = 'potbot-devnet-preview-v1' // read by the bootstrap script in layout.tsx too
 
 /**
- * One dismissible line above the POTFolio pages. It is part of the server HTML, so it never
+ * One dismissible line above the POTfolio pages. It is part of the server HTML, so it never
  * arrives late and pushes the page down. A dismissed banner is hidden before the first paint:
  * the bootstrap script in layout.tsx sets `data-devnet-dismissed` on <html>, and globals.css
  * hides `.devnet-banner` under it.

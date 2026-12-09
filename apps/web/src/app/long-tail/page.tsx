@@ -54,12 +54,12 @@ function demos(): Demo[] {
     {
       id: 'oracle',
       title: 'CoinGecko PriceFeed oracle',
-      what: 'CoinGecko prices written on-chain for the POTFolio program, so a basket can hold long-tail Solana tokens that have no other price feed. Every price is checked against a second source before it is signed.',
+      what: 'CoinGecko prices written on-chain for the POTfolio program, so a basket can hold long-tail Solana tokens that have no other price feed. Every price is checked against a second source before it is signed.',
       href: oraclePot ? `/portfolios/${oraclePot}` : '/portfolios',
       cta: 'Open demo',
     },
   ]
-  if (SHOW_AUTOPILOT) list.push({ id: 'autopilot', title: 'Autopilot', what: 'Describe a rule in plain words and it runs on your POTFolio, using CoinGecko prices.', href: '/autopilot', cta: 'Open demo' })
+  if (SHOW_AUTOPILOT) list.push({ id: 'autopilot', title: 'Autopilot', what: 'Describe a rule in plain words and it runs on your POTfolio, using CoinGecko prices.', href: '/autopilot', cta: 'Open demo' })
   if (SHOW_POCKET_GARDEN) list.push({ id: 'pocket-garden', title: 'Pocket Garden', what: 'Plant a basket of assets, water it with small buys and watch it grow with the days you show up. Market data from CoinGecko.', href: '/grow', cta: 'Open demo' })
   return list
 }
@@ -81,7 +81,7 @@ export default async function LongTailPage() {
       <p className="text-xs uppercase tracking-[0.2em] text-pot-accent">CoinGecko × Superteam · Long Tail · Analytics, Data &amp; Media</p>
       <h1 className="mt-3 text-4xl font-semibold leading-tight text-pot-ink sm:text-5xl">PotBot: one index token for a basket of tokenized assets on Solana</h1>
       <p className="mt-4 max-w-3xl text-lg text-pot-muted">
-        A PotBot basket (a POTFolio) holds several Solana tokens and mints one token for the whole basket. You buy one token, you hold the basket.
+        A PotBot basket (a POTfolio) holds several Solana tokens and mints one token for the whole basket. You buy one token, you hold the basket.
         For the Long Tail hackathon we built the parts that make this work for small, long-tail tokens, all on CoinGecko data.
       </p>
 
@@ -239,7 +239,7 @@ export default async function LongTailPage() {
         <p>Built during the hackathon (December 2026):</p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>Solana Garden (<Link href="/portfolios/garden" className="underline">/portfolios/garden</Link>): narrative Pots, the size and condition engine, 24 new plant images, weekly note, Treasury Pot.</li>
-          <li>CoinGecko PriceFeed oracle: an on-chain price account per token, written from CoinGecko, and seven narrative POTFolios on devnet that use it.</li>
+          <li>CoinGecko PriceFeed oracle: an on-chain price account per token, written from CoinGecko, and seven narrative POTfolios on devnet that use it.</li>
           <li>Portfolio Lab (<Link href="/lab" className="underline">/lab</Link>): onchain token checks and basket sizing on CoinGecko onchain data.</li>
           <li>Pot analytics (<Link href="/portfolios/Pot6gaQTW8NeMckGDWg4MRGvMaq5QNYimj1xRwQKVka#analytics" className="underline">example</Link>): each POTfolio&apos;s legs priced on CoinGecko market data, with weights, recent moves and price history.</li>
           <li>This page, the API at <span className="font-mono text-xs">/api/garden</span> and the tests behind both.</li>
@@ -250,7 +250,7 @@ export default async function LongTailPage() {
       <Section id="oracle" title="CoinGecko PriceFeed oracle">
         <p>
           A basket can only hold a token the program can price. Long-tail Solana tokens have no on-chain price feed, so PotBot writes one:
-          a PriceFeed account per token, filled from CoinGecko and read by the POTFolio program on every deposit, exit and rebalance.
+          a PriceFeed account per token, filled from CoinGecko and read by the POTfolio program on every deposit, exit and rebalance.
         </p>
         <ul className="mt-3 list-disc space-y-2 pl-5">
           <li><span className="text-pot-ink">Checked before it is signed:</span> each CoinGecko price is compared with a second source (Jupiter). More than 3% apart and nothing is written. One Gaming token was left out of its Pot for exactly this reason.</li>
@@ -265,8 +265,8 @@ export default async function LongTailPage() {
 
       <Section id="next" title="What&apos;s next">
         <ul className="list-disc space-y-2 pl-5">
-          <li><span className="text-pot-ink">Audit:</span> an external audit of the POTFolio program, including the price feed.</li>
-          <li><span className="text-pot-ink">Mainnet:</span> POTFolios open on mainnet after the audit.</li>
+          <li><span className="text-pot-ink">Audit:</span> an external audit of the POTfolio program, including the price feed.</li>
+          <li><span className="text-pot-ink">Mainnet:</span> POTfolios open on mainnet after the audit.</li>
           <li><span className="text-pot-ink">Tokenized stocks:</span> baskets that mix crypto with tokenized stocks.</li>
         </ul>
         <p className="mt-3 text-sm">What already shipped: <Link href="/changelog" className="underline">changelog</Link>.</p>

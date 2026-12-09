@@ -5,7 +5,7 @@ import { fetchAllPots, fetchPot, fetchPotBalances, navUsd, type PotView } from '
 import { fetchQuotes } from '@/lib/pot-index/quotes.server'
 
 /**
- * POTFolio NAV history in Supabase (`potfolio_nav`). Every value is computed here from the chain
+ * POTfolio NAV history in Supabase (`potfolio_nav`). Every value is computed here from the chain
  * and Hermes; callers only name a mint. Snapshots are taken at most once per MIN_GAP per Pot, so
  * both the cron and page opens can call `recordNav` freely.
  */

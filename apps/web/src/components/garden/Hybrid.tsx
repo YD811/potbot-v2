@@ -59,11 +59,11 @@ function HybridCard({ pot, index }: { pot: HybridPot; index: number }) {
     <Link href={`/portfolios/garden/hybrid/${pot.id}`} className="garden-card flex h-full flex-col overflow-hidden rounded-3xl border border-pot-border bg-pot-card hover:border-pot-accent/60 focus-visible:border-pot-accent focus-visible:outline-none">
       <div className="h-1.5 w-full" style={{ backgroundColor: pot.color }} aria-hidden />
       <div className="flex flex-1 items-end gap-4 pr-5">
-        <div className="flex w-[36%] max-w-[180px] shrink-0 items-end self-stretch px-3 pt-5">
+        <div className="flex w-[28%] max-w-[120px] shrink-0 items-end self-stretch px-2 pt-4">
           <Plant stage={pot.stage} condition={nodata ? 'nodata' : pot.condition} species={HYBRID_SPECIES[pot.id] ?? null} alt={nodata ? `${pot.name}: not enough data` : `${pot.name}: ${pot.stageName}`} size="fill" sway swayDelay={-index * 1.3} />
         </div>
-        <div className="min-w-0 flex-1 py-5">
-          <p className="font-display text-xl font-semibold tracking-[-0.01em] text-pot-ink">{pot.name}</p>
+        <div className="min-w-0 flex-1 py-4">
+          <p className="font-display text-lg font-semibold tracking-[-0.01em] text-pot-ink">{pot.name}</p>
           {nodata ? (
             <p className="mt-2 text-sm text-pot-muted">{pot.reason}</p>
           ) : (
@@ -83,7 +83,7 @@ function HybridCard({ pot, index }: { pot: HybridPot; index: number }) {
 export function HybridRow({ pots }: { pots: HybridPot[] }) {
   if (!pots.length) return null
   return (
-    <section className="mt-10" aria-labelledby="hybrid-title">
+    <section id="hybrid" className="mt-10 scroll-mt-24" aria-labelledby="hybrid-title">
       <div className="flex flex-wrap items-center gap-2">
         <h2 id="hybrid-title" className="text-xl font-semibold text-pot-ink">Hybrid: stocks next to tokens</h2>
         <MarketClosedBadge />
@@ -91,7 +91,7 @@ export function HybridRow({ pots }: { pots: HybridPot[] }) {
       <p className="mt-1 max-w-3xl text-sm text-pot-muted">
         One theme, two halves: tokenized stocks and crypto tokens that trade on Solana. The bars show what each half did in 7 days.
       </p>
-      <div className="mt-4 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2">
+      <div className="mt-4 grid grid-cols-1 items-stretch gap-3 md:grid-cols-2">
         {pots.map((p, i) => <HybridCard key={p.id} pot={p} index={i} />)}
       </div>
       <p className="mt-3 text-sm text-pot-muted">{XSTOCK_FLOAT_NOTE}. {ATTRIBUTION}. {HYBRID_DISCLAIMER}</p>

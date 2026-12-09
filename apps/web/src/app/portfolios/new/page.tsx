@@ -83,7 +83,7 @@ export default function NewPotPage() {
   }
 
   useEffect(() => {
-    document.title = 'Create a POTFolio · PotBot'
+    document.title = 'Create a POTfolio · PotBot'
     // Prefill from a link: ?name=<name>&legs=SOL:50,BTC:30,ETH:20 (registered symbols only).
     const p = parsePrefill(window.location.search, POT_INDEX_ASSETS.map((a) => a.symbol))
     if (!p) return
@@ -139,7 +139,7 @@ export default function NewPotPage() {
       setRows((rs) => rs.filter((r) => r.mint !== mint))
       return
     }
-    if (rows.length >= 5) { setCaMsg('A POTFolio holds up to 5 assets. Remove one to add another.'); return }
+    if (rows.length >= 5) { setCaMsg('A POTfolio holds up to 5 assets. Remove one to add another.'); return }
     setCaMsg(null)
     setRows((rs) => [...rs, { mint, weight: 0 }])
   }
@@ -154,7 +154,7 @@ export default function NewPotPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <PageHeader eyebrow="Create" title="Build a POTFolio" lede="Pick the assets, set the weights, publish one token. Start from a template or from scratch." />
+      <PageHeader eyebrow="Create" title="Build a POTfolio" lede="Pick the assets, set the weights, publish one token. Start from a template or from scratch." />
 
       <section className="mb-8">
         <Link href="/bag" className="card mb-5 flex items-center justify-between gap-4 border-pot-accent/60 p-4 transition hover:border-pot-accent">
@@ -294,9 +294,9 @@ export default function NewPotPage() {
                 onKeyDown={(e) => {
                   if (e.key !== 'Enter') return
                   const a = POT_INDEX_ASSETS.find((x) => x.mint === ca)
-                  if (!a) { setCaMsg('That token is not listed yet. Assets need a price feed before they can join a POTFolio.'); return }
+                  if (!a) { setCaMsg('That token is not listed yet. Assets need a price feed before they can join a POTfolio.'); return }
                   if (rows.some((r) => r.mint === a.mint)) { setCaMsg('That asset is already in the basket.'); return }
-                  if (rows.length >= 5) { setCaMsg('A POTFolio holds up to 5 assets. Remove one to add another.'); return }
+                  if (rows.length >= 5) { setCaMsg('A POTfolio holds up to 5 assets. Remove one to add another.'); return }
                   setRows((rs) => [...rs, { mint: a.mint, weight: 0 }]); setCa(''); setCaMsg(null)
                 }}
               />
@@ -377,7 +377,7 @@ export default function NewPotPage() {
                   </button>
                 </>
               )}
-              {total === 100 && <span className="text-pot-muted">Weights lock once the POTFolio is created.</span>}
+              {total === 100 && <span className="text-pot-muted">Weights lock once the POTfolio is created.</span>}
             </div>
           </section>
 
@@ -412,7 +412,7 @@ export default function NewPotPage() {
                 <ConnectButton />
               ) : (
                 <button type="button" className="btn-primary w-full sm:w-auto" disabled={!valid || busy} onClick={submit}>
-                  {busy ? (grind > 0 ? 'Picking a Pot address' : 'Creating') : 'Create POTFolio'}
+                  {busy ? (grind > 0 ? 'Picking a Pot address' : 'Creating') : 'Create POTfolio'}
                 </button>
               )}
             </div>
@@ -435,7 +435,7 @@ export default function NewPotPage() {
                 <img src="/garden/pink-1.webp" alt="" className="max-h-[86%] max-w-[86%] animate-breathe object-contain" />
               </div>
               <div className="min-w-0">
-                <h3 className="truncate font-display text-2xl font-semibold tracking-[-0.02em] text-white">{name.trim() || 'Your POTFolio'}</h3>
+                <h3 className="truncate font-display text-2xl font-semibold tracking-[-0.02em] text-white">{name.trim() || 'Your POTfolio'}</h3>
                 <p className="font-mono text-xs text-pot-muted">${symbol || 'TICKER'} · {rows.length} assets</p>
               </div>
             </div>
@@ -480,7 +480,7 @@ export default function NewPotPage() {
             <p className="font-mono text-xs uppercase tracking-[0.14em] text-pot-muted">After you publish</p>
             <ol className="mt-3 space-y-3 text-sm">
               {[
-                ['Your token exists', 'One transaction creates the POTFolio and its token.'],
+                ['Your token exists', 'One transaction creates the POTfolio and its token.'],
                 ['Share your link', 'Post it on X or in your group. Anyone can deposit.'],
                 ['Earn on every deposit', '40% of the 0.30% entry fee goes to you, in the same transaction.'],
               ].map(([t, b], i) => (

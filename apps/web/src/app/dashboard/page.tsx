@@ -23,7 +23,7 @@ const CREATOR_SHARE = 0.4 // of the entry fee
 
 /**
  * My Dashboard: only what belongs to the connected wallet. Positions with the share of each
- * POTFolio, the POTFolios this wallet created with the fees they earned, and the wallet's own
+ * POTfolio, the POTfolios this wallet created with the fees they earned, and the wallet's own
  * activity. Everything is read from the chain (token accounts + transaction history).
  */
 export default function DashboardPage() {
@@ -52,7 +52,7 @@ export default function DashboardPage() {
         if (shares <= 0 && !(pos && pos.events > 0)) continue
         positions.push({ pot: list[i], shares, costUsd: pos?.costUsd ?? 0, realizedUsd: pos?.realizedUsd ?? 0, depositedUsd: pos?.depositedUsd ?? 0, withdrawnUsd: pos?.withdrawnUsd ?? 0 })
       }
-      // POTFolios this wallet created: entry fees earned (40% of each deposit's fee), from the Pot's history.
+      // POTfolios this wallet created: entry fees earned (40% of each deposit's fee), from the Pot's history.
       const mine = list.filter((p) => p.creator.equals(pubkey!))
       const created: { pot: PotView; deposits: number; feesUsd: number; events: PotEvent[] }[] = []
       for (const p of mine) {
@@ -60,7 +60,7 @@ export default function DashboardPage() {
         const deps = ev.filter((e): e is Extract<PotEvent, { kind: 'deposit' }> => e.kind === 'deposit')
         created.push({ pot: p, deposits: deps.length, feesUsd: deps.reduce((s, e) => s + e.feeUsdc * CREATOR_SHARE, 0), events: ev })
       }
-      // The wallet's own activity across the POTFolios it touched.
+      // The wallet's own activity across the POTfolios it touched.
       type Mine = (Extract<PotEvent, { kind: 'deposit' }> | Extract<PotEvent, { kind: 'exit' }>) & { pot: PotView }
       const activity: Mine[] = []
       for (const h of positions) {
@@ -123,26 +123,26 @@ export default function DashboardPage() {
         </section>
       )}
 
-      {/* POTFolios are a devnet demo: hidden from the dashboard until mainnet. */}
+      {/* POTfolios are a devnet demo: hidden from the dashboard until mainnet. */}
       {SHOW_POTFOLIOS && pubkey && (
         <>
 
-          <h2 className="mb-3 font-mono text-[11px] uppercase tracking-[0.12em] text-pot-muted">POTFolios · devnet preview, test funds only</h2>
+          <h2 className="mb-3 font-mono text-[11px] uppercase tracking-[0.12em] text-pot-muted">POTfolios · devnet preview, test funds only</h2>
           <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Tile label="In POTFolios" value={usd(total)} hint="value of your index tokens" />
+            <Tile label="In POTfolios" value={usd(total)} hint="value of your index tokens" />
             <Tile label="P&L" value={`${sign(totalPnl)}${usd(Math.abs(totalPnl))}`} tone={tone(totalPnl)} hint={`realized ${sign(totalRealized)}${usd(Math.abs(totalRealized))}`} />
-            <Tile label="POTFolios held" value={String(rows.length)} />
+            <Tile label="POTfolios held" value={String(rows.length)} />
             <Tile label="Created" value={String(createdCount)} hint={`${usd(creatorFees)} earned, ${CREATOR_SHARE * 100}% of each ${ENTRY_FEE_BPS / 100}% entry fee`} />
           </div>
 
           <section className="mb-6 rounded-3xl border border-pot-border bg-pot-card p-6">
-            <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-white sm:text-3xl">Your POTFolios</h2>
+            <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-white sm:text-3xl">Your POTfolios</h2>
             {data.isLoading && <p className="mt-3 text-[15px] text-pot-muted">Reading your wallet.</p>}
             {data.data && rows.length === 0 && (
               <div className="mt-4 rounded-2xl border border-pot-border p-6 text-center">
                 <p className="text-[15px] text-pot-muted">Nothing here yet.</p>
                 <div className="mt-4 flex flex-wrap justify-center gap-3">
-                  <Link href="/portfolios" className="btn-primary">Explore POTFolios</Link>
+                  <Link href="/portfolios" className="btn-primary">Explore POTfolios</Link>
                   <Link href="/portfolios/new" className="btn-secondary">Build your own</Link>
                 </div>
               </div>
@@ -152,7 +152,7 @@ export default function DashboardPage() {
                 <table className="w-full text-[15px]">
                   <thead>
                     <tr className="text-left font-mono text-xs uppercase tracking-[0.14em] text-pot-muted">
-                      <th className="py-2 pr-4 font-normal">POTFolio</th>
+                      <th className="py-2 pr-4 font-normal">POTfolio</th>
                       <th className="hidden py-2 pr-4 text-right font-normal sm:table-cell">Tokens</th>
                       <th className="hidden py-2 pr-4 text-right font-normal sm:table-cell">Share</th>
                       <th className="hidden py-2 pr-4 font-normal md:table-cell">7d</th>
@@ -207,7 +207,7 @@ export default function DashboardPage() {
 
           <section className="mb-6 rounded-3xl border border-pot-border bg-pot-card p-6">
             <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-white sm:text-3xl">Invite and earn</h2>
-            <p className="mt-2 text-[15px] text-pot-muted">Deposits made through your link pay you <span className="font-mono tabular-nums text-white">{CREATOR_SHARE * 100}%</span> of the <span className="font-mono tabular-nums text-white">{ENTRY_FEE_BPS / 100}%</span> entry fee, on-chain, in the same transaction. One link per POTFolio.</p>
+            <p className="mt-2 text-[15px] text-pot-muted">Deposits made through your link pay you <span className="font-mono tabular-nums text-white">{CREATOR_SHARE * 100}%</span> of the <span className="font-mono tabular-nums text-white">{ENTRY_FEE_BPS / 100}%</span> entry fee, on-chain, in the same transaction. One link per POTfolio.</p>
             <div className="mt-4 space-y-2">
               {(rows.length ? rows.map((r) => r.pot) : (pots.data ?? []).slice(0, 3)).map((p) => {
                 const link = `${typeof window !== 'undefined' ? window.location.origin : 'https://potbot.fun'}/portfolios/${p.indexMint.toBase58()}?ref=${me}`
@@ -224,7 +224,7 @@ export default function DashboardPage() {
 
           {data.data && data.data.created.length > 0 && (
             <section className="mb-6 rounded-3xl border border-pot-border bg-pot-card p-6">
-              <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-white sm:text-3xl">POTFolios you created</h2>
+              <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-white sm:text-3xl">POTfolios you created</h2>
               <div className="mt-3 divide-y divide-pot-border">
                 {data.data.created.map((c) => {
                   const st = stats.data?.[c.pot.address.toBase58()]

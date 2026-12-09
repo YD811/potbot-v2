@@ -45,13 +45,15 @@ export default async function PotPage({ params }: Props) {
   let pot: GardenPot | undefined
   let observedAt: string | null = null
   let mode: string | null = null
-  let climate: { season: Season | null; vsSolana: 'ahead' | 'with' | 'behind' | null } | null = null
+  let climate: { season: Season | null; vsSolana: 'ahead' | 'with' | 'behind' | null; trend30d?: number | null } | null = null
+  let solana7d: number | null = null
   try {
     const garden = await getGarden()
     pot = garden.pots.find(p => p.id === id)
     observedAt = garden.observedAt
     mode = garden.mode
     climate = garden.climate?.sectors[id] ?? null
+    solana7d = garden.climate?.solana.momentum7d ?? null
   } catch {
     pot = undefined
   }
@@ -64,7 +66,7 @@ export default async function PotPage({ params }: Props) {
         </p>
       ) : null}
       {pot && pot.status === 'ok' ? (
-        <PotDetail pot={pot} climate={climate} makeHref={makePotfolioHref(pot, registeredByCoinId())} potfolioHref={POT_INDEX_SETTINGS.gardenPots[id] ? `/portfolios/${POT_INDEX_SETTINGS.gardenPots[id]}` : null} />
+        <PotDetail pot={pot} climate={climate} solana7d={solana7d} makeHref={makePotfolioHref(pot, registeredByCoinId())} potfolioHref={POT_INDEX_SETTINGS.gardenPots[id] ? `/portfolios/${POT_INDEX_SETTINGS.gardenPots[id]}` : null} />
       ) : (
         <p className="mt-6 rounded-2xl border border-pot-border bg-pot-card p-4 text-sm text-pot-ink">
           {pot ? pot.reason : 'This Pot is unavailable right now. Try again in a minute.'}

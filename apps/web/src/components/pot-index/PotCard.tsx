@@ -8,6 +8,9 @@ import { Sparkline } from './NavChart'
 import type { PotView } from '@/lib/pot-index/client'
 import { CompositionBar } from './CompositionBar'
 import { PlantBadge } from './PlantBadge'
+import { potAssetType } from '@/lib/pot-index/garden'
+
+const TYPE_LABEL = { crypto: 'Crypto', stock: 'Stocks', mixed: 'Stocks + crypto' } as const
 
 export function PotCard({ pot, list }: { pot: PotView; prices: Record<string, number>; list?: PotListStats }) {
   // Numbers come from the list's one batched query: a card makes no RPC call of its own.
@@ -25,7 +28,7 @@ export function PotCard({ pot, list }: { pot: PotView; prices: Record<string, nu
           <PlantBadge pot={pot} navUsd={stats.data?.navUsd} />
           <div>
           <h2 className="font-display text-xl font-semibold text-white">{pot.name}</h2>
-          <p className="font-mono text-xs text-pot-muted">${pot.symbol}</p>
+          <p className="font-mono text-xs text-pot-muted">${pot.symbol} · {TYPE_LABEL[potAssetType(pot)]}</p>
           </div>
         </div>
         <div className="text-right">

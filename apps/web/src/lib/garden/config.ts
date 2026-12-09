@@ -91,7 +91,7 @@ export const SEASON_NAME: Record<Season, string> = { summer: 'Summer', autumn: '
 export const SEASON_DISCLAIMER = 'Seasons describe past prices. Not a forecast or investment advice.'
 
 /**
- * Tokens left out of every Pot, in the Garden view and in the devnet POTFolios alike.
+ * Tokens left out of every Pot, in the Garden view and in the devnet POTfolios alike.
  * Rule: the price oracle's two sources (CoinGecko and Jupiter) disagree on the token by more than 3%,
  * so its price cannot be signed and a basket could not hold it. Remove an entry once the sources agree again.
  */

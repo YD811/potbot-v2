@@ -512,7 +512,7 @@ html[data-theme="light"] .pot-range { background: linear-gradient(90deg, #C9623A
 }
 .pot-range:active::-webkit-slider-thumb { cursor: grabbing; transform: scale(1.08); }
 
-/* Approved POTFolio creation layout. Scoped to preserve other pages. */
+/* Approved POTfolio creation layout. Scoped to preserve other pages. */
 .potfolio-create-card {
   border-radius: 24px;
   border-color: rgba(224, 122, 79, 0.3);

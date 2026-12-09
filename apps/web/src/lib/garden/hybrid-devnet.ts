@@ -1,5 +1,5 @@
 /**
- * Hybrid Pots as POTFolios on devnet: one index token per Hybrid Pot.
+ * Hybrid Pots as POTfolios on devnet: one index token per Hybrid Pot.
  *
  * Devnet legs are plain test mints. Each is priced by the CoinGecko oracle from the real mainnet
  * mint below (feed id = sha256("coingecko:" + mint)), so a test xStock follows the real xStock price.

@@ -33,7 +33,7 @@ async function resolveId(mint: string, symbol: string): Promise<{ id: string | n
 export async function potAnalytics(mintStr: string): Promise<AnalyticsResponse> {
   const connection = rpc()
   const pot = await fetchPot(connection, new PublicKey(mintStr))
-  if (!pot) throw new PotNotFound('POTFolio not found')
+  if (!pot) throw new PotNotFound('POTfolio not found')
   const bal = await fetchPotBalances(connection, pot)
   const supply = bal.supply / 1e6
   const cashUsd = bal.cash / 1e6
