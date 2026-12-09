@@ -130,3 +130,34 @@ Code: `lib/garden/garden-art.ts` is the typed manifest.
 - `components/garden/Plant.tsx`: `next/image` with loaders that pick the prebuilt file (nothing is resized at request time), a fixed 2:3 frame aligned to the bottom, a 150 ms crossfade when a sprite changes, a slow sway of the plant above the pot rim that is off under `prefers-reduced-motion`. Only the hero is loaded with priority.
 
 Tests (`garden.test.ts`): every file of the typed manifest exists in both sizes, nothing extra is on disk, and walking `manifest.json` gives the same sprite as the resolver for all 96 stage × condition entries.
+
+## Hybrid Pots
+
+Four baskets that put tokenized stocks next to crypto tokens of the same theme, in their own row of the garden and at `/portfolios/garden/hybrid/<id>`. They are not sector Pots and are left out of every ecosystem share.
+
+| Id | Name | Stocks | Tokens |
+| --- | --- | --- | --- |
+| `ai` | AI: Chips & Compute | NVIDIA, Alphabet, Meta, Microsoft xStocks | CoinGecko categories `artificial-intelligence`, `depin` |
+| `btc` | Bitcoin on Wall Street | companies from CoinGecko's bitcoin treasury data that have an xStock | Coinbase Wrapped BTC |
+| `rails` | Onchain Markets | Circle, Robinhood xStocks | Jupiter, Pyth |
+| `allweather` | All-Weather on Solana | SP500, Gold xStocks | Coinbase Wrapped BTC, Jito Staked SOL |
+
+How a Pot is built (`lib/garden/hybrid.ts`, rules in `HYBRID_RULES`):
+
+1. Candidates per half. CoinGecko does not tag tokenized stocks by sector, so the stock lists are written by hand in `THEME_MAP`. A treasury company counts only if its ticker is in `TREASURY_XSTOCK`; names are never matched loosely.
+2. Solana mint of each candidate from `/coins/list?include_platform=true`.
+3. Liquidity gate. A Solana address does not mean the token trades on Solana, so each mint is checked with `/onchain/networks/solana/tokens/multi/{addresses}` (30 per call): at least $250,000 in pools and $50,000 of 24h volume.
+4. The two most liquid candidates of each half become legs (four legs at most). Equal weight inside a half, no leg above 40%, weights in whole basis points summing to 10000. A Pot with fewer than three legs shows "not enough data".
+5. `sleeveChange7d` is the mean 7-day change of each half; `narrativeGap` is stocks minus tokens, in points. 90 days of daily prices per leg (`/coins/{id}/market_chart`) draw both halves as indices from 100.
+
+Things to read correctly:
+
+- The market cap of an xStock is its onchain float: the value of the tokens that exist, not of the company.
+- The "US market closed" badge comes from `lib/garden/market-hours.ts` (NYSE session, holidays and early closes for 2026 and 2027). Add the next year's dates when they are published.
+- Snapshot mode reads `fixtures/hybrid-raw.json` through the built Pots stored in `fixtures/garden-snapshot.json`. Record both with `npx tsx scripts/garden-hybrid-record.ts` from `apps/web`.
+
+### On devnet
+
+`lib/garden/hybrid-devnet.ts` lists one POTFolio per Hybrid Pot (`HAI`, `HBTC`, `HRAILS`, `HALL`) with fixed legs and weights from the same rule. The legs are plain devnet test mints priced by the CoinGecko oracle from the real mainnet mint, so a test xStock follows the real xStock price. They are ordinary SPL tokens and show nothing about how the real tokenized stocks behave. The init script (`npm run pot-index:init`) registers the assets and creates the Pots; their index mints are in `assets.devnet.json` under `hybrid`.
+
+Thematic baskets from CoinGecko data. Not investment advice.

@@ -20,6 +20,12 @@
     "lst": "PotTDQBLfJRC2GaDR4tzWSuSdasf57ZFmSwWVwkRoi7",
     "defi": "Potm95KGepCKPUmKvdt9bw7UM74nhuNrLDSJueazKba"
   },
+  "hybrid": {
+    "ai": "Pot5Pibzjb8D87GJxvHVS3ASymb2CwbBkBySo4YuzTg",
+    "btc": "Pot5VwBGDKVpRxcYqt9xztA7T1XyAoNJTsRMopAL9Gt",
+    "rails": "PotU7fP9PvL6YpCCRxgGCECU16f5ChgcDkpYWZfkAAR",
+    "allweather": "PotarTFeBJGAFMBeW2pmUJdJVJ8Qgeibd5sEW3uwmyB"
+  },
   "assets": {
     "SOL": {
       "symbol": "SOL",
@@ -308,6 +314,78 @@
       "decimals": 6,
       "feedId": "0x6de649d06b1f0a9782334367a0e1f8e2e4c9a6140c759e53da690d5b199b89f0",
       "category": "garden"
+    },
+    "NVDAX": {
+      "symbol": "NVDAX",
+      "name": "NVIDIA xStock (test)",
+      "mint": "7sRjRaepYoSxE6aioXsUmv6119MbBrt7vkwQUzhAb442",
+      "decimals": 8,
+      "feedId": "0x3934dd9354893b935609455666435816f3d293eff1ed9f996aa45f556d8ec71c",
+      "category": "stock"
+    },
+    "GOOGLX": {
+      "symbol": "GOOGLX",
+      "name": "Alphabet xStock (test)",
+      "mint": "29b6VobwZMwQ2nVytXrzGj42HR2RyKLcL6Q8ySPYZ6RM",
+      "decimals": 8,
+      "feedId": "0xd7d129d7a3e637d8aff5f39acee2a15126e67a6a5f7458dd4470c31472088748",
+      "category": "stock"
+    },
+    "MSTRX": {
+      "symbol": "MSTRX",
+      "name": "MicroStrategy xStock (test)",
+      "mint": "E6xtxErMgKVjRZnrndbXHyrYqgqYzZ268J2ptMwVUsHq",
+      "decimals": 8,
+      "feedId": "0x58c350894669fa0125b2107f563ddd1ff73fa37b19c60c18030284dc55ef8280",
+      "category": "stock"
+    },
+    "COINX": {
+      "symbol": "COINX",
+      "name": "Coinbase xStock (test)",
+      "mint": "2ypPztyc1ABzwxQ2gXCizyw24NR7UVzbD1Xodkwhgj8C",
+      "decimals": 8,
+      "feedId": "0x5e7672cb632bd598b06bd461ad6198434c09713cfaec0188786cc89bacf40abb",
+      "category": "stock"
+    },
+    "HOODX": {
+      "symbol": "HOODX",
+      "name": "Robinhood xStock (test)",
+      "mint": "GLhhpenMzvUHAc7p6fxF9kvuvqcfBubjzpc4qQZcXSpQ",
+      "decimals": 8,
+      "feedId": "0x3a3d11ff2456eb01ded84705e2f2b39102c689745e2b070860b6ca214fe3b076",
+      "category": "stock"
+    },
+    "SPYX": {
+      "symbol": "SPYX",
+      "name": "SP500 xStock (test)",
+      "mint": "ALBudoie95npnHa7QSggMRcduxe2591R3a9AuBDRML2V",
+      "decimals": 8,
+      "feedId": "0xda3d06ee47d36903c8121498112d1ad05f322f12ca514492c4b9ad233ba34d6e",
+      "category": "stock"
+    },
+    "GLDX": {
+      "symbol": "GLDX",
+      "name": "Gold xStock (test)",
+      "mint": "GeVXaqxru2NxGhvmEeeXmL65TZW97z6Wm3C83AkXxXUv",
+      "decimals": 8,
+      "feedId": "0xf25000752f051a12a208839a58ff971189de8ea574e7b0a84e605b8edbfe798c",
+      "category": "stock"
+    },
+    "CBBTC": {
+      "symbol": "CBBTC",
+      "name": "Coinbase Wrapped BTC (test)",
+      "mint": "6TsMEwt7wBiNBRQbhi1UrYELbcm2KkV8FL1PaibaNvJD",
+      "decimals": 8,
+      "feedId": "0x461d963863a844e0c4ccc80fb40dc4fd54e58f02500c191dbb56267f4ab594f0",
+      "category": "crypto"
+    },
+    "RENDER": {
+      "symbol": "RENDER",
+      "name": "Render (test)",
+      "mint": "CURxz9S76nB2uwpX1mokkJkyqWLEzNsYx7a3XpBSWttB",
+      "decimals": 8,
+      "feedId": "0xe7f5c66632707f4f714c9c5fff3954d767c2a389ae0a7571223b50af81579207",
+      "category": "crypto"
     }
   }
 }

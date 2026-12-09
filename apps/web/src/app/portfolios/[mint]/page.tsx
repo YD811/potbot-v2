@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { GARDEN_POT_DISCLAIMER, gardenIdForSymbol } from '@/lib/garden/devnet-pots'
+import { HYBRID_POT_DEVNET_NOTE, HYBRID_POT_DISCLAIMER, hybridIdForSymbol } from '@/lib/garden/hybrid-devnet'
 import { useParams, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
@@ -156,6 +157,7 @@ export default function PotPage() {
     )
   const p = pot.data
   const gardenId = p ? gardenIdForSymbol(p.symbol) : null
+  const hybridId = p ? hybridIdForSymbol(p.symbol) : null
   const pageUrl = typeof window !== 'undefined' ? `${window.location.origin}/portfolios/${mint}` : ''
   const shareLink = refLink || pageUrl
 
@@ -198,6 +200,13 @@ export default function PotPage() {
         <p className="mb-5 rounded-2xl border border-pot-border bg-pot-card px-4 py-3 text-sm text-pot-muted">
           {GARDEN_POT_DISCLAIMER}{' '}
           <Link href={`/portfolios/garden/${gardenId}`} className="text-pot-accent underline">See this narrative in the Solana Garden</Link>
+          <span className="ml-1">· Data provided by CoinGecko</span>
+        </p>
+      )}
+      {hybridId && (
+        <p className="mb-5 rounded-2xl border border-pot-border bg-pot-card px-4 py-3 text-sm text-pot-muted">
+          {HYBRID_POT_DEVNET_NOTE} {HYBRID_POT_DISCLAIMER}{' '}
+          <Link href={`/portfolios/garden/hybrid/${hybridId}`} className="text-pot-accent underline">See stocks against tokens in the Solana Garden</Link>
           <span className="ml-1">· Data provided by CoinGecko</span>
         </p>
       )}
