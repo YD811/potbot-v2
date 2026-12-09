@@ -6,6 +6,7 @@ import { ATTRIBUTION, GARDEN_DISCLAIMER, POTS, type Season } from '@/lib/garden/
 import { POT_INDEX_ASSETS, POT_INDEX_SETTINGS } from '@/lib/pot-index/registry'
 import { COINGECKO_IDS, MINT_PRICED } from '@/lib/pot-index/coingecko-oracle.server'
 import { makePotfolioHref } from '@/lib/garden/potfolio-link'
+import { speciesForSector } from '@/lib/garden/garden-art'
 import { getGarden } from '@/lib/garden/garden.server'
 import type { GardenPot } from '@/lib/garden/types'
 import { utc } from '@/components/long-tail/format'
@@ -69,7 +70,7 @@ export default async function PotPage({ params }: Props) {
           {pot ? pot.reason : 'This Pot is unavailable right now. Try again in a minute.'}
         </p>
       )}
-      <Legend seasons={!!climate} />
+      <Legend seasons={!!climate} species={speciesForSector(id)} stage={pot?.status === 'ok' ? pot.stage : 4} />
       <p className="mt-8 text-xs text-pot-muted">{ATTRIBUTION}. {GARDEN_DISCLAIMER}</p>
     </div>
   )

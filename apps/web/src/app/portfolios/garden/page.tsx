@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { PageHeader } from '@/components/PageHeader'
 import { PortfolioTabs } from '@/components/pot-index/PortfolioTabs'
 import { SolanaGarden } from '@/components/garden/SolanaGarden'
+import { GardenHero } from '@/components/garden/Plant'
+import { heroForSeason } from '@/lib/garden/garden-art'
 import { getGarden } from '@/lib/garden/garden.server'
 import type { GardenSnapshot } from '@/lib/garden/types'
 
@@ -34,6 +36,7 @@ export default async function GardenPage() {
         Built for the CoinGecko × Superteam Long Tail hackathon.{' '}
         <Link href="/long-tail#garden" className="text-pot-accent underline">How every plant is decided</Link>
       </p>
+      <GardenHero path={heroForSeason(garden?.climate?.solana.season)} alt="Pots on a wooden shelf: the plants of the Solana Garden" priority wide className="mb-6" />
       <SolanaGarden garden={garden} error={error} />
     </div>
   )

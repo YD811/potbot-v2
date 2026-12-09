@@ -1,3 +1,4 @@
+import { getPlantSprite, speciesForSector } from '@/lib/garden/garden-art'
 import { SEASON_NAME } from '@/lib/garden/config'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -22,8 +23,8 @@ const pct = (v: number | null) => (v === null ? 'n/a' : `${v >= 0 ? '+' : ''}${(
 
 /** Shared-link card for /portfolios/garden: the whole garden this week, one plant per narrative. */
 export default async function OgImage() {
-  const art = (name: string) =>
-    readFile(path.join(process.cwd(), 'public/garden-v1/og', `${name}.png`))
+  const art = (sprite: string) =>
+    readFile(path.join(process.cwd(), 'public', `${sprite}.png`))
       .then(b => `data:image/png;base64,${b.toString('base64')}`)
       .catch(() => null)
 
@@ -37,7 +38,7 @@ export default async function OgImage() {
     pots = []
   }
   const plants = await Promise.all(
-    pots.map(p => art(p.status === 'nodata' ? 'state-nodata' : `stage-${p.stage}-${p.condition}`)),
+    pots.map(p => art(p.status === 'nodata' ? getPlantSprite(null, 1, 'nodata') : getPlantSprite(speciesForSector(p.id), p.stage, p.condition))),
   )
   const leader = pots.filter(p => p.status === 'ok' && p.change7d !== null).sort((a, b) => (b.change7d ?? 0) - (a.change7d ?? 0))[0]
 
@@ -57,7 +58,7 @@ export default async function OgImage() {
         ) : null}
         <div style={{ display: 'flex', flex: 1, alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 12 }}>
           {pots.map((p, i) => {
-            const w = p.status === 'nodata' ? 140 : 120 + 12 * p.stage
+            const w = 150
             const c = CONDITION[p.condition]
             return (
               <div key={p.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: 136 }}>

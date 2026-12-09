@@ -1,6 +1,8 @@
 import { ATTRIBUTION, SEASON_COPY, SEASON_DISCLAIMER, SEASON_NAME, SEASON_RULES, type Season } from '@/lib/garden/config'
 import type { GardenClimate, GardenPot } from '@/lib/garden/types'
 import { utc } from '@/components/long-tail/format'
+import { SEASON_SIGNAL, SIGNAL_ART } from '@/lib/garden/garden-art'
+import { Sprite } from './Plant'
 
 /** Card tint per season: subtle, the same in light and dark theme. */
 export const SEASON_TINT: Record<Season, string> = {
@@ -90,7 +92,7 @@ export function SeasonHero({ climate, observedAt }: { climate: GardenClimate; ob
     <section className="mb-6 rounded-3xl border border-pot-border bg-pot-card p-5 sm:p-7" style={seasonTint(s.season)} aria-label="Solana season">
       <div className="flex flex-col gap-6 md:flex-row md:items-center">
         <div className="flex items-center gap-4 md:w-[46%]">
-          <SeasonIcon season={s.season} className="h-16 w-16 shrink-0 sm:h-20 sm:w-20" />
+          <Sprite path={SIGNAL_ART[SEASON_SIGNAL[s.season]]} alt={`${SEASON_NAME[s.season]}: a plant in ${SEASON_SIGNAL[s.season]}`} size="sm" className="sm:!w-28" />
           <div>
             <h2 className="font-display text-2xl font-semibold leading-tight text-pot-ink sm:text-3xl">Solana season: {SEASON_NAME[s.season]}</h2>
             <p className="mt-1 text-sm text-pot-muted">{SEASON_COPY[s.season]}.</p>

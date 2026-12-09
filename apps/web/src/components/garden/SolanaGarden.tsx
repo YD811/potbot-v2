@@ -6,7 +6,8 @@ import { ATTRIBUTION, GARDEN_DISCLAIMER, POTS, RULES, SEASON_COPY, SEASON_NAME, 
 import { memberWeights, weightSlices } from '@/lib/garden/state'
 import type { GardenPot, GardenSnapshot, GardenToken } from '@/lib/garden/types'
 import { usdCompact, utc } from '@/components/long-tail/format'
-import { Plant } from './Plant'
+import { Plant, Sprite } from './Plant'
+import { MOOD_ART, MOOD_LABEL, moodFor, speciesForSector, TREASURY_ART, type ArtSpecies } from '@/lib/garden/garden-art'
 import { NOT_ENOUGH_ASSETS } from '@/lib/garden/potfolio-link'
 import { SeasonHero, SeasonIcon, SeasonLegend, SectorStrip, seasonTint, vsSolanaText } from './Climate'
 
@@ -37,29 +38,29 @@ function Spark({ values, color }: { values: number[]; color: string }) {
   )
 }
 
-const speciesOf = (potId: string) => POTS.find(p => p.id === potId)?.species
+const speciesOf = speciesForSector
 
 /** A Pot in the garden: a link to its own page, so opening it never lands off-screen. */
-function PotCard({ pot, season = null }: { pot: GardenPot; season?: Season | null }) {
+function PotCard({ pot, season = null, index = 0 }: { pot: GardenPot; season?: Season | null; index?: number }) {
   const nodata = pot.status === 'nodata'
   return (
     <Link
       id={`pot-${pot.id}`}
       href={`/portfolios/garden/${pot.id}`}
       style={seasonTint(season)}
-      className="relative flex scroll-mt-32 flex-col items-center rounded-2xl border border-pot-border bg-pot-card p-3 text-left transition hover:border-pot-accent/60 focus-visible:border-pot-accent focus-visible:outline-none"
+      className="garden-card relative flex h-full min-h-[44px] scroll-mt-32 flex-col items-center rounded-2xl border border-pot-border bg-pot-card p-3 text-left hover:border-pot-accent/60 focus-visible:border-pot-accent focus-visible:outline-none"
     >
       {season ? <span className="absolute right-3 top-3" title={`Sector season: ${SEASON_NAME[season]}`}><SeasonIcon season={season} className="h-5 w-5" /></span> : null}
-      <div className="flex h-[200px] w-full items-end justify-center sm:h-[276px]">
+      <div className="flex w-full items-end justify-center px-[8%] pt-2">
         {nodata ? (
-          <Plant stage={1} condition="healthy" alt={`${pot.name}: not enough data`} src="/garden-v1/state-nodata.webp" />
+          <Plant stage={1} condition="nodata" alt={`${pot.name}: not enough data`} size="fill" />
         ) : (
-          <Plant stage={pot.stage} condition={pot.condition} species={speciesOf(pot.id)} alt={`${pot.name}: ${pot.stageName}, ${CONDITION_COPY[pot.condition].label}`} scaleByStage />
+          <Plant stage={pot.stage} condition={pot.condition} species={speciesOf(pot.id)} alt={`${pot.name}: ${pot.stageName}, ${CONDITION_COPY[pot.condition].label}`} size="fill" sway swayDelay={-index * 0.9} />
         )}
       </div>
       <div className="mt-2 w-full">
-        <div className="flex items-center justify-between gap-2">
-          <span className="flex min-w-0 items-center gap-1.5 font-semibold text-pot-ink">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <span className="flex min-w-0 basis-full items-center gap-1.5 font-semibold text-pot-ink sm:basis-0 sm:flex-1">
             <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: pot.color }} aria-hidden />
             <span className="truncate">{pot.name}</span>
           </span>
@@ -185,12 +186,16 @@ export function PotDetail({ pot, potfolioHref = null, makeHref, climate = null }
       ) : null}
       <div className="flex flex-col gap-6 md:flex-row">
         <div className="flex justify-center md:w-64">
-          <Plant stage={pot.stage} condition={pot.condition} species={speciesOf(pot.id)} alt={pot.name} size="lg" />
+          <Plant stage={pot.stage} condition={pot.condition} species={speciesOf(pot.id)} alt={`${pot.name}: ${pot.stageName}, ${CONDITION_COPY[pot.condition].label}`} size="lg" priority sway />
         </div>
         <div className="flex-1">
           <h2 className="flex items-center gap-2 text-xl font-semibold text-pot-ink">
             <span className="h-3 w-3 rounded-full" style={{ backgroundColor: pot.color }} aria-hidden />
             {pot.name} Pot
+            <span className="ml-auto flex items-center gap-2 rounded-full border border-pot-border py-0.5 pl-1 pr-3 text-xs font-normal text-pot-muted" title="Mood follows the same numbers as the condition">
+              <Sprite path={MOOD_ART[moodFor(pot.condition, pot.change7d)]} alt="" size="xs" className="!w-6" />
+              Mood: <span className="text-pot-ink">{MOOD_LABEL[moodFor(pot.condition, pot.change7d)]}</span>
+            </span>
           </h2>
           <p className="text-sm text-pot-muted">{pot.blurb} Top {pot.members.length} Solana tokens by market cap{pot.category ? ` from the CoinGecko category “${pot.category}”` : ''}.</p>
           <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
@@ -247,17 +252,16 @@ export function PotDetail({ pot, potfolioHref = null, makeHref, climate = null }
   )
 }
 
-export function Legend({ seasons = false }: { seasons?: boolean }) {
+export function Legend({ seasons = false, species = null, stage = 4 }: { seasons?: boolean; /** Draw the legend with this Pot's flower. */ species?: ArtSpecies | null; stage?: 1 | 2 | 3 | 4 | 5 | 6 }) {
   return (
-    <section className="mt-10 grid gap-6 md:grid-cols-2">
+    <section className="mt-10 grid gap-6 md:grid-cols-2 [&>*]:min-w-0">
       <div className="rounded-2xl border border-pot-border bg-pot-card p-5">
         <h3 className="font-semibold text-pot-ink">Size = how big the Pot is</h3>
-        <div className="mt-3 flex items-end justify-between gap-1">
+        <div className="mt-3 grid grid-cols-6 items-end gap-1">
           {STAGES.map(s => (
-            <div key={s.id} className="flex flex-col items-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/garden-v1/stage-${s.id}-healthy.webp`} alt={s.name} className="w-12" loading="lazy" />
-              <span className="mt-1 text-[11px] text-pot-ink">{s.name}</span>
+            <div key={s.id} className="flex min-w-0 flex-col items-center text-center">
+              <Plant stage={s.id} condition="healthy" species={species} alt={s.name} size="fill" className="max-w-[48px]" />
+              <span className="mt-1 text-[10px] leading-tight text-pot-ink sm:text-[11px]">{s.name}</span>
               <span className="text-[10px] text-pot-muted">{s.minUsd ? `${usdCompact(s.minUsd)}+` : '<$50M'}</span>
             </div>
           ))}
@@ -268,7 +272,7 @@ export function Legend({ seasons = false }: { seasons?: boolean }) {
         <h3 className="font-semibold text-pot-ink">Condition = what the market cap did lately</h3>
         <ul className="mt-3 space-y-2 text-sm">
           {(['wilting', 'rising', 'frozen', 'healthy'] as Condition[]).map(c => (
-            <li key={c} className="flex items-start gap-2"><Badge condition={c} /><span className="text-pot-muted">{CONDITION_COPY[c].rule}</span></li>
+            <li key={c} className="flex items-center gap-3"><Plant stage={stage} condition={c} species={species} alt="" size="xs" className="!w-9" /><Badge condition={c} /><span className="text-pot-muted">{CONDITION_COPY[c].rule}</span></li>
           ))}
         </ul>
         <p className="mt-3 text-xs text-pot-muted">Checked in this order; the first match wins. Changes are weighted by market cap, with no token above {RULES.tokenWeightCap * 100}% of its Pot, and use price change over the window (constant supply).</p>
@@ -301,14 +305,14 @@ export function SolanaGarden({ garden, error }: { garden: GardenSnapshot | null;
         <p className="mb-6 rounded-2xl border border-pot-border bg-pot-card p-4 text-sm text-pot-ink"><span className="font-semibold">This week: </span>{garden.note.join(' ')}</p>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {pots.map(p => <PotCard key={p.id} pot={p} season={garden.climate?.sectors[p.id]?.season ?? null} />)}
+      <div className="grid grid-cols-2 items-stretch gap-3 lg:grid-cols-4">
+        {pots.map((p, i) => <PotCard key={p.id} pot={p} index={i} season={garden.climate?.sectors[p.id]?.season ?? null} />)}
       </div>
       <p className="mt-3 text-xs text-pot-muted">Open a Pot for its tokens, weights and history. {GARDEN_DISCLAIMER}</p>
 
       {t ? (
         <section className="mt-6 flex flex-col items-center gap-6 rounded-2xl border border-pot-border bg-pot-card p-5 md:flex-row">
-          <Plant stage={t.stage} condition={t.condition} alt="SOL treasuries" src="/garden-v1/pot-treasury.webp" />
+          <Sprite path={TREASURY_ART} alt="A tree of coins in a pot: SOL treasuries" />
           <div className="flex-1 text-sm">
             <div className="flex items-center gap-2"><h2 className="text-lg font-semibold text-pot-ink">{t.name}</h2><Badge condition={t.condition} /></div>
             <p className="text-pot-muted">{t.blurb}</p>

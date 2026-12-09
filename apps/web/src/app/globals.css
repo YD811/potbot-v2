@@ -720,3 +720,15 @@ html[data-theme="light"] .hero-orb-b { background: radial-gradient(circle, rgba(
 @media (max-width: 639px) {
   header .wallet-adapter-button, nav .wallet-adapter-button { height: 36px; padding: 0 14px; font-size: 13px; }
 }
+
+/* Solana Garden sprites: soft ground shadow, 150 ms crossfade on swap, slow idle sway of the plant. */
+.garden-frame { filter: drop-shadow(0 6px 6px rgba(60, 40, 20, .10)); }
+.garden-fade-in { animation: garden-fade-in .15s ease-out both; }
+.garden-fade-out { animation: garden-fade-in .15s ease-out reverse both; }
+.garden-sway { animation: garden-sway 7s ease-in-out infinite, garden-fade-in .15s ease-out both; }
+@keyframes garden-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes garden-sway { 0%, 100% { transform: rotate(-.7deg); } 50% { transform: rotate(.7deg); } }
+@media (prefers-reduced-motion: reduce) { .garden-sway, .garden-fade-in, .garden-fade-out { animation: none !important; } }
+/* Garden cards lift 2 px on hover; never under reduced motion. */
+.garden-card { transition: transform .2s var(--ease-pot), border-color .2s var(--ease-pot), box-shadow .2s var(--ease-pot); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .garden-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgba(60, 40, 20, .35); } }
