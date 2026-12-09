@@ -70,3 +70,11 @@ The key (`COINGECKO_PRO_API_KEY`) is server-only. Without it (or with `LONG_TAIL
 
 ## 7. Next (after the hackathon)
 A plant species per narrative (sunflower for memes, cactus for stablecoins, olive tree for RWA…), 90-day "garden replay", share cards per Pot.
+
+## Garden v2 (December 2026)
+
+- A Pot card is a link to `/garden/<id>`; the page shows a donut of token weights (capped market cap, tokens under 3% grouped as "Other") and a card with market data on hover, focus or tap of a token row.
+- Each Pot has a flower `species` (`lib/garden/config.ts`). Art is read from `public/garden-v2/<species>/`; a species with no art is drawn with the garden-v1 set. Missing art and prompts: `docs/garden-art-prompts.md`.
+- Each narrative also exists as a devnet POTFolio (`lib/garden/devnet-pots.ts`, registry key `garden` in `lib/pot-index/assets.devnet.json`), listed in `/portfolios` under the Garden filter. They hold test tokens priced by the CoinGecko oracle.
+- Adding them to devnet: `PRICE_ORACLE=coingecko POT_INDEX_ADMIN_KEYPAIR=<admin> POT_INDEX_ORACLE_KEYPAIR=<oracle authority> POT_INDEX_MINT_AUTHORITY=<operator pubkey> npm run pot-index:init`. The run is resumable, never moves the oracle authority, and leaves out an asset (and its Pots) when the oracle's CoinGecko/Jupiter sanity check refuses the price.
+- Curated by category from CoinGecko data. Not investment advice.

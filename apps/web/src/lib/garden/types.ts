@@ -8,6 +8,8 @@ export type GardenToken = {
   priceUsd: number | null
   marketCapUsd: number
   volume24hUsd: number
+  /** Absent in snapshots recorded before the field existed. */
+  change24h?: number | null
   change7d: number | null
   change14d: number | null
 }

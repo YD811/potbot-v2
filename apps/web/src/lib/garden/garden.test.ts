@@ -1,8 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { capWeights, conditionFor, dailyPotSeries, rawStage, stageProgress, stageWithHysteresis, weightedChange, plantImage } from './state'
+import fs from 'node:fs'
+import path from 'node:path'
+import { capWeights, conditionFor, dailyPotSeries, rawStage, stageProgress, stageWithHysteresis, weightedChange, plantImage, memberWeights, weightSlices, SPECIES_ART } from './state'
 import { buildPots, buildTreasury, gardenNote, solanaNativeIds, type MarketRow } from './build'
-import { POTS } from './config'
+import { POTS, RULES } from './config'
+import { GARDEN_DEVNET_ASSETS, GARDEN_DEVNET_POTS, gardenIdForSymbol } from './devnet-pots'
 import { buildLiveGarden } from './garden.server'
 
 test('raw stage thresholds', () => {
@@ -122,4 +125,58 @@ test('live builder: resolves categories, makes the expected calls, keeps the key
 test('Solana-native = Solana is the first listed platform', () => {
   const ids = solanaNativeIds([{ id: 'a', platforms: { solana: 'x', ethereum: 'y' } }, { id: 'b', platforms: { ethereum: 'y', solana: 'x' } }, { id: 'c', platforms: {} }, { id: 'd' }])
   assert.deepEqual([...ids], ['a'])
+})
+
+test('donut slices: capped weights, largest first, small tokens grouped as Other', () => {
+  const members = [['a', 60], ['b', 20], ['c', 12], ['d', 6], ['e', 1], ['f', 1]].map(([id, m]) => ({ id: String(id), symbol: String(id).toUpperCase(), marketCapUsd: Number(m) }))
+  const slices = weightSlices(members)
+  assert.ok(Math.abs(slices.reduce((a, s) => a + s.weight, 0) - 1) < 1e-9)
+  assert.equal(slices[0].label, 'A')
+  assert.ok(Math.abs(slices[0].weight - RULES.tokenWeightCap) < 1e-9, 'no token above the cap')
+  for (let i = 1; i < slices.length - 1; i++) assert.ok(slices[i - 1].weight >= slices[i].weight)
+  const other = slices[slices.length - 1]
+  assert.equal(other.key, 'other')
+  assert.equal(other.tokens, 1 + 1)
+  assert.ok(slices.filter(s => s.key !== 'other').every(s => s.weight >= 0.03))
+  // Same numbers as the table column.
+  assert.ok(Math.abs(memberWeights(members)[0] - slices[0].weight) < 1e-12)
+})
+
+test('donut slices: one small token keeps its name, an empty Pot has no slices', () => {
+  const slices = weightSlices([{ id: 'a', symbol: 'A', marketCapUsd: 50 }, { id: 'b', symbol: 'B', marketCapUsd: 49 }, { id: 'c', symbol: 'C', marketCapUsd: 1 }])
+  assert.deepEqual(slices.map(s => s.label), ['A', 'B', 'C'])
+  assert.deepEqual(weightSlices([]), [])
+})
+
+test('plant image: species art, then species healthy + effect, then the garden-v1 set', () => {
+  const v1 = new Set(['stage-3-healthy', 'stage-3-wilting'])
+  const art = { coral: new Set(['stage-3-healthy', 'stage-3-rising']) }
+  assert.deepEqual(plantImage(3, 'rising', v1, 'coral', art), { src: '/garden-v2/coral/stage-3-rising.webp', effect: null })
+  assert.deepEqual(plantImage(3, 'wilting', v1, 'coral', art), { src: '/garden-v2/coral/stage-3-healthy.webp', effect: 'wilting' })
+  // A species with no art yet, and purple itself, use garden-v1.
+  assert.deepEqual(plantImage(3, 'wilting', v1, 'lotus', art), { src: '/garden-v1/stage-3-wilting.webp', effect: null })
+  assert.deepEqual(plantImage(3, 'frozen', v1, 'purple', art), { src: '/garden-v1/stage-3-healthy.webp', effect: 'frozen' })
+  assert.deepEqual(plantImage(3, 'healthy', v1), { src: '/garden-v1/stage-3-healthy.webp', effect: null })
+})
+
+test('every species set listed in SPECIES_ART exists on disk, and every Pot names a species', () => {
+  for (const [species, files] of Object.entries(SPECIES_ART)) {
+    for (const f of files ?? []) assert.ok(fs.existsSync(path.join(process.cwd(), 'public/garden-v2', species, `${f}.webp`)), `${species}/${f}.webp`)
+  }
+  assert.ok(POTS.every(p => typeof p.species === 'string'))
+  assert.ok(new Set(POTS.map(p => p.species)).size === POTS.length, 'one species per Pot')
+})
+
+test('devnet Garden Pots: legs are known assets, weights sum to 100% with none above the cap', () => {
+  const known = new Set([...GARDEN_DEVNET_ASSETS.map(a => a.symbol), 'JITOSOL', 'JUP', 'BONK', 'WIF'])
+  for (const p of GARDEN_DEVNET_POTS) {
+    assert.ok(POTS.some(d => d.id === p.gardenId), p.gardenId)
+    assert.equal(p.legs.reduce((a, [, w]) => a + w, 0), 10_000, p.symbol)
+    assert.ok(p.legs.length >= 2 && p.legs.length <= 5, p.symbol)
+    for (const [sym, w] of p.legs) {
+      assert.ok(known.has(sym), `${p.symbol}: ${sym}`)
+      assert.ok(w <= RULES.tokenWeightCap * 10_000, `${p.symbol}: ${sym}`)
+    }
+    assert.equal(gardenIdForSymbol(p.symbol), p.gardenId)
+  }
 })

@@ -18,7 +18,8 @@ interface Row {
   weight: number // percent
 }
 
-const CATEGORY_LABEL: Record<'solana' | 'crypto' | 'stock' | 'meme', string> = {
+const CATEGORY_LABEL: Record<'solana' | 'crypto' | 'stock' | 'meme' | 'garden', string> = {
+  garden: 'Garden',
   solana: 'Solana',
   crypto: 'Crypto',
   stock: 'Stock',
@@ -40,8 +41,8 @@ const TEMPLATES: { name: string; symbol: string; blurb: string; legs: [string, n
   { name: 'Top Five', symbol: 'TOP5', blurb: 'Five majors, equal weight', legs: [['BTC', 20], ['ETH', 20], ['SOL', 20], ['BNB', 20], ['XRP', 20]] },
 ]
 
-type Filter = 'all' | 'crypto' | 'solana' | 'stock' | 'meme'
-const FILTERS: [Filter, string][] = [['all', 'All'], ['crypto', 'Crypto'], ['solana', 'Solana'], ['stock', 'Stocks'], ['meme', 'Meme']]
+type Filter = 'all' | 'crypto' | 'solana' | 'stock' | 'meme' | 'garden'
+const FILTERS: [Filter, string][] = [['all', 'All'], ['crypto', 'Crypto'], ['solana', 'Solana'], ['stock', 'Stocks'], ['meme', 'Meme'], ['garden', 'Garden']]
 
 function StepHeading({ n, title, hint }: { n: string; title: string; hint?: string }) {
   return (

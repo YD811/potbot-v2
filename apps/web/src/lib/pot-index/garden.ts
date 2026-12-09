@@ -1,3 +1,4 @@
+import { GARDEN_POT_SYMBOLS } from '@/lib/garden/devnet-pots'
 import { assetByMint } from './registry'
 import type { PotView } from './client'
 
@@ -29,16 +30,21 @@ const SERIES_BY_CATEGORY: Record<string, PlantSeries> = {
   solana: 'purple',
   stock: 'blue',
   meme: 'coral',
+  garden: 'purple',
 }
 
+export type PotCategory = 'crypto' | 'solana' | 'stock' | 'meme' | 'garden'
+
 /** A Pot's category = the category carrying the most weight. */
-export function potCategory(p: PotView): 'crypto' | 'solana' | 'stock' | 'meme' {
+export function potCategory(p: PotView): PotCategory {
+  // Solana Garden narrative Pots are their own category, whatever their legs are.
+  if (GARDEN_POT_SYMBOLS.has(p.symbol)) return 'garden'
   const w: Record<string, number> = {}
   for (const l of p.legs) {
     const c = assetByMint(l.mint.toBase58())?.category ?? 'crypto'
     w[c] = (w[c] ?? 0) + l.weightBps
   }
-  return (Object.entries(w).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'crypto') as 'crypto' | 'solana' | 'stock' | 'meme'
+  return (Object.entries(w).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'crypto') as PotCategory
 }
 
 export function potSeries(p: PotView): PlantSeries {

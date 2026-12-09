@@ -14,6 +14,8 @@ interface Registry {
   treasury: string
   flagship: string | null
   pots?: Record<string, string>
+  /** Solana Garden narrative id → index mint of its POTFolio. */
+  garden?: Record<string, string>
   assets: Record<string, AssetInfo>
 }
 
@@ -26,6 +28,7 @@ export const POT_INDEX_SETTINGS = {
   treasury: REGISTRY.treasury,
   flagship: REGISTRY.flagship,
   showcasePots: REGISTRY.pots ?? {},
+  gardenPots: REGISTRY.garden ?? {},
   explorerCluster: cluster === 'mainnet-beta' || cluster === 'mainnet' ? '' : `?cluster=${cluster}`,
 }
 
