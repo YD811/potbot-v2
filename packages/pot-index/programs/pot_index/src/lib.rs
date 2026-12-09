@@ -39,7 +39,7 @@ pub mod pot_index {
     pub fn accept_admin(ctx: Context<AcceptAdmin>) -> Result<()> {
         instructions::admin::handle_accept_admin(ctx)
     }
-    /// One-off: grow a v1.1 `Config` to the current layout. Run right after upgrading.
+    /// One-off: grow an older `Config` to the current layout. Run right after upgrading.
     pub fn migrate_config(ctx: Context<MigrateConfig>) -> Result<()> {
         instructions::admin::handle_migrate_config(ctx)
     }
@@ -51,14 +51,14 @@ pub mod pot_index {
         instructions::admin::handle_update_asset(ctx, update)
     }
 
-    /// Devnet only: create a feed's `DevPrice` and name its writer (admin).
-    pub fn dev_init_price(ctx: Context<DevInitPrice>, feed_id: [u8; 32], authority: Pubkey) -> Result<()> {
-        instructions::dev_oracle::handle_dev_init_price(ctx, feed_id, authority)
+    // ---- price feeds (not in the mainnet build)
+    /// Admin names the key that writes `PriceFeed` accounts and the confidence band it writes.
+    pub fn set_oracle(ctx: Context<AdminOnly>, oracle_authority: Pubkey, oracle_conf_bps: u16) -> Result<()> {
+        instructions::price_feed::handle_set_oracle(ctx, oracle_authority, oracle_conf_bps)
     }
-
-    /// Devnet only: the writer posts a price for its feed.
-    pub fn dev_post_price(ctx: Context<DevPostPrice>, price: i64, conf: u64, expo: i32) -> Result<()> {
-        instructions::dev_oracle::handle_dev_post_price(ctx, price, conf, expo)
+    /// The oracle authority writes a price for `feed_id` (creates the account on first use).
+    pub fn update_price(ctx: Context<UpdatePrice>, feed_id: [u8; 32], price: i64, expo: i32, publish_time: i64) -> Result<()> {
+        instructions::price_feed::handle_update_price(ctx, feed_id, price, expo, publish_time)
     }
 
     // ---- pot lifecycle (creator)

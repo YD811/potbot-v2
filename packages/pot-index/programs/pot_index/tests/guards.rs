@@ -372,7 +372,8 @@ fn admin_actions_emit_events() {
 /// decision (see docs/potfolio/decisions.md) instead of slipping through.
 #[test]
 fn account_layouts_are_pinned() {
-    assert_eq!(8 + Config::INIT_SPACE, 162);
+    assert_eq!(8 + Config::INIT_SPACE, 196);
+    assert_eq!(8 + pot_index::state::PriceFeed::INIT_SPACE, 78);
     // v2 (Token-2022): AssetConfig appends token_program + flags; each Leg gains `claimed` (u64),
     // so Pot grows by 5 × 8. v2 is deployed to a fresh address, no in-place migration of v1 Pots.
     assert_eq!(8 + AssetConfig::INIT_SPACE, 108);
@@ -389,12 +390,16 @@ fn account_layouts_are_pinned() {
         pot_count: 7,
         bump: 8,
         pending_admin_expiry_slot: 9,
+        oracle_authority: Pubkey::new_from_array([10; 32]),
+        oracle_conf_bps: 11,
     };
     let mut d = Vec::new();
     config.try_serialize(&mut d).unwrap();
-    assert_eq!(d.len(), 162);
+    assert_eq!(d.len(), 196);
     assert_eq!((d[8], d[40], d[72], d[104]), (1, 2, 3, 4));
     assert_eq!((d[136], d[144], d[145], d[153], d[154]), (5, 1, 7, 8, 9));
+    // The oracle fields are appended: everything before them keeps its v1.2 offset.
+    assert_eq!((d[162], d[193], d[194], d[195]), (10, 10, 11, 0));
 
     // v2 appends `token_program` and `flags`: the v1 fields keep their offsets.
     let asset = AssetConfig {

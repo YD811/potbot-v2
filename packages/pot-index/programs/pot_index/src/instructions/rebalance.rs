@@ -34,20 +34,20 @@ pub struct RebalanceOpen<'info> {
     #[account(mut)]
     pub keeper: Signer<'info>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
-    pub config: Account<'info, Config>,
+    pub config: Box<Account<'info, Config>>,
     #[account(mut, seeds = [POT_SEED, pot.index_mint.as_ref()], bump = pot.bump)]
-    pub pot: Account<'info, Pot>,
+    pub pot: Box<Account<'info, Pot>>,
     #[account(address = pot.cash_vault)]
-    pub cash_vault: Account<'info, TokenAccount>,
+    pub cash_vault: Box<Account<'info, TokenAccount>>,
     /// Vault of the leg being sold (asset leg or the cash vault).
     #[account(mut)]
-    pub out_vault: InterfaceAccount<'info, AnyTokenAccount>,
-    pub out_mint: InterfaceAccount<'info, AnyMint>,
+    pub out_vault: Box<InterfaceAccount<'info, AnyTokenAccount>>,
+    pub out_mint: Box<InterfaceAccount<'info, AnyMint>>,
     /// Keeper's token account for the sold asset.
     #[account(mut, token::mint = out_mint, token::authority = keeper)]
-    pub keeper_out_ata: InterfaceAccount<'info, AnyTokenAccount>,
+    pub keeper_out_ata: Box<InterfaceAccount<'info, AnyTokenAccount>>,
     /// Vault of the leg being bought; its balance is snapshotted here and checked at close.
-    pub in_vault: InterfaceAccount<'info, AnyTokenAccount>,
+    pub in_vault: Box<InterfaceAccount<'info, AnyTokenAccount>>,
     /// SPL Token; also the cash leg's program.
     pub token_program: Program<'info, Token>,
     /// CHECK: Token-2022, needed in the transaction only when the sold leg is a Token-2022 mint.
@@ -226,8 +226,8 @@ pub fn handle_rebalance_open<'info>(
 pub struct RebalanceClose<'info> {
     pub keeper: Signer<'info>,
     #[account(mut, seeds = [POT_SEED, pot.index_mint.as_ref()], bump = pot.bump)]
-    pub pot: Account<'info, Pot>,
-    pub in_vault: InterfaceAccount<'info, AnyTokenAccount>,
+    pub pot: Box<Account<'info, Pot>>,
+    pub in_vault: Box<InterfaceAccount<'info, AnyTokenAccount>>,
 }
 
 pub fn handle_rebalance_close(ctx: Context<RebalanceClose>) -> Result<()> {

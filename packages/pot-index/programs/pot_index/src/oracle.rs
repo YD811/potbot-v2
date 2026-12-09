@@ -1,4 +1,5 @@
-//! NAV math: Pyth prices → micro-USD values, with staleness and confidence checks.
+//! NAV math: oracle prices (Pyth or our own `PriceFeed`) → micro-USD values, with staleness and
+//! confidence checks.
 
 use anchor_lang::prelude::*;
 use pyth_solana_receiver_sdk::price_update::PriceUpdateV2;
@@ -78,18 +79,30 @@ pub fn usd_to_token_amount(value_usd: u128, decimals: u8, price: i64, expo: i32)
     u64::try_from(amt).map_err(|_| PotError::MathOverflow.into())
 }
 
-/// Read and validate a Pyth `PriceUpdateV2` account for `feed_id`. Returns `(price, conf, expo)`.
+/// Read and validate the price account for `feed_id`. Returns `(price, conf, expo)`.
+/// Two kinds are accepted, told apart by the account owner:
+/// - a Pyth `PriceUpdateV2` (owner: the Pyth receiver program);
+/// - this program's own `PriceFeed`, written by the oracle authority (not in the mainnet build).
+/// Both pass the same feed id, publish age, posting slot, positive price and confidence checks.
 pub fn read_price(
     info: &AccountInfo,
     feed_id: &[u8; 32],
     clock: &Clock,
     max_age_secs: u64,
 ) -> Result<(i64, u64, i32)> {
-    // Devnet build only: our own price account, written by the keeper (see `DevPrice`).
-    if DEV_ORACLE_ENABLED && *info.owner == crate::ID {
-        return read_dev_price(info, feed_id, clock, max_age_secs);
+    if *info.owner == pyth_solana_receiver_sdk::ID {
+        return read_pyth_price(info, feed_id, clock, max_age_secs);
     }
-    require_keys_eq!(*info.owner, pyth_solana_receiver_sdk::ID, PotError::BadOracleOwner);
+    if PRICE_FEED_ENABLED && *info.owner == crate::ID {
+        return read_price_feed(info, feed_id, clock, max_age_secs);
+    }
+    err!(PotError::BadOracleOwner)
+}
+
+// Each reader keeps its own stack frame: inlined into `snapshot_legs` the two deserialized accounts
+// overflow the 4 KB SBF frame.
+#[inline(never)]
+fn read_pyth_price(info: &AccountInfo, feed_id: &[u8; 32], clock: &Clock, max_age_secs: u64) -> Result<(i64, u64, i32)> {
     let data = info.try_borrow_data()?;
     let update = PriceUpdateV2::try_deserialize(&mut &data[..])?;
     let p = update
@@ -105,6 +118,20 @@ pub fn read_price(
     Ok((p.price, p.conf, p.exponent))
 }
 
+#[inline(never)]
+/// A `PriceFeed`: `try_deserialize` checks the discriminator, so no other account of this program
+/// (a Pot, the Config) can stand in for one.
+fn read_price_feed(info: &AccountInfo, feed_id: &[u8; 32], clock: &Clock, max_age_secs: u64) -> Result<(i64, u64, i32)> {
+    let data = info.try_borrow_data()?;
+    let p = crate::state::PriceFeed::try_deserialize(&mut &data[..])?;
+    require!(p.feed_id == *feed_id, PotError::FeedMismatch);
+    let age = clock.unix_timestamp.saturating_sub(p.publish_time);
+    require!(age >= 0 && (age as u64) <= max_age_secs, PotError::StalePrice);
+    require!(p.posted_slot.saturating_add(MAX_POSTED_SLOT_AGE) >= clock.slot, PotError::StalePrice);
+    check_price(p.price, p.conf)?;
+    Ok((p.price, p.conf, p.expo))
+}
+
 fn check_price(price: i64, conf: u64) -> Result<()> {
     require!(price > 0, PotError::NonPositivePrice);
     // conf / price <= MAX_CONF_BPS / BPS
@@ -114,18 +141,6 @@ fn check_price(price: i64, conf: u64) -> Result<()> {
         .ok_or(PotError::MathOverflow)?;
     require!(lhs <= rhs, PotError::OracleConfidence);
     Ok(())
-}
-
-/// Devnet `DevPrice`: same feed, age, posting-slot and confidence rules as a Pyth update.
-fn read_dev_price(info: &AccountInfo, feed_id: &[u8; 32], clock: &Clock, max_age_secs: u64) -> Result<(i64, u64, i32)> {
-    let data = info.try_borrow_data()?;
-    let p = crate::state::DevPrice::try_deserialize(&mut &data[..])?;
-    require!(p.feed_id == *feed_id, PotError::FeedMismatch);
-    let age = clock.unix_timestamp.saturating_sub(p.publish_time);
-    require!(age >= 0 && (age as u64) <= max_age_secs, PotError::StalePrice);
-    require!(p.posted_slot.saturating_add(MAX_POSTED_SLOT_AGE) >= clock.slot, PotError::StalePrice);
-    check_price(p.price, p.conf)?;
-    Ok((p.price, p.conf, p.expo))
 }
 
 /// Walk `remaining` as `[vault_i, price_update_i, mint_i]` triples in leg order and price every leg.

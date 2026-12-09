@@ -38,19 +38,19 @@ pub struct ExitAssetOpen<'info> {
     #[account(mut)]
     pub user: Signer<'info>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
-    pub config: Account<'info, Config>,
+    pub config: Box<Account<'info, Config>>,
     #[account(mut, seeds = [POT_SEED, pot.index_mint.as_ref()], bump = pot.bump)]
-    pub pot: Account<'info, Pot>,
+    pub pot: Box<Account<'info, Pot>>,
     #[account(mut, address = pot.index_mint)]
-    pub index_mint: Account<'info, Mint>,
+    pub index_mint: Box<Account<'info, Mint>>,
     #[account(mut, token::mint = index_mint, token::authority = user)]
-    pub user_index_ata: Account<'info, TokenAccount>,
+    pub user_index_ata: Box<Account<'info, TokenAccount>>,
     #[account(address = config.usdc_mint)]
-    pub usdc_mint: Account<'info, Mint>,
+    pub usdc_mint: Box<Account<'info, Mint>>,
     #[account(mut, address = pot.cash_vault, token::mint = usdc_mint)]
-    pub cash_vault: Account<'info, TokenAccount>,
+    pub cash_vault: Box<Account<'info, TokenAccount>>,
     #[account(mut, token::mint = usdc_mint, token::authority = user)]
-    pub user_usdc: Account<'info, TokenAccount>,
+    pub user_usdc: Box<Account<'info, TokenAccount>>,
     /// The payout asset must be on the allowlist and enabled; USDC can never be registered, so
     /// this path cannot be used to dodge `exit_usdc`.
     #[account(
@@ -58,15 +58,15 @@ pub struct ExitAssetOpen<'info> {
         bump = payout_asset.bump,
         constraint = payout_asset.enabled @ PotError::AssetDisabled,
     )]
-    pub payout_asset: Account<'info, AssetConfig>,
+    pub payout_asset: Box<Account<'info, AssetConfig>>,
     #[account(address = payout_asset.mint)]
-    pub payout_mint: Account<'info, Mint>,
+    pub payout_mint: Box<Account<'info, Mint>>,
     /// CHECK: Pyth `PriceUpdateV2` for `payout_asset.feed_id`; owner, feed, age and confidence are
     /// checked in `oracle::read_price`.
     pub payout_price_update: UncheckedAccount<'info>,
     /// `mut`: a leg that is the payout asset may be paid into this same account.
     #[account(mut, token::mint = payout_mint, token::authority = user)]
-    pub user_payout: Account<'info, TokenAccount>,
+    pub user_payout: Box<Account<'info, TokenAccount>>,
     pub token_program: Program<'info, Token>,
     /// CHECK: Token-2022, needed in the transaction only when a leg is a Token-2022 mint; the
     /// program invoked for a leg is always its mint's owner (token_util::transfer).
@@ -267,16 +267,16 @@ pub struct ExitAssetClose<'info> {
     #[account(mut)]
     pub user: Signer<'info>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
-    pub config: Account<'info, Config>,
+    pub config: Box<Account<'info, Config>>,
     #[account(mut, seeds = [POT_SEED, pot.index_mint.as_ref()], bump = pot.bump)]
-    pub pot: Account<'info, Pot>,
+    pub pot: Box<Account<'info, Pot>>,
     /// Bound to the mint recorded by `exit_asset_open` through transaction introspection.
-    pub payout_mint: Account<'info, Mint>,
+    pub payout_mint: Box<Account<'info, Mint>>,
     /// `dup`: the treasury may redeem its own position, in which case this is also `protocol_payout`.
     #[account(mut, dup, token::mint = payout_mint, token::authority = user)]
-    pub user_payout: Account<'info, TokenAccount>,
+    pub user_payout: Box<Account<'info, TokenAccount>>,
     #[account(mut, dup, token::mint = payout_mint, token::authority = config.treasury)]
-    pub protocol_payout: Account<'info, TokenAccount>,
+    pub protocol_payout: Box<Account<'info, TokenAccount>>,
     pub token_program: Program<'info, Token>,
 }
 

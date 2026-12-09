@@ -21,16 +21,16 @@ pub struct Exit<'info> {
     #[account(mut)]
     pub user: Signer<'info>,
     #[account(mut, seeds = [POT_SEED, pot.index_mint.as_ref()], bump = pot.bump)]
-    pub pot: Account<'info, Pot>,
+    pub pot: Box<Account<'info, Pot>>,
     #[account(mut, address = pot.index_mint)]
-    pub index_mint: Account<'info, Mint>,
+    pub index_mint: Box<Account<'info, Mint>>,
     #[account(mut, token::mint = index_mint, token::authority = user)]
-    pub user_index_ata: Account<'info, TokenAccount>,
-    pub usdc_mint: Account<'info, Mint>,
+    pub user_index_ata: Box<Account<'info, TokenAccount>>,
+    pub usdc_mint: Box<Account<'info, Mint>>,
     #[account(mut, address = pot.cash_vault, token::mint = usdc_mint)]
-    pub cash_vault: Account<'info, TokenAccount>,
+    pub cash_vault: Box<Account<'info, TokenAccount>>,
     #[account(mut, token::mint = usdc_mint, token::authority = user)]
-    pub user_usdc: Account<'info, TokenAccount>,
+    pub user_usdc: Box<Account<'info, TokenAccount>>,
     pub token_program: Program<'info, Token>,
     /// CHECK: Token-2022, needed in the transaction only when a leg is a Token-2022 mint. The
     /// program invoked for a leg is always its mint's owner (token_util::transfer).
