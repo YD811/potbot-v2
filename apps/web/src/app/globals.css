@@ -271,6 +271,8 @@ html.light-theme .border-pot-border\/50 {
 
 /* ── Text tokens ── */
 html[data-theme="light"] .text-white { color: var(--pot-ink) !important; }
+html[data-theme="light"] .text-pot-ink,
+html.light-theme .text-pot-ink { color: var(--pot-ink) !important; }
 /* Opacity-modified white (text-white/60–90) reads as ~white in light mode
    because the underlying color stays rgb(255 255 255 / N). Remap to the
    dark-ink palette with a matching alpha so body copy stays legible. */

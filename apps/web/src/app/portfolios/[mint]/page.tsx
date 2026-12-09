@@ -23,6 +23,7 @@ import { reportClientError } from '@/lib/pot-index/client-log'
 import { friendlyError } from '@/lib/pot-index/errors'
 import { DevnetFaucet } from '@/components/pot-index/DevnetFaucet'
 import { NavChart } from '@/components/pot-index/NavChart'
+import { PotAnalytics } from '@/components/pot-analytics/PotAnalytics'
 import { PositionCard } from '@/components/pot-index/PositionCard'
 import { PlantBadge } from '@/components/pot-index/PlantBadge'
 import { STAGES, stageForUsd } from '@/lib/pot-index/garden'
@@ -245,6 +246,8 @@ export default function PotPage() {
           <NavChart mint={p.indexMint.toBase58()} symbol={p.symbol} entry={position.data && position.data.shares > 0 && position.data.costUsd > 0 ? position.data.costUsd / position.data.shares : null} />
 
           <CompositionTable pot={p} actualUsd={stats.data?.legsUsd} cashUsd={stats.data ? stats.data.cash / 1e6 : undefined} legAmounts={stats.data?.legs} />
+
+          <PotAnalytics pot={p} stats={stats.data} />
 
           <details className="group rounded-3xl border border-pot-border bg-pot-card p-6 text-[15px] text-pot-muted">
             <summary className="flex cursor-pointer list-none select-none items-center justify-between font-display text-xl font-semibold tracking-[-0.02em] text-white">How this POTFolio works<span aria-hidden className="text-2xl font-normal text-pot-muted transition group-open:rotate-45">+</span></summary>
