@@ -31,6 +31,7 @@ import {
   type Watering,
 } from '@/lib/pocket-garden/model'
 import { DEMO_SEEDS, type Seed } from '@/lib/pocket-garden/seeds'
+import { RARITY_NAME, SPECIES_NAME, drawSeed, seedInput, themeOf, type SeedTraits } from '@/lib/pocket-garden/seed'
 import { useGardenPrefs, type GardenPrefs, type PlantPrefs } from '@/lib/pocket-garden/store'
 import { CoinGeckoCredit, PocketPlant, Sparkline } from './PocketPlant'
 
@@ -63,6 +64,10 @@ interface PlantVM {
   shares: number
   now: number
   demo: boolean
+  seed: SeedTraits
+  /** inputs of the seed hash, shown so anyone can verify it */
+  owner: string
+  potKey: string
   usdcBalance?: number
   water: (amountUsdc: number) => Promise<string | null>
   harvest: (fraction: number) => Promise<string | null>
@@ -184,11 +189,12 @@ function GardenGrid({
             onClick={() => setSelected(p.key)}
             className={`group flex flex-col items-center rounded-3xl border bg-gradient-to-b from-pot-card to-pot-dark p-4 text-left transition hover:border-pot-muted/60 ${selected === p.key ? 'border-pot-accent' : 'border-pot-border'}`}
           >
-            <PocketPlant stage={p.state.stage} condition={p.state.harvested ? 'healthy' : p.state.condition} name={p.prefs.nickname} />
+            <PocketPlant stage={p.state.stage} condition={p.state.harvested ? 'healthy' : p.state.condition} name={p.prefs.nickname} seed={p.seed} />
             <p className="mt-2 font-display text-lg font-semibold text-white">{p.prefs.nickname}</p>
             <p className="text-xs text-pot-muted">
               {p.seedName} · {p.state.stageName}
             </p>
+            <RarityTag seed={p.seed} />
             <CardStatus vm={p} />
           </button>
         ))}
@@ -196,6 +202,40 @@ function GardenGrid({
       </div>
       {sel ? <PlantPanel vm={sel} onClose={() => setSelected(null)} onUpdate={(fn) => onUpdate(sel.key, fn)} onRemove={() => { onRemove(sel.key); setSelected(null) }} /> : null}
     </section>
+  )
+}
+
+const RARITY_TONE: Record<SeedTraits['rarity'], string> = {
+  common: 'border-pot-border text-pot-muted',
+  uncommon: 'border-pot-green/60 text-pot-green',
+  rare: 'border-[#9B7BC4]/70 text-[#9B7BC4]',
+  legendary: 'border-pot-amber/80 text-pot-amber',
+}
+
+function RarityTag({ seed }: { seed: SeedTraits }) {
+  return <span className={`mt-1 rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-wider ${RARITY_TONE[seed.rarity]}`}>{RARITY_NAME[seed.rarity]}</span>
+}
+
+function SeedCard({ seed, fresh, owner, potKey }: { seed: SeedTraits; fresh: boolean; owner: string; potKey: string }) {
+  const [open, setOpen] = useState(false)
+  const pattern = seed.pattern !== 'plain' ? ` with ${seed.pattern}` : ''
+  const rim = seed.rim ? (seed.rarity === 'legendary' ? ' and a gold rim' : ' and a cream rim') : ''
+  return (
+    <div className={`rounded-2xl border bg-pot-card p-4 ${fresh ? 'border-pot-amber/70' : 'border-pot-border'}`}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-semibold text-white">{fresh ? 'Your seed packet opened' : 'Your seed'}</p>
+        <RarityTag seed={seed} />
+      </div>
+      <p className="mt-1 text-sm text-pot-muted">
+        {SPECIES_NAME[seed.species]}{seed.native ? '' : ' (a rare cross from another garden)'} in a {seed.glaze.name.toLowerCase()} pot{pattern}{rim}. {seed.species !== 'violet' ? ` The ${SPECIES_NAME[seed.species].toLowerCase()} art is still growing, so it shows as a violet for now.` : ''} Looks only: it never changes with how much you put in.
+      </p>
+      <button onClick={() => setOpen((v) => !v)} className="mt-2 text-xs text-pot-muted underline hover:text-white">{open ? 'Hide' : 'Verify this seed'}</button>
+      {open ? (
+        <p className="mt-2 break-all font-mono text-[11px] text-pot-muted">
+          sha256(&quot;{seedInput(owner, potKey, seed.edition)}&quot;) = {seed.hash}. Rarity: first 4 bytes mod 100 (Common under 60, Uncommon under 85, Rare under 97, else Legendary). Same wallet and pot, same seed: nothing to re-roll.
+        </p>
+      ) : null}
+    </div>
   )
 }
 
@@ -309,7 +349,7 @@ function PlantPanel({ vm, onClose, onUpdate, onRemove }: { vm: PlantVM; onClose:
 
         <div className="mt-6 grid gap-8 md:grid-cols-[auto,1fr]">
           <div className="flex flex-col items-center">
-            <PocketPlant stage={state.stage} condition={state.harvested ? 'healthy' : state.condition} name={prefs.nickname} size="lg" pulse={busy === 'water'} />
+            <PocketPlant stage={state.stage} condition={state.harvested ? 'healthy' : state.condition} name={prefs.nickname} size="lg" pulse={busy === 'water'} seed={vm.seed} />
             <p className="mt-2 font-display text-xl text-white">{state.stageName}</p>
             {state.next ? (
               <div className="mt-2 w-56">
@@ -324,6 +364,7 @@ function PlantPanel({ vm, onClose, onUpdate, onRemove }: { vm: PlantVM; onClose:
           </div>
 
           <div className="space-y-5">
+            <SeedCard seed={vm.seed} fresh={state.stage === 0} owner={vm.owner} potKey={vm.potKey} />
             <div className="rounded-2xl border border-pot-border bg-pot-card p-4">
               <p className="font-semibold text-white">{state.harvested ? 'Harvested' : CONDITION_COPY[state.condition].label}</p>
               <p className="mt-1 text-sm text-pot-muted">{state.harvested ? 'You took everything out. The plant stays in your garden as a trophy. Water it to grow it again.' : CONDITION_COPY[state.condition].line}</p>
@@ -479,6 +520,13 @@ function starterDemo(now: number): GardenPrefs {
   }
 }
 
+/** The demo garden has no wallet: it draws seeds for a fixed demo id, so every visitor sees the
+ *  same showcase (one seed of each rarity) and can verify it the same way as a real one. */
+const DEMO_WALLET = 'demo-g3'
+function useDemoWallet(): string {
+  return DEMO_WALLET
+}
+
 function DemoGarden({ markets, reason }: { markets: MarketPayload | undefined; reason: 'chosen' | 'no-pots' | 'no-wallet' }) {
   const { prefs, update } = useGardenPrefs(DEMO_OWNER)
   const [selected, setSelected] = useState<string | null>(null)
@@ -486,6 +534,7 @@ function DemoGarden({ markets, reason }: { markets: MarketPayload | undefined; r
   useEffect(() => {
     if (Object.keys(prefs.plants).length === 0 && typeof window !== 'undefined' && !window.localStorage.getItem('pocket-garden:v1:demo')) update(() => starterDemo(nowS()))
   }, [prefs.plants, update])
+  const demoWallet = useDemoWallet()
   const offset = prefs.demoOffsetDays ?? 0
   const now = nowS() + offset * DAY_S
 
@@ -507,6 +556,9 @@ function DemoGarden({ markets, reason }: { markets: MarketPayload | undefined; r
       shares: d.shares,
       now,
       demo: true,
+      seed: drawSeed(demoWallet, seed.id, seed.theme),
+      owner: demoWallet,
+      potKey: seed.id,
       water: async (amount) => {
         const chk = canWater(d.waterings, p.care, now, amount)
         if (!chk.ok) throw new Error(chk.reason)
@@ -527,7 +579,7 @@ function DemoGarden({ markets, reason }: { markets: MarketPayload | undefined; r
       seeds={DEMO_SEEDS}
       selected={selected}
       setSelected={setSelected}
-      onPlant={(seed, nickname) => update((g) => ({ ...g, plants: { ...g.plants, [seed.id]: { seedId: seed.id, potMint: null, nickname, plantedAt: now, care: DEFAULT_CARE, demo: { costUsd: 0, waterings: [], harvests: [], shares: 0 } } } }))}
+      onPlant={(seed, nickname) => { update((g) => ({ ...g, plants: { ...g.plants, [seed.id]: { seedId: seed.id, potMint: null, nickname, plantedAt: now, care: DEFAULT_CARE, demo: { costUsd: 0, waterings: [], harvests: [], shares: 0 } } } })); setSelected(seed.id) }}
       onUpdate={(key, fn) => update((g) => ({ ...g, plants: { ...g.plants, [key]: fn(g.plants[key]) } }))}
       onRemove={(key) => update((g) => { const { [key]: _, ...rest } = g.plants; return { ...g, plants: rest } })}
       headline={
@@ -553,7 +605,7 @@ function DemoGarden({ markets, reason }: { markets: MarketPayload | undefined; r
 
 function seedFromPot(p: PotView): Seed {
   const legs = p.legs.map((l) => ({ symbol: assetByMint(l.mint.toBase58())?.symbol ?? l.mint.toBase58().slice(0, 4), weightBps: l.weightBps }))
-  return { id: p.indexMint.toBase58(), name: p.name, blurb: `$${p.symbol} on POTfolio`, legs, potMint: p.indexMint.toBase58() }
+  return { id: p.indexMint.toBase58(), name: p.name, blurb: `$${p.symbol} on POTfolio`, legs, potMint: p.indexMint.toBase58(), theme: themeOf(p.legs.map((l) => ({ category: assetByMint(l.mint.toBase58())?.category, weightBps: l.weightBps }))) }
 }
 
 function LiveGarden({ owner, pots, markets }: { owner: string; pots: PotView[]; markets: MarketPayload | undefined }) {
@@ -583,7 +635,7 @@ function LiveGarden({ owner, pots, markets }: { owner: string; pots: PotView[]; 
         seeds={seeds}
         selected={selected}
         setSelected={setSelected}
-        onPlant={(seed, nickname) => update((g) => ({ ...g, plants: { ...g.plants, [seed.id]: { seedId: seed.id, potMint: seed.potMint, nickname, plantedAt: nowS(), care: DEFAULT_CARE } } }))}
+        onPlant={(seed, nickname) => { update((g) => ({ ...g, plants: { ...g.plants, [seed.id]: { seedId: seed.id, potMint: seed.potMint, nickname, plantedAt: nowS(), care: DEFAULT_CARE } } })); setSelected(seed.id) }}
         onUpdate={(key, fn) => update((g) => ({ ...g, plants: { ...g.plants, [key]: fn(g.plants[key]) } }))}
         onRemove={(key) => update((g) => { const { [key]: _, ...rest } = g.plants; return { ...g, plants: rest } })}
         headline={
@@ -645,6 +697,9 @@ function LivePlantLoader({
       shares,
       now,
       demo: false,
+      seed: drawSeed(pubkey?.toBase58() ?? '', pot.indexMint.toBase58(), seed.theme),
+      owner: pubkey?.toBase58() ?? '',
+      potKey: pot.indexMint.toBase58(),
       usdcBalance,
       water: async (amount) => {
         const chk = canWater(h.waterings, prefs.care, nowS(), amount)
