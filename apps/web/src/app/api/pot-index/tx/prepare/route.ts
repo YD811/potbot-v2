@@ -3,10 +3,12 @@ import { PACKET_DATA_SIZE, PublicKey, TransactionMessage, VersionedTransaction, 
 import { createAssociatedTokenAccountIdempotentInstruction, createBurnCheckedInstruction, getAssociatedTokenAddressSync } from '@solana/spl-token'
 import registry from '@/lib/pot-index/assets.devnet.json'
 import { blockedLegClaims, buildClaimLeg, buildDeposit, buildExit, buildExitAssetPair, buildExitUsdcPair, fetchPot, fetchPotBalances, legAta, EXIT_FEE_BPS } from '@/lib/pot-index/client'
-import { fetchHermesPrices } from '@/lib/pot-index/pyth-post'
 import {
   assertDevnet,
   buildHolderTx,
+  fetchLegPrices,
+  HOLDER_PRICES,
+  oraclePriceIxs,
   issueToken,
   missingAtaCreations,
   mmPayInstruction,
@@ -103,7 +105,7 @@ export async function POST(req: Request) {
       const sol = registry.assets.SOL
       const solMint = new PublicKey(sol.mint)
       const { legOut, payUsdc } = await quoteExitUsdc(pot, bal, shares, EXIT_FEE_BPS)
-      const solPrice = (await fetchHermesPrices([sol.feedId]))[sol.feedId]?.price ?? 0
+      const solPrice = (await fetchLegPrices([sol.feedId]))[sol.feedId]?.price ?? 0
       if (!(solPrice > 0)) return NextResponse.json({ error: 'no SOL price' }, { status: 503 })
       const usdToLamports = (microUsd: bigint) => BigInt(Math.floor((Number(microUsd) / 1e6 / solPrice) * 10 ** sol.decimals))
       const total = BigInt(bal.supply)
@@ -123,7 +125,7 @@ export async function POST(req: Request) {
         // The SOL leg (if any) is paid in kind and kept; everything else is sold for SOL at mid.
         let sellUsd = cashOut
         const sale: TransactionInstruction[] = [...burn(usdcMint, cashOut, 6)]
-        const prices = await fetchHermesPrices(pot.legs.map((l) => l.feedId))
+        const prices = await fetchLegPrices(pot.legs.map((l) => l.feedId))
         pot.legs.forEach((l, i) => {
           if (legOut[i] === 0n || l.mint.equals(solMint)) return
           sale.push(createBurnCheckedInstruction(legAta(wallet, l), l.mint, wallet, legOut[i], l.decimals, [], l.tokenProgram))
@@ -160,17 +162,32 @@ export async function POST(req: Request) {
     // the holder's transaction when it fits in one packet; otherwise they go first, in a setup
     // transaction the holder signs in the same wallet prompt.
     const { creations, rest } = await missingAtaCreations(connection, wallet, ixs)
-    const built = await buildHolderTx(connection, op, wallet, [...creations, ...rest])
+    // POT_INDEX_HOLDER_PRICES=bundle (CoinGecko mode): the price writes ride at the start of the
+    // holder's own transaction, co-signed by the oracle authority at submit. The holder then has
+    // max_price_age_secs to sign instead of the blockhash lifetime, so the default is to write the
+    // prices in the operator's transaction right before submit (operator.server.ts).
+    const bundle = needsPrices && HOLDER_PRICES === 'bundle' ? (await oraclePriceIxs(connection, feedIds)).ixs : []
+    const built = await buildHolderTx(connection, op, wallet, [...creations, ...bundle, ...rest])
     const { blockhash, lastValidBlockHeight } = built
+    const v0 = (list: TransactionInstruction[]) =>
+      new VersionedTransaction(new TransactionMessage({ payerKey: wallet, recentBlockhash: blockhash, instructions: list }).compileToV0Message())
     let tx = built.tx
     let setup: VersionedTransaction | null = null
+    let bundled = bundle.length > 0
     if (creations.length && txSize(tx) > PACKET_DATA_SIZE) {
-      const v0 = (list: TransactionInstruction[]) =>
-        new VersionedTransaction(new TransactionMessage({ payerKey: wallet, recentBlockhash: blockhash, instructions: list }).compileToV0Message())
       setup = v0(creations)
-      tx = v0(rest)
+      tx = v0([...bundle, ...rest])
     }
-    const token = issueToken(op, newTicket(kind, wallet, mint, needsPrices ? feedIds : [], tx, { blockhash, lastValidBlockHeight }, setup))
+    // The price writes do not fit next to this action: leave them to the operator's own transaction.
+    if (bundled && txSize(tx) > PACKET_DATA_SIZE) {
+      bundled = false
+      tx = v0(setup ? rest : [...creations, ...rest])
+      if (!setup && creations.length && txSize(tx) > PACKET_DATA_SIZE) {
+        setup = v0(creations)
+        tx = v0(rest)
+      }
+    }
+    const token = issueToken(op, newTicket(kind, wallet, mint, needsPrices && !bundled ? feedIds : [], tx, { blockhash, lastValidBlockHeight }, setup))
     const b64 = (v: VersionedTransaction) => Buffer.from(v.serialize()).toString('base64')
     return NextResponse.json({ ok: true, tx: b64(tx), ...(setup ? { setup: b64(setup) } : {}), token, ...summary })
   } catch (e) {
