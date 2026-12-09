@@ -103,3 +103,104 @@ export const ATTRIBUTION = 'Data provided by CoinGecko'
 export const GARDEN_DISCLAIMER = 'Curated by category from CoinGecko data. Not investment advice.'
 /** A donut slice smaller than this joins "Other". */
 export const OTHER_BELOW = 0.03
+
+// ── Hybrid Pots: tokenized stocks next to crypto, one theme each ─────────────────────────────
+
+/** Where a sleeve's candidates come from. */
+export type SleeveSource =
+  | { ids: string[] }
+  /** Top coins of CoinGecko categories that have a Solana address. */
+  | { category: string | string[] }
+  /** Public companies holding this asset (CoinGecko treasury data) that have an xStock in TREASURY_XSTOCK. */
+  | { treasury: 'bitcoin' | 'solana' }
+
+export type Sleeve = { kind: 'stock' | 'crypto'; source: SleeveSource; weightBps: number }
+
+export type HybridPotDef = {
+  id: string
+  kind: 'hybrid'
+  name: string
+  color: string
+  blurb: string
+  sleeves: Sleeve[]
+  maxLegs: 4
+}
+
+/**
+ * CoinGecko does not tag tokenized stocks by sector, so the stock side of each theme is listed
+ * here by hand. Curated by PotBot, not advice.
+ */
+export const THEME_MAP = {
+  ai: ['nvidia-xstock', 'alphabet-xstock', 'meta-xstock', 'microsoft-xstock'],
+  rails: ['circle-xstock', 'robinhood-xstock'],
+  allweather: ['sp500-xstock', 'gold-xstock'],
+} as const
+
+/**
+ * Listed company (ticker as CoinGecko's treasury data gives it) to its xStock. Explicit on
+ * purpose: a company is matched only if it is written here, never by a similar name.
+ * Curated by PotBot, not advice.
+ */
+export const TREASURY_XSTOCK: Record<string, string> = {
+  'MSTR.US': 'microstrategy-xstock',
+  'COIN.US': 'coinbase-xstock',
+}
+
+export const HYBRID_POTS: HybridPotDef[] = [
+  {
+    id: 'ai', kind: 'hybrid', name: 'AI: Chips & Compute', color: '#5B7CFA', maxLegs: 4,
+    blurb: 'AI companies as tokenized stocks, next to AI and compute tokens on Solana.',
+    sleeves: [
+      { kind: 'stock', source: { ids: [...THEME_MAP.ai] }, weightBps: 5000 },
+      { kind: 'crypto', source: { category: ['artificial-intelligence', 'depin'] }, weightBps: 5000 },
+    ],
+  },
+  {
+    id: 'btc', kind: 'hybrid', name: 'Bitcoin on Wall Street', color: '#F2A33A', maxLegs: 4,
+    blurb: 'Listed companies that hold bitcoin, as tokenized stocks, next to bitcoin itself on Solana.',
+    sleeves: [
+      { kind: 'stock', source: { treasury: 'bitcoin' }, weightBps: 5000 },
+      { kind: 'crypto', source: { ids: ['coinbase-wrapped-btc'] }, weightBps: 5000 },
+    ],
+  },
+  {
+    id: 'rails', kind: 'hybrid', name: 'Onchain Markets', color: '#3F9C7A', maxLegs: 4,
+    blurb: 'The companies and the protocols that run markets onchain.',
+    sleeves: [
+      { kind: 'stock', source: { ids: [...THEME_MAP.rails] }, weightBps: 5000 },
+      { kind: 'crypto', source: { ids: ['jupiter-exchange-solana', 'pyth-network'] }, weightBps: 5000 },
+    ],
+  },
+  {
+    id: 'allweather', kind: 'hybrid', name: 'All-Weather on Solana', color: '#9A7B4F', maxLegs: 4,
+    blurb: 'US stocks and gold next to bitcoin and staked SOL.',
+    sleeves: [
+      { kind: 'stock', source: { ids: [...THEME_MAP.allweather] }, weightBps: 5000 },
+      { kind: 'crypto', source: { ids: ['coinbase-wrapped-btc', 'jito-staked-sol'] }, weightBps: 5000 },
+    ],
+  },
+]
+
+export const HYBRID_RULES = {
+  /** A leg needs this much liquidity in Solana DEX pools. A Solana address alone proves nothing. */
+  minReserveUsd: 250_000,
+  /** And this much 24h volume on Solana. */
+  minSolanaVolumeUsd: 50_000,
+  maxLegs: 4,
+  /** No leg above this share of the Pot. */
+  legCap: 0.4,
+  /** With the cap, a Pot needs at least this many legs to add up to 100%. */
+  minLegs: 3,
+  /** Candidates looked at per category sleeve (largest first). */
+  categoryCandidates: 15,
+  historyDays: 90,
+} as const
+
+/** Never a leg, whatever a category or a list says. */
+export const HYBRID_DENYLIST: readonly string[] = ['drift-protocol', 'drift-staked-sol']
+
+export const HYBRID_DISCLAIMER = 'Thematic basket from CoinGecko categories. Not investment advice.'
+export const XSTOCK_FLOAT_NOTE = 'xStock market cap = onchain float'
+export const XSTOCK_TOOLTIP = 'Tokenized stock (Token-2022). Issuer can pause transfers and has a permanent delegate.'
+/** Tokenized stocks in these Pots are xStocks; the issuer name is shown on each stock leg. */
+export const XSTOCK_ISSUER = 'Backed (xStocks)'

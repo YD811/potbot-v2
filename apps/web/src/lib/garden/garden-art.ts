@@ -75,6 +75,9 @@ export const SECTOR_SPECIES: Record<string, ArtSpecies | null> = {
   defi: null,
 }
 
+/** Flowers of the Hybrid Pots (keyed by Hybrid Pot id, a separate set of ids from the sectors). */
+export const HYBRID_SPECIES: Record<string, ArtSpecies | null> = { ai: 'plumbago', btc: 'hibiscus', rails: 'azalea', allweather: null }
+
 export const speciesForSector = (sectorId: string): ArtSpecies | null => SECTOR_SPECIES[sectorId] ?? null
 
 /** Mood of a Pot, from the same numbers as its condition. */
