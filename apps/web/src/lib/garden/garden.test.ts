@@ -273,8 +273,8 @@ test('recorded snapshot carries climate with a season for Solana and for every P
   assert.ok(snap.climate, 'fixture has climate')
   assert.ok(['summer', 'autumn', 'winter', 'spring'].includes(snap.climate!.solana.season))
   for (const p of snap.pots) {
-    const c = snap.climate!.sectors[p.id]
-    assert.ok(c, `sector ${p.id}`)
-    assert.equal(c.season === null, p.status !== 'ok', `season presence for ${p.id}`)
+    const sector: { season: string | null } | undefined = snap.climate!.sectors[p.id]
+    assert.ok(sector, `sector ${p.id}`)
+    assert.equal(sector!.season === null, p.status !== 'ok', `season presence for ${p.id}`)
   }
 })
