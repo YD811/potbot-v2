@@ -58,7 +58,7 @@ export function SeasonIcon({ season, className = 'h-4 w-4' }: { season: Season; 
 export function SeasonChip({ season }: { season: Season | null }) {
   if (!season) return <span className="rounded-full border border-pot-border px-2 py-0.5 text-xs text-pot-muted">no data</span>
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs" style={{ borderColor: SEASON_INK[season], color: SEASON_INK[season], backgroundColor: SEASON_TINT[season] }}>
+    <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs text-pot-ink" style={{ borderColor: SEASON_INK[season], backgroundColor: SEASON_TINT[season] }}>
       <SeasonIcon season={season} className="h-3 w-3" />
       {SEASON_NAME[season]}
     </span>

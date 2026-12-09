@@ -75,3 +75,18 @@ export function isPersonalPot(p: { name: string; indexMint: { toBase58(): string
   for (const m of publicGardenMints) if (m === mint) return false
   return true
 }
+
+export type AssetType = 'crypto' | 'stock' | 'mixed'
+
+/** Crypto, Stocks or Mixed: what the legs of a Pot are. A tokenized stock is a leg with the `stock` category or an xStock name. */
+export function potAssetType(p: PotView): AssetType {
+  let stock = 0
+  let total = 0
+  for (const l of p.legs) {
+    const a = assetByMint(l.mint.toBase58())
+    total += l.weightBps
+    if (a?.category === 'stock' || /xstock/i.test(a?.name ?? '')) stock += l.weightBps
+  }
+  if (stock === 0) return 'crypto'
+  return stock >= total ? 'stock' : 'mixed'
+}
