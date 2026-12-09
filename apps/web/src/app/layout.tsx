@@ -72,6 +72,7 @@ const THEME_BOOTSTRAP = `
       ? stored
       : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
     document.documentElement.setAttribute('data-theme', theme);
+    if (localStorage.getItem('potbot-devnet-preview-v1')) document.documentElement.setAttribute('data-devnet-dismissed', '1');
     if (theme === 'light') document.documentElement.classList.add('light-theme');
   } catch (e) {
     document.documentElement.setAttribute('data-theme', 'dark');

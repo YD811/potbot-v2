@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import { PageHeader } from '@/components/PageHeader'
+import { PortfolioTabs } from '@/components/pot-index/PortfolioTabs'
 import { BagArt } from '@/components/bag/BagArt'
 import { WeightBar } from '@/components/bag/WeightBar'
 import { CLASSIC_WEIGHTS, OFFICIAL_SLUG } from '@/lib/bag/recipes'
@@ -54,7 +55,8 @@ export default async function BagPage() {
   const blocked = country !== '' && blockedCountries().has(country)
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+      <PortfolioTabs active="bag" />
       <PageHeader
         eyebrow="Live beta · Solana mainnet · Season 0"
         title={<>Build your <span className="text-pot-green">BAG</span></>}
