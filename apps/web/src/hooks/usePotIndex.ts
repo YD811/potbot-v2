@@ -82,8 +82,8 @@ export function usePot(indexMint: string | null) {
   })
 }
 
-/** Display quotes from the server: Pyth, or CoinGecko while the Pyth key is not entitled. */
-async function fetchQuotes(): Promise<{ prices: Record<string, { price: number; conf: number; publishTime: number }>; source: 'pyth' | 'coingecko' | 'devnet' }> {
+/** Display quotes from the server. `oracle` prices transactions (CoinGecko by default); `source` answered this request. */
+async function fetchQuotes(): Promise<{ prices: Record<string, { price: number; conf: number; publishTime: number }>; source: 'pyth' | 'coingecko'; oracle: 'pyth' | 'coingecko' }> {
   const r = await fetch('/api/pot-index/quotes')
   if (!r.ok) throw new Error('quotes unavailable')
   return r.json()
@@ -105,7 +105,8 @@ export function useAssetPrices() {
 
 /**
  * Publish time (unix s) per mint plus where the quotes came from. Equity feeds stop outside US
- * market hours, and a CoinGecko fallback reports 0: either blocks mint and rebalance.
+ * market hours, and a fallback source is not what transactions are priced by: either blocks mint
+ * and rebalance.
  */
 export function useAssetPublishTimes() {
   return useQuery({
@@ -114,7 +115,7 @@ export function useAssetPublishTimes() {
       const q = await fetchQuotes()
       const times: Record<string, number> = {}
       for (const a of POT_INDEX_ASSETS) times[a.mint] = q.prices[a.feedId.toLowerCase()]?.publishTime ?? 0
-      return { times, source: q.source }
+      return { times, source: q.source, oracle: q.oracle }
     },
     refetchInterval: 60_000,
   })

@@ -64,12 +64,13 @@ export default function PotPage() {
   const pot = usePot(mint)
   const stats = usePotStats(pot.data)
   const publishTimes = useAssetPublishTimes()
-  // Prices are served by a fallback source while the Pyth key is not entitled: nothing can be minted until Pyth is back.
-  const feedDown = publishTimes.data?.source === 'coingecko'
-  // Any leg whose Pyth feed is older than the program's max age blocks deposits — stocks outside market hours.
+  // The quotes came from the fallback source, not the one transactions are priced by: nothing can be minted until it is back.
+  const feedDown = !!publishTimes.data && publishTimes.data.source !== publishTimes.data.oracle
+  // Any leg whose price is older than the program's max age blocks deposits — stocks outside market hours.
   const stalePrices = useMemo(() => {
     if (!pot.data || !publishTimes.data) return false
     const now = Date.now() / 1000
+    if (publishTimes.data.source !== publishTimes.data.oracle) return true
     return pot.data.legs.some((l) => now - (publishTimes.data!.times[l.mint.toBase58()] ?? 0) > 300)
   }, [pot.data, publishTimes.data])
   const myShares = useMyIndexBalance(pot.data)
@@ -224,12 +225,12 @@ export default function PotPage() {
             </div>
             {(p.paused || stalePrices) && (
               <p className="mt-5 border-t border-pot-border pt-4 font-mono text-[11px] uppercase tracking-[0.12em] text-pot-muted">
-                {p.paused ? 'Deposits paused by the creator · redeeming works' : feedDown ? 'On devnet · deposits reopen with the new price feed · redeeming works' : 'Market closed · deposits reopen with live prices · redeeming works'}
+                {p.paused ? 'Deposits paused by the creator · redeeming works' : feedDown ? 'Price source is down · deposits reopen when it is back · redeeming works' : 'Market closed · deposits reopen with live prices · redeeming works'}
               </p>
             )}
-            {publishTimes.data?.source === 'devnet' && !p.paused && !stalePrices && (
+            {publishTimes.data?.oracle === 'coingecko' && !feedDown && !p.paused && !stalePrices && (
               <p className="mt-5 border-t border-pot-border pt-4 font-mono text-[11px] uppercase tracking-[0.12em] text-pot-muted">
-                Devnet · prices from CoinGecko and Jupiter, posted onchain before each transaction · mainnet uses Pyth
+                Prices: CoinGecko · written onchain by the PotBot oracle with each transaction · devnet
               </p>
             )}
           </header>
