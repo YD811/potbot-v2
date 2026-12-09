@@ -15,7 +15,7 @@ const CONDITION_COPY: Record<Condition, { label: string; cls: string; rule: stri
 
 const signed = (v: number | null) => (v === null ? 'n/a' : `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`)
 
-function Badge({ condition }: { condition: Condition }) {
+export function Badge({ condition }: { condition: Condition }) {
   const c = CONDITION_COPY[condition]
   return <span className={`rounded-full border px-2 py-0.5 text-xs ${c.cls}`}>{c.label}</span>
 }
@@ -63,7 +63,7 @@ function PotCard({ pot, active, onSelect }: { pot: GardenPot; active: boolean; o
   )
 }
 
-function PotDetail({ pot }: { pot: GardenPot }) {
+export function PotDetail({ pot, standalone = false }: { pot: GardenPot; standalone?: boolean }) {
   const next = pot.stage < 6 ? STAGES[pot.stage] : null
   return (
     <section className="mt-6 rounded-2xl border border-pot-border bg-pot-card p-5" aria-live="polite">
@@ -72,7 +72,10 @@ function PotDetail({ pot }: { pot: GardenPot }) {
           <Plant stage={pot.stage} condition={pot.condition} label={pot.label} color={pot.color} alt={pot.name} size="lg" />
         </div>
         <div className="flex-1">
-          <h2 className="text-xl font-semibold text-pot-ink">{pot.name} Pot</h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-xl font-semibold text-pot-ink">{pot.name} Pot</h2>
+            {standalone ? null : <a href={`/garden/${pot.id}`} className="text-sm text-pot-accent underline">Open and share this Pot</a>}
+          </div>
           <p className="text-sm text-pot-muted">{pot.blurb} Top {pot.members.length} Solana tokens by market cap{pot.category ? ` from the CoinGecko category “${pot.category}”` : ''}.</p>
           <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
             <div><dt className="text-pot-muted">Market cap</dt><dd className="font-semibold text-pot-ink">{usdCompact(pot.marketCapUsd)}</dd></div>
@@ -118,7 +121,7 @@ function PotDetail({ pot }: { pot: GardenPot }) {
   )
 }
 
-function Legend() {
+export function Legend() {
   return (
     <section className="mt-10 grid gap-6 md:grid-cols-2">
       <div className="rounded-2xl border border-pot-border bg-pot-card p-5">
