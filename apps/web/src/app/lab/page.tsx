@@ -13,7 +13,7 @@ export default function LabPage() {
       <PageHeader
         eyebrow="Long Tail Engine · Portfolio Lab"
         title="Size a basket of long-tail Solana tokens"
-        lede="Paste mint addresses, compare their pools, set a budget and weights. See the exact split, the concentration and how each position compares with real pool reserves before anything goes into a POTFolio."
+        lede="Paste mint addresses, compare their pools, set a budget and weights. See the exact split, the concentration and how each position compares with real pool reserves before anything goes into a POTfolio."
       />
       <PortfolioLab />
     </div>

@@ -3,7 +3,7 @@ import path from 'node:path'
 import { ImageResponse } from 'next/og'
 
 export const runtime = 'nodejs'
-export const alt = 'PotBot POTFolio: your portfolio, one token'
+export const alt = 'PotBot POTfolio: your portfolio, one token'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -18,7 +18,7 @@ export default async function OgImage() {
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 0 0 80px', width: 720 }}>
           <div style={{ display: 'flex', alignItems: 'center' }}>
             {wordmark ? <img src={wordmark} alt="" width={143} height={36} /> : <span style={{ fontSize: 30, fontWeight: 600, color: '#F2ECE0' }}>PotBot</span>}
-            <span style={{ marginLeft: 16, color: '#C9C0B0', fontFamily: 'monospace', fontSize: 22 }}>POTFolio</span>
+            <span style={{ marginLeft: 16, color: '#C9C0B0', fontFamily: 'monospace', fontSize: 22 }}>POTfolio</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', marginTop: 28, fontSize: 74, fontWeight: 600, lineHeight: 1.02, color: '#F2ECE0', letterSpacing: -2 }}>
             <span>Your portfolio.</span>

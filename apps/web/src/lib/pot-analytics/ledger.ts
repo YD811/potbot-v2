@@ -4,7 +4,7 @@ import { ata, readonlyProgram, type PotView } from '@/lib/pot-index/client'
 import type { LedgerEvent } from './compute'
 
 /**
- * This wallet's deposits and exits for one POTFolio, from the program events in the history of
+ * This wallet's deposits and exits for one POTfolio, from the program events in the history of
  * its index-token account. Amounts come from the events, so they match the chain exactly.
  */
 export async function fetchWalletLedger(connection: Connection, pot: PotView, wallet: PublicKey, limit = 300): Promise<LedgerEvent[]> {

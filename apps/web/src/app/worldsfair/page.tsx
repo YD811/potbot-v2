@@ -6,9 +6,9 @@ import { LivePots } from '@/components/pot-index/LivePots'
 import { PageHeader } from '@/components/PageHeader'
 
 export const metadata: Metadata = {
-  title: 'PotBot POTFolio × Crypto World\'s Fair',
+  title: 'PotBot POTfolio × Crypto World\'s Fair',
   description:
-    'PotBot POTFolio: a basket of Solana assets (crypto, Solana natives, tokenized stocks, memes) as one liquid index token. Built for Colosseum Crypto World\'s Fair, Sept 14 – Oct 12, 2026.',
+    'PotBot POTfolio: a basket of Solana assets (crypto, Solana natives, tokenized stocks, memes) as one liquid index token. Built for Colosseum Crypto World\'s Fair, Sept 14 – Oct 12, 2026.',
 }
 
 const PROGRAM = POT_INDEX_SETTINGS.programId
@@ -19,7 +19,7 @@ export default function WorldsFairPage() {
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
       <PageHeader
         eyebrow="Colosseum · Crypto World's Fair · Solana"
-        title={<>PotBot <span className="text-pot-green">POTFolio</span></>}
+        title={<>PotBot <span className="text-pot-green">POTfolio</span></>}
         lede="Any basket of Solana assets as one liquid token. Create a portfolio, hold the token."
         className="mb-6"
       />
@@ -35,7 +35,7 @@ export default function WorldsFairPage() {
           <dt className="font-semibold text-white">Why trust it</dt>
           <dd className="text-pot-muted">No withdraw instruction. Exit cannot be paused. Keepers bounded by code. Three security reviews, all published.</dd>
           <dt className="font-semibold text-white">Live today</dt>
-          <dd className="text-pot-muted">Devnet since Oct 8, five POTFolios, one signature per action, exit to assets or USDC, P&amp;L per wallet.</dd>
+          <dd className="text-pot-muted">Devnet since Oct 8, five POTfolios, one signature per action, exit to assets or USDC, P&amp;L per wallet.</dd>
         </dl>
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           <Link href="/portfolios/Pot6gaQTW8NeMckGDWg4MRGvMaq5QNYimj1xRwQKVka" className="btn-primary text-center">Try it (2 minutes)</Link>
@@ -79,13 +79,13 @@ export default function WorldsFairPage() {
             a non-custodial vault, capital in program-owned accounts, rules on-chain.
           </li>
           <li>
-            <b className="text-white">PotBot v3: POTFolio.</b> The vault as one liquid token. Easy to understand, easy to hold, send, trade
+            <b className="text-white">PotBot v3: POTfolio.</b> The vault as one liquid token. Easy to understand, easy to hold, send, trade
             or redeem. This is the product we keep building after the Fair.
           </li>
         </ol>
       </Section>
 
-      <Section title="What a POTFolio is" summary="One token, a slice of the basket. No withdraw instruction. Creators earn.">
+      <Section title="What a POTfolio is" summary="One token, a slice of the basket. No withdraw instruction. Creators earn.">
         <ul className="list-disc space-y-2 pl-5">
           <li><b className="text-white">One token = a slice of the basket.</b> Minted at the basket&apos;s value (NAV), it moves with its assets.</li>
           <li><b className="text-white">No exit liquidity games.</b> Redeem for your share of every asset, or for USDC with an on-chain minimum. 0.5% stays with remaining holders.</li>
@@ -95,7 +95,7 @@ export default function WorldsFairPage() {
         </ul>
       </Section>
 
-      <Section title="Live on devnet now" summary="Five POTFolios, live Pyth prices, test tokens.">
+      <Section title="Live on devnet now" summary="Five POTfolios, live Pyth prices, test tokens.">
         <LivePots />
       </Section>
 
@@ -107,11 +107,11 @@ export default function WorldsFairPage() {
         <p>
           On Dec 20, 2025 mert (Helius) and Akshay BD asked for creator-made index funds: a basket built on a public thesis, a fee on AUM.{' '}
           <a className="text-pot-green underline" href="https://x.com/mert/status/2002394652993851679" target="_blank" rel="noreferrer">The thread</a>.
-          POTFolio is that product, with one change: the creator earns on deposits but holds nothing. No custody, no manager liability.
+          POTfolio is that product, with one change: the creator earns on deposits but holds nothing. No custody, no manager liability.
         </p>
       </Section>
 
-      <Section title="Where it sits" summary="Symmetry, Cesto, DiversiFi, GLAM, Ondo, and what POTFolio adds.">
+      <Section title="Where it sits" summary="Symmetry, Cesto, DiversiFi, GLAM, Ondo, and what POTfolio adds.">
         <p>Baskets on Solana exist. New here: a basket that is a token anyone can hold, an exit no one can pause, keepers bounded by code.</p>
         <CompetitorTable />
       </Section>
@@ -122,7 +122,7 @@ export default function WorldsFairPage() {
           Tesla and the Nasdaq-100 on Solana as plain tokens. Real-world assets are moving on-chain fast.
         </p>
         <p>
-          A Pot is a container for any asset: tokens, stocks, gold, real estate, cars, anything that gets tokenized. POTFolio turns what is
+          A Pot is a container for any asset: tokens, stocks, gold, real estate, cars, anything that gets tokenized. POTfolio turns what is
           inside into one index token you can send, lend, borrow against, stake and restake. That is the open layer we are building.
         </p>
       </Section>
@@ -142,11 +142,11 @@ export default function WorldsFairPage() {
       <Section title="Honest limits, what comes next" summary="Devnet, fixed weights, 5 assets. Then guarded mainnet.">
         <ul className="list-disc space-y-2 pl-5">
           <li>Today: devnet, fixed weights, up to 5 assets, swaps through a test market maker.</li>
-          <li>Mainnet: a capped flagship POTFolio, Jupiter swaps, upgrade authority on a multisig.</li>
-          <li>Then: Managed and Community POTFolios, 10 assets, a Meteora pool, real-world assets.</li>
+          <li>Mainnet: a capped flagship POTfolio, Jupiter swaps, upgrade authority on a multisig.</li>
+          <li>Then: Managed and Community POTfolios, 10 assets, a Meteora pool, real-world assets.</li>
         </ul>
         <p>
-          <Link href="/roadmap" className="text-pot-green underline">Roadmap</Link> ·{' '}
+          <Link href="/docs#roadmap" className="text-pot-green underline">Roadmap</Link> ·{' '}
           <Link href="/mainnet" className="text-pot-green underline">Mainnet plan</Link>
         </p>
       </Section>
@@ -165,7 +165,7 @@ export default function WorldsFairPage() {
 
 const ROWS: { name: string; what: string; token: string; exit: string; keepers: string; create: string; earn: string }[] = [
   {
-    name: 'PotBot POTFolio',
+    name: 'PotBot POTfolio',
     what: 'Basket as one SPL token, fixed weights, up to 5 assets',
     token: 'Yes, any wallet',
     exit: 'In kind or USDC, never pausable, on-chain minimum',

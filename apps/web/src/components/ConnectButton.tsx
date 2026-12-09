@@ -82,7 +82,7 @@ export function ConnectButton() {
                 onClick={() => setOpen(false)}
                 className="block px-3 py-2 text-sm rounded-lg hover:bg-pot-border/30 transition"
               >
-                My BAG and points
+                Dashboard
               </Link>
               <button
                 type="button"

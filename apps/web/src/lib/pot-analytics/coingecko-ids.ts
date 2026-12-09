@@ -1,5 +1,5 @@
 /**
- * CoinGecko coin ids for the assets a POTFolio can hold.
+ * CoinGecko coin ids for the assets a POTfolio can hold.
  *
  * Devnet legs are test mints that track real assets through their Pyth feeds, so CoinGecko cannot
  * find them by address: they are matched by the registry symbol here. On mainnet a leg is looked
