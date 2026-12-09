@@ -1,3 +1,4 @@
+import { POT_INDEX_SETTINGS } from './registry'
 import { GARDEN_POT_SYMBOLS } from '@/lib/garden/devnet-pots'
 import { assetByMint } from './registry'
 import type { PotView } from './client'
@@ -59,4 +60,18 @@ export function plantSrc(series: PlantSeries, stage: PlantStage): string {
 /** Same pot size at every level, only the plant grows: the Garden ladder and big displays. */
 export function plantFullSrc(series: PlantSeries, stage: PlantStage): string {
   return `/garden/full/${series}-${stage}.webp`
+}
+
+/** Pocket Garden names the personal Pots it creates with this prefix. */
+export const PERSONAL_POT_PREFIX = 'Garden · '
+
+/**
+ * A personal Pot: hidden from public lists, still open by its address. The Solana Garden Pots of
+ * the registry carry the same prefix and are public, so they are told apart by their index mint.
+ */
+export function isPersonalPot(p: { name: string; indexMint: { toBase58(): string } }, publicGardenMints: Iterable<string> = Object.values(POT_INDEX_SETTINGS.gardenPots)): boolean {
+  if (!p.name.startsWith(PERSONAL_POT_PREFIX)) return false
+  const mint = p.indexMint.toBase58()
+  for (const m of publicGardenMints) if (m === mint) return false
+  return true
 }
