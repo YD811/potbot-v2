@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { isPersonalPot } from './garden'
 import { parsePrefill, prefillHref, suggestSymbol, wholePercents } from './prefill'
 
 const REG = ['SOL', 'BTC', 'ETH', 'JUP', 'PYTH', 'BONK', 'WIF']
@@ -54,4 +55,14 @@ test('ticker suggestion and whole percents', () => {
   assert.ok(tiny.every((w) => w >= 1))
   assert.deepEqual(wholePercents([]), [])
   assert.deepEqual(wholePercents([0, 0]), [])
+})
+
+test('personal Pots: the "Garden · " prefix is hidden unless it is a registry Garden Pot', () => {
+  const pot = (name: string, mint: string) => ({ name, indexMint: { toBase58: () => mint } })
+  const publicMints = ['PotAI', 'PotMemes']
+  assert.equal(isPersonalPot(pot('Garden · My basket', 'Xyz'), publicMints), true)
+  assert.equal(isPersonalPot(pot('Garden · AI', 'PotAI'), publicMints), false)
+  assert.equal(isPersonalPot(pot('Garden · AI', 'Copycat'), publicMints), true)
+  assert.equal(isPersonalPot(pot('AI Garden', 'Xyz'), publicMints), false)
+  assert.equal(isPersonalPot(pot('Garden Party', 'Xyz'), publicMints), false)
 })

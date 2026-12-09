@@ -7,7 +7,7 @@ import { PotCard } from '@/components/pot-index/PotCard'
 import { PotCardSkeletonGrid } from '@/components/pot-index/PotCardSkeleton'
 import { ProtocolStats } from '@/components/pot-index/ProtocolStats'
 import { MyPositions } from '@/components/pot-index/MyPositions'
-import { potCategory } from '@/lib/pot-index/garden'
+import { potCategory, isPersonalPot } from '@/lib/pot-index/garden'
 import type { PotView } from '@/lib/pot-index/client'
 import { PageHeader } from '@/components/PageHeader'
 import { PortfolioTabs } from '@/components/pot-index/PortfolioTabs'
@@ -43,7 +43,8 @@ export default function PortfoliosPage() {
   const bags = useBagRecipes()
   const bagRows = cat === 'all' || cat === 'bags' ? bags.data?.rows ?? [] : []
   const shown = useMemo(() => {
-    const list = (pots.data ?? []).filter((p) => cat === 'all' || potCategory(p) === cat)
+    // Personal Pots (Pocket Garden) stay out of the public list; they open by address.
+    const list = (pots.data ?? []).filter((p) => !isPersonalPot(p) && (cat === 'all' || potCategory(p) === cat))
     const st = stats.data ?? {}
     const g = (p: PotView) => st[p.address.toBase58()]
     // Stable order: coarse buckets so cent-level price moves do not swap rows, then creation time, then address.
