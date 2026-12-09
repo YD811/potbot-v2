@@ -99,12 +99,9 @@ export function potAssetType(p: PotView): AssetType {
   return stock >= total ? 'stock' : 'mixed'
 }
 
-/**
- * The catalog filter. "Stocks" lists every Pot that holds a stock (stock-only and mixed), "Crypto" every
- * Pot without one, "Mixed" only the ones that hold both. So a hybrid Pot shows under Stocks and Mixed.
- */
+/** The catalog filter: "crypto" = tokens only, "stock" = holds at least one tokenized stock or gold. */
 export function matchesAssetFilter(type: AssetType, filter: string): boolean {
   if (filter === 'all') return true
-  if (filter === 'stock') return type === 'stock' || type === 'mixed'
+  if (filter === 'stock') return type !== 'crypto'
   return type === filter
 }

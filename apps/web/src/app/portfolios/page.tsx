@@ -14,11 +14,11 @@ import { PortfolioTabs } from '@/components/pot-index/PortfolioTabs'
 import { BagCard, useBagRecipes } from '@/components/bag/BagCard'
 
 // One filter: what the basket holds. The views (All, Garden, BAG) are the tabs above.
+// Every Pot with a stock also holds tokens, so the useful split is: tokens only, or with stocks.
 const TYPES = [
-  { id: 'all', label: 'All types' },
-  { id: 'crypto', label: 'Crypto' },
-  { id: 'stock', label: 'Stocks' },
-  { id: 'mixed', label: 'Mixed' },
+  { id: 'all', label: 'All' },
+  { id: 'crypto', label: 'Crypto only' },
+  { id: 'stock', label: 'With stocks' },
 ] as const
 
 const SORTS = [
@@ -29,6 +29,7 @@ const SORTS = [
 ] as const
 
 const CHIP = 'rounded-full border px-3.5 py-1.5 text-sm transition duration-200 ease-pot'
+const SEG = 'rounded-full px-3 py-1 text-sm transition duration-200 ease-pot'
 const CHIP_IDLE = 'border-pot-border text-pot-muted hover:border-pot-muted/60 hover:text-white'
 const CHIP_ACTIVE = 'bg-pot-accent text-pot-dark border-pot-accent'
 
@@ -67,8 +68,8 @@ export default function PortfoliosPage() {
         title="POTfolios"
         lede={<>A basket of assets as one token. POTfolios run on devnet until the audit; BAG is live on mainnet. <Link href="/docs#bag-vs-potfolio" className="underline">What is the difference?</Link></>}
         action={
-          <Link href="/portfolios/new" className="btn-primary whitespace-nowrap">
-            Build a POTfolio
+          <Link href="/portfolios/new" className="btn-primary inline-flex items-center gap-2 whitespace-nowrap">
+            <span aria-hidden className="text-lg leading-none">+</span> Build your own
           </Link>
         }
       />
@@ -85,12 +86,16 @@ export default function PortfoliosPage() {
               </button>
             ))}
           </div>
-          <label className="flex items-center gap-2 text-sm text-pot-muted">
-            Sort
-            <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="rounded-full border border-pot-border bg-pot-card px-3 py-1.5 text-sm text-white">
-              {SORTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-            </select>
-          </label>
+          <div className="flex items-center gap-2 text-sm text-pot-muted" role="group" aria-label="Sort">
+            <span>Sort</span>
+            <div className="flex rounded-full border border-pot-border bg-pot-card p-0.5">
+              {SORTS.map((x) => (
+                <button key={x.id} type="button" onClick={() => setSort(x.id)} aria-pressed={sort === x.id} className={`${SEG} ${sort === x.id ? 'bg-pot-accent font-semibold text-pot-dark' : 'text-pot-muted hover:text-pot-ink'}`}>
+                  {x.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       )}
       {pots.isError && (
@@ -107,6 +112,13 @@ export default function PortfoliosPage() {
         </div>
       )}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Link href="/portfolios/new" className="flex min-h-[180px] flex-col justify-between rounded-3xl border-2 border-dashed border-pot-border p-5 transition duration-200 ease-pot hover:border-pot-accent">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-pot-accent text-xl font-semibold text-pot-dark" aria-hidden>+</span>
+          <span>
+            <span className="block font-display text-xl font-semibold text-white">Build your own POTfolio</span>
+            <span className="mt-1 block text-sm text-pot-muted">Pick the assets, set the weights, get one token for the whole basket.</span>
+          </span>
+        </Link>
         {bagRows.map((b) => <BagCard key={`bag-${b.slug}`} bag={b} />)}
         {pots.isLoading && <PotCardSkeletonGrid count={6} />}
         {shown.map((p) => <PotCard key={p.address.toBase58()} pot={p} prices={prices.data ?? {}} list={stats.data?.[p.address.toBase58()]} />)}
