@@ -8,10 +8,12 @@
  * the config, registers assets with real Pyth feed ids, creates the flagship Pot, and writes
  * src/lib/pot-index/assets.devnet.json for the web app.
  *
- * Prices: by default the devnet oracle (POT_INDEX_PRICE_SOURCE=dev, decision 23): the admin creates
- * a DevPrice per feed, posts a market price and registers the asset in one transaction, then hands
- * each DevPrice to the web operator: set POT_INDEX_ORACLE_AUTHORITY to the operator's public key
- * (the POT_INDEX_FAUCET_KEYPAIR wallet). POT_INDEX_PRICE_SOURCE=pyth uses Hermes (needs PYTH_API_KEY).
+ * Prices: by default the CoinGecko oracle (PRICE_ORACLE=coingecko): the admin names itself oracle
+ * authority, writes a CoinGecko price and registers each asset in one transaction, then hands the
+ * oracle to the web operator: set POT_INDEX_ORACLE_AUTHORITY to the operator's public key (the
+ * POT_INDEX_FAUCET_KEYPAIR wallet, or the ORACLE_AUTHORITY_SECRET key). With COINGECKO_PRO_API_KEY
+ * set, the long-tail tokens (priced from DEX pools, no Pyth feed) are listed too.
+ * PRICE_ORACLE=pyth uses Hermes (needs PYTH_API_KEY).
  */
 import fs from 'node:fs'
 import os from 'node:os'
@@ -22,7 +24,7 @@ import { createMint, getOrCreateAssociatedTokenAccount, mintTo } from '@solana/s
 import idl from '../src/lib/pot-index/idl.json'
 import { assetPda, buildCreatePot, configPda, feedIdToBytes, potPda } from '../src/lib/pot-index/client'
 import { buildWithPythUpdates } from '../src/lib/pot-index/pyth-post'
-import { devPostPriceIxs, devPricePda, PRICE_SOURCE } from '../src/lib/pot-index/dev-oracle'
+import { coingeckoFeedId, LONG_TAIL, PRICE_ORACLE, priceFeedPda, registerFeedSource, updatePriceIxs } from '../src/lib/pot-index/coingecko-oracle.server'
 import { grindKeypair, INDEX_MINT_PREFIX } from '../src/lib/pot-index/vanity'
 
 const RPC = process.env.POT_INDEX_RPC ?? 'https://api.devnet.solana.com'
@@ -56,6 +58,12 @@ const ASSETS: Array<{ sym: string; name: string; decimals: number; feed: string;
   { sym: 'TSLAX', name: 'Tesla (xStock)', decimals: 8, feed: '0x16dad506d7db8da01c87581c87ca897a012a153557d4d578c3b9c9e1bc0632f1', cat: 'stock' },
   { sym: 'QQQX', name: 'Nasdaq-100 (xStock)', decimals: 8, feed: '0x9695e2b96ea7b3859da9ed25b7a46a920a776e2fdae19a7bcfdf2b219230452d', cat: 'stock' },
 ]
+// Long tail: no Pyth feed on the free tier, priced by CoinGecko from Solana DEX pools. The feed id
+// is sha256("coingecko:" + mainnet mint). Needs the Pro key (on-chain endpoint) and the CoinGecko oracle.
+const LONG_TAIL_ON = PRICE_ORACLE === 'coingecko' && Boolean(process.env.COINGECKO_PRO_API_KEY)
+if (LONG_TAIL_ON) {
+  for (const t of LONG_TAIL) ASSETS.push({ sym: t.symbol, name: t.name, decimals: t.decimals, feed: coingeckoFeedId(t.mint), cat: t.symbol === 'JUP' ? 'solana' : 'meme' })
+}
 
 // Showcase Pots (created by the admin, idempotent by symbol).
 const POTS: Array<{ name: string; symbol: string; legs: Array<[string, number]>; maxTradeBps?: number }> = [
@@ -65,8 +73,11 @@ const POTS: Array<{ name: string; symbol: string; legs: Array<[string, number]>;
   { name: 'Wall St on Solana', symbol: 'WSTS', legs: [['TSLAX', 4000], ['QQQX', 4000], ['SOL', 2000]], maxTradeBps: 2500 },
   { name: 'Doge & Sol', symbol: 'DGSL', legs: [['DOGE', 6000], ['SOL', 4000]], maxTradeBps: 2500 },
 ]
+if (LONG_TAIL_ON) POTS.push({ name: 'Solana Long Tail', symbol: 'LTAIL', legs: [['JUP', 4000], ['BONK', 3000], ['WIF', 3000]], maxTradeBps: 2500 })
 
-const FEED_SYMBOLS: Record<string, string> = Object.fromEntries(ASSETS.map((a) => [a.feed.toLowerCase(), a.sym]))
+// The registry file may not list these feeds yet (first run, or a fresh program address).
+for (const a of ASSETS) if (!a.feed.startsWith('0x') || a.feed.length !== 66) throw new Error(`bad feed id for ${a.sym}`)
+if (PRICE_ORACLE === 'coingecko') for (const a of ASSETS) if (!LONG_TAIL.some((t) => t.symbol === a.sym)) registerFeedSource(a.feed, a.sym)
 
 async function main() {
   const admin = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(fs.readFileSync(KEYPAIR, 'utf8'))))
@@ -108,6 +119,16 @@ async function main() {
     console.log('config exists')
   }
 
+  // 2b. CoinGecko oracle: the admin writes the prices while it registers assets.
+  if (PRICE_ORACLE === 'coingecko') {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const c = await (program.account as any).config.fetch(configPda())
+    if (!c.oracleAuthority.equals(admin.publicKey)) {
+      await program.methods.setOracle(admin.publicKey, c.oracleConfBps || 50).accounts({ admin: admin.publicKey, config: configPda() }).rpc()
+      console.log('oracle authority: admin (for registration)')
+    }
+  }
+
   // 3. Assets.
   for (const a of ASSETS) {
     const mint = mints[a.sym]
@@ -119,15 +140,11 @@ async function main() {
         .registerAsset(feedIdToBytes(a.feed))
         .accounts({ admin: admin.publicKey, config: configPda(), mint, priceUpdate, asset: assetPda(mint), systemProgram: SystemProgram.programId })
         .instruction()
-    if (PRICE_SOURCE === 'dev') {
-      // Create the feed's DevPrice (admin writes for now), post a market price, register: one transaction.
-      const init = await program.methods
-        .devInitPrice(feedIdToBytes(a.feed), admin.publicKey)
-        .accounts({ admin: admin.publicKey, config: configPda(), devPrice: devPricePda(a.feed), systemProgram: SystemProgram.programId })
-        .instruction()
-      const post = await devPostPriceIxs(program, admin.publicKey, [a.feed], FEED_SYMBOLS)
-      await sendAndConfirmTransaction(connection, new Transaction().add(init, ...post, await registerIx(devPricePda(a.feed))), [admin])
-      console.log('registered', a.sym, '(devnet oracle)')
+    if (PRICE_ORACLE === 'coingecko') {
+      // Write the feed's price (creates its PriceFeed) and register against it: one transaction.
+      const price = await updatePriceIxs(program, connection, admin.publicKey, [a.feed])
+      await sendAndConfirmTransaction(connection, new Transaction().add(...price, await registerIx(priceFeedPda(a.feed))), [admin])
+      console.log('registered', a.sym, '(CoinGecko price feed)')
       continue
     }
     // register_asset refuses a feed without a live price, so post one in the same transaction.
@@ -158,19 +175,14 @@ async function main() {
     if (acc.amount === 0n) await mintTo(connection, admin, mint, acc.address, admin, amt).catch((e) => console.log('skip mintTo', mint.toBase58(), String(e).slice(0, 80)))
   }
 
-  // Hand every DevPrice to the web operator, which posts prices before each holder transaction.
-  if (PRICE_SOURCE === 'dev') {
+  // Hand the oracle to the web operator, which writes prices with each transaction.
+  if (PRICE_ORACLE === 'coingecko') {
     const writer = process.env.POT_INDEX_ORACLE_AUTHORITY
     if (!writer) {
-      console.log('POT_INDEX_ORACLE_AUTHORITY not set: DevPrice writer stays the admin; rerun with the operator public key')
-    } else {
-      for (const a of ASSETS) {
-        await program.methods
-          .devInitPrice(feedIdToBytes(a.feed), new PublicKey(writer))
-          .accounts({ admin: admin.publicKey, config: configPda(), devPrice: devPricePda(a.feed), systemProgram: SystemProgram.programId })
-          .rpc()
-      }
-      console.log('DevPrice writer set to', writer)
+      console.log('POT_INDEX_ORACLE_AUTHORITY not set: the oracle authority stays the admin; hand it over with pot-index-set-oracle.ts')
+    } else if (!new PublicKey(writer).equals(admin.publicKey)) {
+      await program.methods.setOracle(new PublicKey(writer), 50).accounts({ admin: admin.publicKey, config: configPda() }).rpc()
+      console.log('oracle authority set to', writer)
     }
   }
 

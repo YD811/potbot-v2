@@ -7,6 +7,9 @@
  *   npm run pot-index:flow -- status [indexMint]
  *
  * Wallet: $POT_INDEX_WALLET_KEYPAIR (default ~/.config/solana/id.json).
+ * Prices: PRICE_ORACLE=coingecko (default): CoinGecko, written on-chain with `update_price` at the
+ * start of the same transaction; the wallet must be the oracle authority, or ORACLE_AUTHORITY_SECRET
+ * must be set. PRICE_ORACLE=pyth: Hermes.
  * Hermes: $NEXT_PUBLIC_PYTH_HERMES_URL (point it at <preview>/api/pot-index/hermes when the
  * public Hermes host is unreachable from where you run this).
  */
@@ -20,8 +23,11 @@ import idl from '../src/lib/pot-index/idl.json'
 import registry from '../src/lib/pot-index/assets.devnet.json'
 import { buildDeposit, buildExit, buildExitUsdcPair, buildRebalancePair, CASH_LEG, fetchPot, fetchPotBalances, navUsd } from '../src/lib/pot-index/client'
 import { buildPythSession, buildWithPythUpdates, fetchHermesPrices } from '../src/lib/pot-index/pyth-post'
+import { fetchOraclePrices, PRICE_ORACLE, priceFeedPda, scriptOracleSigner, withPriceWrites } from '../src/lib/pot-index/coingecko-oracle.server'
 
 const RPC = process.env.POT_INDEX_RPC ?? 'https://api.devnet.solana.com'
+const COINGECKO = PRICE_ORACLE === 'coingecko'
+const legPrices = (feedIds: string[]) => (COINGECKO ? fetchOraclePrices(feedIds) : fetchHermesPrices(feedIds))
 const KEYPAIR = process.env.POT_INDEX_WALLET_KEYPAIR ?? path.join(os.homedir(), '.config/solana/id.json')
 const USDC = new PublicKey(registry.usdcMint)
 const TREASURY = new PublicKey(registry.treasury)
@@ -56,10 +62,25 @@ async function main() {
   const pot = await fetchPot(connection, indexMint)
   if (!pot) throw new Error('pot not found')
   const feedIds = pot.legs.map((l) => l.feedId)
+  const priceFeeds = feedIds.map((f) => priceFeedPda(f))
+  const oracle = scriptOracleSigner(kp)
+  /** CoinGecko mode: `ixs` with their price writes first, in one transaction when it fits a packet. */
+  const sendPriced = async (ixs: Parameters<typeof withPriceWrites>[5]) => {
+    let last = ''
+    for (const part of await withPriceWrites(program, connection, kp.publicKey, oracle.publicKey, feedIds, ixs)) {
+      const { blockhash } = await connection.getLatestBlockhash('confirmed')
+      const tx = new VersionedTransaction(new TransactionMessage({ payerKey: kp.publicKey, recentBlockhash: blockhash, instructions: part }).compileToV0Message())
+      tx.sign(oracle.publicKey.equals(kp.publicKey) ? [kp] : [kp, oracle])
+      last = await connection.sendRawTransaction(tx.serialize(), { maxRetries: 5 })
+      await connection.confirmTransaction(last, 'confirmed')
+      console.log('tx', explorer(last))
+    }
+    return last
+  }
 
   const status = async () => {
     const bal = await fetchPotBalances(connection, pot)
-    const hermes = await fetchHermesPrices(feedIds)
+    const hermes = await legPrices(feedIds)
     const prices: Record<string, number> = {}
     pot.legs.forEach((l) => (prices[l.mint.toBase58()] = hermes[l.feedId]?.price ?? 0))
     const nav = navUsd(pot, bal, prices)
@@ -75,6 +96,11 @@ async function main() {
 
   if (cmd === 'deposit') {
     const amountUsdc = Number(positional[0] ?? '100')
+    if (COINGECKO) {
+      await sendPriced(await buildDeposit(program, { pot, user: kp.publicKey, usdcMint: USDC, treasury: TREASURY, amountUsdc, referrer, priceUpdates: priceFeeds }))
+      console.log(`deposited ${amountUsdc} USDC${referrer ? ` via referrer ${referrer.toBase58()}` : ''}`)
+      return status()
+    }
     const txs = await buildWithPythUpdates(connection, wallet, feedIds, (priceUpdates) =>
       buildDeposit(program, { pot, user: kp.publicKey, usdcMint: USDC, treasury: TREASURY, amountUsdc, referrer, priceUpdates }),
     )
@@ -106,11 +132,19 @@ async function main() {
     const have = BigInt((await connection.getTokenAccountBalance(myAta)).value.amount)
     const shares = positional[0] === 'all' || !positional[0] ? have : BigInt(Math.round(Number(positional[0]) * 1e6))
     const bal = await fetchPotBalances(connection, pot)
-    const prices = await fetchHermesPrices(feedIds)
+    const prices = await legPrices(feedIds)
     const legOut = pot.legs.map((l, i) => ((BigInt(bal.legs[i]) * shares) / BigInt(bal.supply)) * 9950n / 10000n)
     let pay = 0n
     pot.legs.forEach((l, i) => { pay += BigInt(Math.floor((Number(legOut[i]) / 10 ** l.decimals) * (prices[l.feedId]?.price ?? 0) * 1e6)) })
     const usdcBefore = Number((await connection.getTokenAccountBalance(getAssociatedTokenAddressSync(USDC, kp.publicKey))).value.amount)
+    if (COINGECKO) {
+      const { pre, open, close } = await buildExitUsdcPair(program, { pot, user: kp.publicKey, usdcMint: USDC, treasury: TREASURY, shares: Number(shares), priceUpdates: priceFeeds })
+      const payIx = createMintToInstruction(USDC, getAssociatedTokenAddressSync(USDC, kp.publicKey), kp.publicKey, pay)
+      await sendPriced([...pre, open, payIx, close])
+      const after = Number((await connection.getTokenAccountBalance(getAssociatedTokenAddressSync(USDC, kp.publicKey))).value.amount)
+      console.log(`redeemed ${Number(shares) / 1e6} ${pot.symbol} for USDC: +${((after - usdcBefore) / 1e6).toFixed(6)} USDC (sale paid ${Number(pay) / 1e6} at mid, cash share + sale − 0.10% fee)`)
+      return status()
+    }
     const txs = await buildWithPythUpdates(connection, wallet, feedIds, async (priceUpdates) => {
       const { pre, open, close } = await buildExitUsdcPair(program, { pot, user: kp.publicKey, usdcMint: USDC, treasury: TREASURY, shares: Number(shares), priceUpdates })
       // Market maker = this wallet: it already holds the legs after `open`, so the sale is just the USDC payment.
@@ -133,7 +167,7 @@ async function main() {
   if (cmd === 'allocate') {
     // Same plan the web app gets from /api/pot-index/allocate: this wallet is holder-keeper and market maker.
     const bal = await fetchPotBalances(connection, pot)
-    const prices = await fetchHermesPrices(feedIds)
+    const prices = await legPrices(feedIds)
     const price = pot.legs.map((l) => prices[l.feedId]?.price ?? 0)
     const legUsd = pot.legs.map((l, i) => (bal.legs[i] / 10 ** l.decimals) * price[i] * 1e6)
     let cash = bal.cash
@@ -155,6 +189,15 @@ async function main() {
     }
     console.log('plan', plan.map((p) => `${pot.legs[p.leg].mint.toBase58().slice(0, 4)} $${(p.amountOut / 1e6).toFixed(2)}`).join('  ') || '(nothing to deploy)')
     if (plan.length === 0) return status()
+    if (COINGECKO) {
+      const myUsdc = getAssociatedTokenAddressSync(USDC, kp.publicKey)
+      for (const p of plan) {
+        const leg = pot.legs[p.leg]
+        const { open, close } = await buildRebalancePair(program, { pot, keeper: kp.publicKey, usdcMint: USDC, legOut: CASH_LEG, legIn: p.leg, amountOut: p.amountOut, priceUpdates: priceFeeds })
+        await sendPriced([open, createTransferCheckedInstruction(myUsdc, USDC, myUsdc, kp.publicKey, BigInt(p.amountOut), 6), createMintToInstruction(leg.mint, leg.vault, kp.publicKey, BigInt(p.amountIn), [], leg.tokenProgram), close])
+      }
+      return status()
+    }
     const session = await buildPythSession(connection, wallet, feedIds)
     const send = async (tx: VersionedTransaction, signers: { publicKey: PublicKey; secretKey: Uint8Array }[] = []) => {
       if (signers.length) tx.sign(signers as never[])
