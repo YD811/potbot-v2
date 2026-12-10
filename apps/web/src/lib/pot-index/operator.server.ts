@@ -1,5 +1,5 @@
 /**
- * Server-side operator for the POTFolio flows (devnet: the market maker key).
+ * Server-side operator for the POTfolio flows (devnet: the market maker key).
  *
  * Why this exists: a browser wallet can take a minute or more to sign (its own simulation, the
  * person reading the prompt). A Solana transaction built on a recent blockhash lives ~60-90 s and
@@ -7,9 +7,11 @@
  * Here only the blockhash lifetime depends on the holder:
  *   - the holder's transaction uses a recent blockhash (see `buildHolderTx` for why not a durable
  *     nonce), so the holder has about a minute to sign;
- *   - the Pyth prices live in PERSISTENT price-update accounts (one per feed, operator is the
- *     write authority) that the operator refreshes right before it submits, so the price the
- *     program reads is seconds old whatever the signing time;
+ *   - the prices live in PERSISTENT accounts the operator refreshes right before it submits, so
+ *     the price the program reads is seconds old whatever the signing time. PRICE_ORACLE=coingecko
+ *     (default): the program's own PriceFeed accounts, written by the oracle authority from
+ *     CoinGecko. PRICE_ORACLE=pyth: Pyth price-update accounts (one per feed, operator is the
+ *     write authority), which need an entitled Hermes key;
  *   - the operator submits: it adds its signature (devnet market maker, when needed) only to a
  *     transaction whose instructions it built itself (HMAC token), sends it and confirms it.
  * The holder signs exactly one transaction per action. Cash deploys after a deposit are done by
@@ -34,6 +36,14 @@ import registry from '@/lib/pot-index/assets.devnet.json'
 import { getRpcUrl } from '@/lib/rpc'
 import { buildRebalancePair, CASH_LEG, fetchPotBalances, type PotView } from '@/lib/pot-index/client'
 import { fetchHermesPrices } from '@/lib/pot-index/pyth-post'
+import { fetchOraclePrices, oracleAuthorityKeypair, PRICE_ORACLE, priceFeedPda, updatePriceIxs, withPriceWrites } from '@/lib/pot-index/coingecko-oracle.server'
+
+/**
+ * Where the prices of a holder-signed transaction are written (CoinGecko mode).
+ * `prepost` (default): the operator's own transaction right before submit, so a slow wallet
+ * prompt never makes the price stale. `bundle`: at the start of the holder's transaction.
+ */
+export const HOLDER_PRICES: 'prepost' | 'bundle' = process.env.POT_INDEX_HOLDER_PRICES === 'bundle' && PRICE_ORACLE === 'coingecko' ? 'bundle' : 'prepost'
 
 const HERMES_URL = process.env.NEXT_PUBLIC_PYTH_HERMES_URL ?? 'https://hermes.pyth.network'
 const HERMES_OPTS = process.env.PYTH_API_KEY ? { accessToken: process.env.PYTH_API_KEY } : {}
@@ -111,15 +121,70 @@ function priceKeypair(op: Keypair, feedId: string): Keypair {
 }
 
 export function priceAccountFor(op: Keypair, feedId: string): PublicKey {
+  if (PRICE_ORACLE === 'coingecko') return priceFeedPda(feedId)
   return priceKeypair(op, feedId).publicKey
 }
 
+/** The price accounts for `feedIds` in order, without touching the network. */
+export function priceAccountsFor(op: Keypair, feedIds: string[]): PublicKey[] {
+  return feedIds.map((f) => priceAccountFor(op, f))
+}
+
+/** Mid prices for quotes and trade planning, from the source the program is priced by. */
+export function fetchLegPrices(feedIds: string[]) {
+  return PRICE_ORACLE === 'coingecko' ? fetchOraclePrices(feedIds) : fetchHermesPrices(feedIds)
+}
+
 /**
- * Post the latest Hermes prices for `feedIds` into the operator's persistent price-update accounts
- * (created on first use, overwritten afterwards; the receiver allows it for the same write
- * authority). Returns the accounts in `feedIds` order once every update is confirmed.
+ * CoinGecko mode: the `update_price` instructions for `feedIds` and the key that must sign them.
+ * Empty in Pyth mode. Put them at the start of the transaction that reads the prices.
+ */
+export async function oraclePriceIxs(connection: Connection, feedIds: string[]): Promise<{ ixs: TransactionInstruction[]; signer: Keypair | null }> {
+  if (PRICE_ORACLE !== 'coingecko' || !feedIds.length) return { ixs: [], signer: null }
+  const signer = oracleAuthorityKeypair()
+  return { ixs: await updatePriceIxs(potProgram(connection, signer.publicKey), connection, signer.publicKey, feedIds), signer }
+}
+
+function signersOf(op: Keypair, extra: (Keypair | null)[]): Keypair[] {
+  return extra.filter((k): k is Keypair => !!k && !k.publicKey.equals(op.publicKey))
+}
+
+/**
+ * CoinGecko mode, for a transaction the operator cannot put the prices into (the holder has
+ * already signed it): write the PriceFeed accounts in the operator's own transaction right before.
+ */
+async function refreshPriceFeeds(connection: Connection, op: Keypair, feedIds: string[]): Promise<PublicKey[]> {
+  const ids = Array.from(new Set(feedIds.map((f) => f.toLowerCase())))
+  const { ixs, signer } = await oraclePriceIxs(connection, ids)
+  // Eight writes fit one transaction with room to spare.
+  for (let i = 0; i < ixs.length; i += 8) await sendOperatorTx(connection, op, ixs.slice(i, i + 8), signersOf(op, [signer]))
+  return priceAccountsFor(op, feedIds)
+}
+
+/**
+ * Send `ixs` as the operator with the prices they read written first, in the SAME transaction
+ * (CoinGecko mode). When that does not fit one packet the prices go in their own transaction
+ * right before. In Pyth mode the caller has refreshed the price accounts already.
+ */
+export async function sendWithPrices(connection: Connection, op: Keypair, feedIds: string[], ixs: TransactionInstruction[]): Promise<string> {
+  if (PRICE_ORACLE !== 'coingecko') return sendOperatorTx(connection, op, ixs)
+  const oracle = oracleAuthorityKeypair()
+  const extra = signersOf(op, [oracle])
+  const ids = Array.from(new Set(feedIds.map((f) => f.toLowerCase())))
+  const parts = await withPriceWrites(potProgram(connection, oracle.publicKey), connection, op.publicKey, oracle.publicKey, ids, ixs)
+  let sig = ''
+  for (const part of parts) sig = await sendOperatorTx(connection, op, part, part === parts[parts.length - 1] && parts.length > 1 ? [] : extra)
+  return sig
+}
+
+/**
+ * Make the price accounts for `feedIds` fresh and return them in order, once confirmed.
+ * CoinGecko mode: `update_price` on the PriceFeed accounts. Pyth mode: the latest Hermes prices
+ * into the operator's persistent price-update accounts (created on first use, overwritten
+ * afterwards; the receiver allows it for the same write authority).
  */
 export async function refreshPrices(connection: Connection, op: Keypair, feedIds: string[]): Promise<PublicKey[]> {
+  if (PRICE_ORACLE === 'coingecko') return refreshPriceFeeds(connection, op, feedIds)
   const ids = Array.from(new Set(feedIds.map((f) => f.toLowerCase())))
   const hermes = new HermesClient(HERMES_URL, HERMES_OPTS)
   const latest = await hermes.getLatestPriceUpdates(ids, { encoding: 'base64' })
@@ -325,7 +390,7 @@ export function newTicket(
 const BPS = 10_000
 
 export async function quoteExitUsdc(pot: PotView, bal: Awaited<ReturnType<typeof fetchPotBalances>>, shares: bigint, exitFeeBps: number) {
-  const prices = await fetchHermesPrices(pot.legs.map((l) => l.feedId))
+  const prices = await fetchLegPrices(pot.legs.map((l) => l.feedId))
   const legOut = pot.legs.map((_, i) => ((BigInt(bal.legs[i]) * shares) / BigInt(bal.supply) * BigInt(BPS - exitFeeBps)) / BigInt(BPS))
   let payUsdc = 0n
   pot.legs.forEach((l, i) => {
@@ -350,7 +415,7 @@ const MARGIN = 0.98
 export async function allocateAsKeeper(connection: Connection, op: Keypair, pot: PotView, priceUpdates: PublicKey[]): Promise<string[]> {
   const usdcMint = new PublicKey(registry.usdcMint)
   const bal = await fetchPotBalances(connection, pot)
-  const prices = await fetchHermesPrices(pot.legs.map((l) => l.feedId))
+  const prices = await fetchLegPrices(pot.legs.map((l) => l.feedId))
   const price = pot.legs.map((l) => prices[l.feedId]?.price ?? 0)
   if (price.some((p) => p <= 0)) return []
   const legUsd = pot.legs.map((l, i) => (bal.legs[i] / 10 ** l.decimals) * price[i] * 1e6)
@@ -389,11 +454,12 @@ export async function allocateAsKeeper(connection: Connection, op: Keypair, pot:
     const { open, close } = await buildRebalancePair(program, { pot, keeper: op.publicKey, usdcMint, legOut: CASH_LEG, legIn: p.leg, amountOut: p.amountOut, priceUpdates })
     try {
       sigs.push(
-        await sendOperatorTx(connection, op, [
+        // CoinGecko mode: the prices are written at the start of this same transaction.
+        await sendWithPrices(connection, op, pot.legs.map((l) => l.feedId), [
           createAssociatedTokenAccountIdempotentInstruction(op.publicKey, opUsdc, op.publicKey, usdcMint),
           open,
           // the Pot hands the cash to the keeper (operator) and the operator fills the vault (devnet: minted)
-          createMintToInstruction(leg.mint, leg.vault, op.publicKey, BigInt(p.amountIn)),
+          createMintToInstruction(leg.mint, leg.vault, op.publicKey, BigInt(p.amountIn), [], leg.tokenProgram),
           close,
         ]),
       )

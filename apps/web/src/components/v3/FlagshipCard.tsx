@@ -89,7 +89,7 @@ export function FlagshipCard() {
       {feedDown ? (
         <>
           <div className="mt-6 flex gap-2.5">
-            <Link href="/learn" className="btn-primary flex-1 text-center">How it works</Link>
+            <Link href="/docs" className="btn-primary flex-1 text-center">How it works</Link>
             <Link href={mint ? `/portfolios/${mint}` : '/portfolios'} className="btn-secondary flex-1 text-center">Open</Link>
           </div>
           <p className="mt-3 text-center font-mono text-[11px] uppercase tracking-[0.12em] text-pot-muted">On devnet · deposits reopen soon</p>

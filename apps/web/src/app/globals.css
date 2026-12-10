@@ -162,7 +162,7 @@ html[data-theme="light"] .bg-pot-green {
 }
 html.light-theme .text-pot-green,
 html[data-theme="light"] .text-pot-green {
-  color: #5E8F3A !important; /* green-800 — text */
+  color: #426E27 !important; /* text tone of leaf green: 4.5:1 or better on light */
 }
 html.light-theme .border-pot-green\/20,
 html.light-theme .border-pot-green\/25,
@@ -271,6 +271,8 @@ html.light-theme .border-pot-border\/50 {
 
 /* ── Text tokens ── */
 html[data-theme="light"] .text-white { color: var(--pot-ink) !important; }
+html[data-theme="light"] .text-pot-ink,
+html.light-theme .text-pot-ink { color: var(--pot-ink) !important; }
 /* Opacity-modified white (text-white/60–90) reads as ~white in light mode
    because the underlying color stays rgb(255 255 255 / N). Remap to the
    dark-ink palette with a matching alpha so body copy stays legible. */
@@ -510,7 +512,7 @@ html[data-theme="light"] .pot-range { background: linear-gradient(90deg, #C9623A
 }
 .pot-range:active::-webkit-slider-thumb { cursor: grabbing; transform: scale(1.08); }
 
-/* Approved POTFolio creation layout. Scoped to preserve other pages. */
+/* Approved POTfolio creation layout. Scoped to preserve other pages. */
 .potfolio-create-card {
   border-radius: 24px;
   border-color: rgba(224, 122, 79, 0.3);
@@ -619,7 +621,7 @@ html:not(.light-theme) .text-white { color: var(--c-text); }
 html.light-theme .bg-pot-accent,
 html[data-theme="light"] .bg-pot-accent { background-color: #C9623A !important; }
 html.light-theme .text-pot-accent,
-html[data-theme="light"] .text-pot-accent { color: #C9623A !important; }
+html[data-theme="light"] .text-pot-accent { color: #A64A22 !important; } /* text tone of the accent: 4.5:1 or better on the light background and on cards */
 html.light-theme .border-pot-accent,
 html[data-theme="light"] .border-pot-accent { border-color: #C9623A !important; }
 
@@ -643,8 +645,7 @@ html[data-theme="light"] .border-pot-accent { border-color: #C9623A !important; 
 /* ── MVP pass: page transitions, smooth scroll, skeletons ─────────── */
 html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
 /* Every route change: the new page fades in and rises 12 px, once. template.tsx remounts per navigation. */
-.v3-page { animation: v3-page .5s var(--ease-pot) both; }
-@keyframes v3-page { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+html[data-devnet-dismissed] .devnet-banner { display: none; }
 /* Buttons lift 1 px, cards 2 px, 200 ms, one easing. */
 .btn-primary, .btn-secondary { transition: transform .2s var(--ease-pot), filter .2s var(--ease-pot), border-color .2s var(--ease-pot), background-color .2s var(--ease-pot); }
 .btn-primary:hover, .btn-secondary:hover { transform: translateY(-1px); }
@@ -656,7 +657,6 @@ html[data-theme="light"] .v3-skeleton::after { background: linear-gradient(90deg
 @keyframes v3-shimmer { to { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .v3-page { animation: none; }
   .v3-skeleton::after { animation: none; }
   .btn-primary:hover, .btn-secondary:hover { transform: none; }
 }
@@ -718,3 +718,28 @@ html[data-theme="light"] .hero-orb-b { background: radial-gradient(circle, rgba(
 @media (max-width: 639px) {
   header .wallet-adapter-button, nav .wallet-adapter-button { height: 36px; padding: 0 14px; font-size: 13px; }
 }
+
+/* Solana Garden sprites: soft ground shadow, 150 ms crossfade on swap, slow idle sway of the plant. */
+/* Sprites: no filter and no mask on the image. The pot stands on one soft ground shadow. */
+.garden-ground { position: absolute; left: 22%; right: 22%; bottom: 1.5%; height: 5%; border-radius: 50%; background: radial-gradient(closest-side, rgba(40, 26, 12, .30), rgba(40, 26, 12, 0)); }
+html:not([data-theme="light"]) .garden-ground { background: radial-gradient(closest-side, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0)); }
+.garden-fade-in { animation: garden-fade-in .15s ease-out both; }
+.garden-fade-out { animation: garden-fade-in .15s ease-out reverse both; }
+.garden-breathe { transform-origin: 50% 100%; animation: garden-breathe 6s ease-in-out infinite; }
+@keyframes garden-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes garden-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.015); } }
+@media (prefers-reduced-motion: reduce) { .garden-breathe, .garden-fade-in, .garden-fade-out { animation: none !important; } }
+/* Garden cards lift 2 px on hover; never under reduced motion. */
+.garden-card { transition: transform .2s var(--ease-pot), border-color .2s var(--ease-pot), box-shadow .2s var(--ease-pot); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .garden-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgba(60, 40, 20, .35); } }
+
+/* ── Readability (WCAG AA) ─────────────────────────────────────── */
+html[data-theme="light"] .text-pot-amber { color: #7A5A0E !important; }
+html[data-theme="light"] .text-sky-500 { color: #0B6A9C !important; }
+/* Dark ink on the terracotta button, as on every other primary button. */
+.wallet-adapter-button-trigger, .wallet-adapter-button-trigger:hover { color: #1A120C !important; }
+/* Nothing smaller than 12 px; running text 16 px on desktop, 15 px on phones. */
+html { font-size: 16px; }
+@media (max-width: 639px) { html { font-size: 15px; } }
+/* Floor for the smallest labels, site-wide. */
+.text-\[9px\], .text-\[10px\], .text-\[11px\] { font-size: 12px !important; }

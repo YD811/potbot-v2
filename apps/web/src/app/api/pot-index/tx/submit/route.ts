@@ -1,12 +1,15 @@
 import { NextResponse } from 'next/server'
 import { PublicKey, VersionedTransaction } from '@solana/web3.js'
 import { fetchPot } from '@/lib/pot-index/client'
-import { allocateAsKeeper, assertDevnet, operatorConnection, operatorKeypair, refreshPrices, sendAndConfirm, verifyToken } from '@/lib/pot-index/operator.server'
+import { allocateAsKeeper, assertDevnet, operatorConnection, operatorKeypair, priceAccountsFor, refreshPrices, sendAndConfirm, verifyToken } from '@/lib/pot-index/operator.server'
+import { oracleAuthorityKeypair, PRICE_ORACLE } from '@/lib/pot-index/coingecko-oracle.server'
 
 /**
  * POST /api/pot-index/tx/submit  { tx: base64 (signed by the holder), token }
- * The operator refreshes the Pyth prices the transaction reads, adds its own signature when the
- * transaction needs it (devnet market maker), sends, confirms. For a deposit it then deploys the cash into
+ * The operator refreshes the prices the transaction reads (CoinGecko PriceFeed accounts by
+ * default, Pyth with PRICE_ORACLE=pyth), adds its own signature when the transaction needs it
+ * (devnet market maker; the oracle authority when the price writes ride in the transaction),
+ * sends, confirms. For a deposit it then deploys the cash into
  * the basket as keeper. The token proves the operator built exactly these message bytes, so it
  * never co-signs anything else.
  */
@@ -34,12 +37,24 @@ export async function POST(req: Request) {
     if (t.feedIds.length) await refreshPrices(connection, op, t.feedIds)
     const opIndex = keys.findIndex((k) => k.equals(op.publicKey))
     if (opIndex >= 0 && tx.message.isAccountSigner(opIndex)) tx.sign([op])
+    // Price writes bundled in the holder's transaction need the oracle authority's signature. The
+    // token already proved the operator built every instruction in it.
+    if (PRICE_ORACLE === 'coingecko') {
+      const oracle = oracleAuthorityKeypair()
+      const oi = keys.findIndex((k) => k.equals(oracle.publicKey))
+      if (oi >= 0 && oi !== opIndex && tx.message.isAccountSigner(oi)) tx.sign([oracle])
+    }
     const sig = await sendAndConfirm(connection, tx, { blockhash: t.blockhash, lastValidBlockHeight: t.lastValidBlockHeight })
     let allocated: string[] = []
     if (t.kind === 'deposit') {
       try {
         const pot = await fetchPot(connection, new PublicKey(t.mint))
-        if (pot) allocated = await allocateAsKeeper(connection, op, pot, await refreshPrices(connection, op, pot.legs.map((l) => l.feedId)))
+        if (pot) {
+          const legFeeds = pot.legs.map((l) => l.feedId)
+          // CoinGecko mode: each keeper trade writes its prices in its own transaction.
+          const accounts = PRICE_ORACLE === 'coingecko' ? priceAccountsFor(op, legFeeds) : await refreshPrices(connection, op, legFeeds)
+          allocated = await allocateAsKeeper(connection, op, pot, accounts)
+        }
       } catch {
         /* keepers finish later */
       }
@@ -49,7 +64,8 @@ export async function POST(req: Request) {
     const m = e instanceof Error ? e.message : String(e)
     console.error('[potfolio submit] failed', m.slice(0, 600))
     const low = m.toLowerCase()
-    if (low.includes('blockhash not found') || low.includes('block height exceeded') || low.includes('expired'))
+    // StalePrice: the prices bundled in the transaction aged past max_price_age_secs while it was being signed.
+    if (low.includes('blockhash not found') || low.includes('block height exceeded') || low.includes('expired') || low.includes('staleprice'))
       return NextResponse.json({ error: 'That signature took longer than the network allows (about a minute). Nothing changed. Confirm again.', expired: true }, { status: 409 })
     return NextResponse.json({ error: m }, { status: 500 })
   }

@@ -3,13 +3,17 @@
  *
  *   npx tsx scripts/pot-index-devnet-keeper.ts [indexMint] [--loop SECONDS] [--dry]
  *
- * Reads the Pot, prices every leg from Hermes, picks the most overweight leg (cash counts as
- * overweight whenever it is non-zero) and the most underweight leg, and submits ONE transaction:
+ * Reads the Pot, prices every leg, picks the most overweight leg (cash counts as overweight
+ * whenever it is non-zero) and the most underweight leg, and submits ONE transaction:
  *
- *   post Pyth updates → rebalance_open → mock swap → rebalance_close → close Pyth accounts
+ *   PRICE_ORACLE=coingecko (default): update_price × legs → rebalance_open → mock swap → rebalance_close
+ *   PRICE_ORACLE=pyth:                post Pyth updates → rebalance_open → mock swap → rebalance_close → close Pyth accounts
+ *
+ * In CoinGecko mode the keeper must be able to sign as the oracle authority: either it is that key,
+ * or ORACLE_AUTHORITY_SECRET (JSON byte array) is set.
  *
  * The mock swap is an SPL transfer from the keeper's own inventory (minted by the init script)
- * into the Pot's in-vault at the Hermes mid price. On mainnet this instruction becomes a Jupiter
+ * into the Pot's in-vault at the mid price. On mainnet this instruction becomes a Jupiter
  * swap; the program does not care who fills, only that `close` sees at least `min_in`.
  *
  * Keeper keypair: $POT_INDEX_KEEPER_KEYPAIR (default ~/.config/solana/id.json, i.e. the admin).
@@ -24,6 +28,7 @@ import idl from '../src/lib/pot-index/idl.json'
 import registry from '../src/lib/pot-index/assets.devnet.json'
 import { CASH_LEG, buildRebalancePair, fetchPot, fetchPotBalances } from '../src/lib/pot-index/client'
 import { buildPythSession, fetchHermesPrices } from '../src/lib/pot-index/pyth-post'
+import { fetchOraclePrices, PRICE_ORACLE, priceFeedPda, scriptOracleSigner, withPriceWrites } from '../src/lib/pot-index/coingecko-oracle.server'
 
 const RPC = process.env.POT_INDEX_RPC ?? 'https://api.devnet.solana.com'
 const KEYPAIR = process.env.POT_INDEX_KEEPER_KEYPAIR ?? path.join(os.homedir(), '.config/solana/id.json')
@@ -50,9 +55,9 @@ async function step(connection: Connection, program: Program, keeper: Keypair, I
   if (!pot) throw new Error(`pot not found for index mint ${INDEX_MINT.toBase58()}`)
   const bal = await fetchPotBalances(connection, pot)
   const feedIds = pot.legs.map((l) => l.feedId)
-  const hermes = await fetchHermesPrices(feedIds)
+  const hermes = PRICE_ORACLE === 'coingecko' ? await fetchOraclePrices(feedIds) : await fetchHermesPrices(feedIds)
   const price = pot.legs.map((l) => hermes[l.feedId]?.price ?? 0)
-  if (price.some((p) => p <= 0)) throw new Error('missing Hermes price')
+  if (price.some((p) => p <= 0)) throw new Error(`missing ${PRICE_ORACLE} price`)
 
   // Value of each leg in USD and the current vs target weights.
   const legUsd = pot.legs.map((l, i) => (bal.legs[i] / 10 ** l.decimals) * price[i])
@@ -118,6 +123,33 @@ async function step(connection: Connection, program: Program, keeper: Keypair, I
     throw new Error(`keeper inventory too low for ${inLeg.mint.toBase58()} — run the init script as admin to mint inventory`)
   }
 
+  // Mock market maker fills the in-leg from the keeper's inventory.
+  const fill = createTransferCheckedInstruction(keeperInAta, inLeg.mint, inLeg.vault, keeper.publicKey, BigInt(amountIn), inLeg.decimals)
+  if (PRICE_ORACLE === 'coingecko') {
+    // The price writes ride at the start of the same transaction as open + fill + close.
+    const oracle = scriptOracleSigner(keeper)
+    const { open, close } = await buildRebalancePair(program, {
+      pot,
+      keeper: keeper.publicKey,
+      usdcMint: new PublicKey(registry.usdcMint),
+      legOut,
+      legIn,
+      amountOut,
+      priceUpdates: feedIds.map((f) => priceFeedPda(f)),
+    })
+    const parts = await withPriceWrites(program, connection, keeper.publicKey, oracle.publicKey, feedIds, [open, fill, close])
+    let last = ''
+    for (const ixs of parts) {
+      const { blockhash } = await connection.getLatestBlockhash('confirmed')
+      const tx = new VersionedTransaction(new TransactionMessage({ payerKey: keeper.publicKey, recentBlockhash: blockhash, instructions: ixs }).compileToV0Message())
+      tx.sign(oracle.publicKey.equals(keeper.publicKey) ? [keeper] : [keeper, oracle])
+      last = await connection.sendRawTransaction(tx.serialize(), { skipPreflight: false, maxRetries: 5 })
+      await connection.confirmTransaction(last, 'confirmed')
+      console.log('tx', last)
+    }
+    return `rebalanced: ${last}`
+  }
+
   const wallet = new Wallet(keeper)
   // Post the prices in their own transactions, then open + fill + close in ONE transaction:
   // rebalance_open requires rebalance_close in the same transaction, and the Pyth builder
@@ -141,8 +173,6 @@ async function step(connection: Connection, program: Program, keeper: Keypair, I
     amountOut,
     priceUpdates: session.priceUpdates,
   })
-  // Mock market maker fills the in-leg from the keeper's inventory.
-  const fill = createTransferCheckedInstruction(keeperInAta, inLeg.mint, inLeg.vault, keeper.publicKey, BigInt(amountIn), inLeg.decimals)
   const { blockhash } = await connection.getLatestBlockhash('confirmed')
   const last = await send(new VersionedTransaction(new TransactionMessage({ payerKey: keeper.publicKey, recentBlockhash: blockhash, instructions: [open, fill, close] }).compileToV0Message()))
   for (const t of session.closeTxs) await send(t.tx, t.signers)

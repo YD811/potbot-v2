@@ -11,7 +11,11 @@
     "pot-index:init": "NODE_OPTIONS=--require=./scripts/_no-jito.cjs tsx scripts/pot-index-devnet-init.ts",
     "pot-index:keeper": "NODE_OPTIONS=--require=./scripts/_no-jito.cjs tsx scripts/pot-index-devnet-keeper.ts",
     "pot-index:flow": "NODE_OPTIONS=--require=./scripts/_no-jito.cjs tsx scripts/pot-index-devnet-flow.ts",
-    "pot-index:metadata": "NODE_OPTIONS=--require=./scripts/_no-jito.cjs tsx scripts/pot-index-devnet-metadata.ts"
+    "pot-index:metadata": "NODE_OPTIONS=--require=./scripts/_no-jito.cjs tsx scripts/pot-index-devnet-metadata.ts",
+    "pot-index:set-oracle": "NODE_OPTIONS=--require=./scripts/_no-jito.cjs tsx scripts/pot-index-set-oracle.ts",
+    "pot-index:price-feeds": "NODE_OPTIONS=--require=./scripts/_no-jito.cjs tsx scripts/pot-index-create-price-feeds.ts",
+    "test:long-tail": "tsx --conditions=react-server --test src/lib/long-tail/long-tail.test.ts",
+    "test:garden": "tsx --conditions=react-server --test src/lib/garden/garden.test.ts src/lib/garden/hybrid.test.ts"
   },
   "dependencies": {
     "@bonfida/spl-name-service": "^3.0.21",

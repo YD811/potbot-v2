@@ -7,9 +7,9 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-pot_index = "7bULMGNu443EVE48Cmfp42rvAaW2CJbKLv8fsPZBSRsV"
+pot_index = "GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK"
 [programs.devnet]
-pot_index = "7bULMGNu443EVE48Cmfp42rvAaW2CJbKLv8fsPZBSRsV"
+pot_index = "GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK"
 
 [provider]
 cluster = "devnet"

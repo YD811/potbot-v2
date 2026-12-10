@@ -104,8 +104,32 @@ pub enum PotError {
     ConfigAlreadyMigrated,
     #[msg("Signer is not the program upgrade authority")]
     NotUpgradeAuthority, // 6050
-    #[msg("Mint has a freeze authority; v1 does not list freezable assets")]
+    #[msg("Unused since v2: freezable mints are listed and a frozen leg becomes a claim on exit")]
     FreezableMint,
     #[msg("Amount exceeds the vault balance")]
     InsufficientVaultBalance,
+    #[msg("Mint uses a Token-2022 extension the Pot cannot hold safely")]
+    UnsupportedExtension, // 6053
+    #[msg("A leg cannot move right now (issuer pause, freeze or transfer hook); exit in kind, its share becomes a claim")]
+    LegBlocked,
+    #[msg("A blocked leg needs its claim account, in leg order, after the leg accounts")]
+    MissingClaimAccount, // 6055
+    #[msg("Claim account does not match this Pot, holder and leg")]
+    ClaimMismatch,
+    #[msg("Account is not owned by the SPL Token or Token-2022 program")]
+    BadTokenProgram,
+    #[msg("Issuer multiplier is not a positive finite number")]
+    BadMultiplier,
+    #[msg("Program-owned price feeds do not exist in this build")]
+    PriceFeedDisabled, // 6059
+    #[msg("Price account is for a different feed")]
+    FeedMismatch, // 6060
+    #[msg("Price moved more than the oracle allows in one update")]
+    OracleMoveTooLarge,
+    #[msg("Oracle confidence must be between 1 bps and the 2% the program accepts")]
+    OracleConfOutOfRange,
+    #[msg("Price exponent is outside the supported range or differs from the feed's")]
+    BadOracleExpo,
+    #[msg("Publish time is in the future or older than the price being replaced")]
+    BadPublishTime,
 }

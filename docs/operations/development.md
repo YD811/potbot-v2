@@ -54,7 +54,7 @@ NEXT_PUBLIC_RPC_URL=https://api.devnet.solana.com
 
 # Program IDs (devnet)
 # pot_vault: GJap9DjUoKZ9dhXMqGCPTeTzY6kPyBJ51SXL1pi8AmiK
-# pot_index: 7bULMGNu443EVE48Cmfp42rvAaW2CJbKLv8fsPZBSRsV (id comes from the registry JSON, no env var needed)
+# pot_index: GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK (id comes from the registry JSON, no env var needed)
 NEXT_PUBLIC_POT_PROGRAM_ID=GJap9DjUoKZ9dhXMqGCPTeTzY6kPyBJ51SXL1pi8AmiK
 ```
 

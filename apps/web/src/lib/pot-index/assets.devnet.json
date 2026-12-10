@@ -1,15 +1,30 @@
 {
   "cluster": "devnet",
-  "programId": "7bULMGNu443EVE48Cmfp42rvAaW2CJbKLv8fsPZBSRsV",
+  "programId": "GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK",
   "usdcMint": "AYLYmXfkfveAAU3gZwjHqFXePi459yumVw4NYJhHVjeN",
-  "treasury": "JHV4qhTEhEKMkugYXuPURzwunYBiCUVji9ZrRiA5rvG",
-  "flagship": "Pot6gaQTW8NeMckGDWg4MRGvMaq5QNYimj1xRwQKVka",
+  "treasury": "64gamndr5uTxFEkYCgG1dZytp2VdKp1mzurVA3Yf9Hq6",
+  "flagship": "G6dcFEh8iiEffxh5YsbA6HhQEcf6JzC8N9dMbFSVChFx",
   "pots": {
-    "SBC": "Pot6gaQTW8NeMckGDWg4MRGvMaq5QNYimj1xRwQKVka",
-    "SOLN": "PotzuWSUkEkJg4u8dSTPG9dZVmdydPoiuD5W3TWGDYH",
-    "MJR5": "PotdDQXTGbL1x3ZyKXJY4ktZkR26idc8fk7kAwtd7yy",
-    "WSTS": "Potqvh3mnU3TfiKRqQg93D6xTqA24NFpFape2Wf4TBP",
-    "DGSL": "PotaoNkiqtR4m9g5v63veF9X1NrbNEH6i6LERtR7NPf"
+    "SBC": "G6dcFEh8iiEffxh5YsbA6HhQEcf6JzC8N9dMbFSVChFx",
+    "SOLN": "9mLDusLKFEvPXSqG9iJG9NRRn4a6veMicuCcuriApS1L",
+    "MJR5": "8RDgtAZjXZDkcjjUXqhc2rymtT2ZhYAr4h3ScsaiFhks",
+    "WSTS": "GrQCs7ZvMW2CoB9DsPqrPLaqyip7sM8qrSYFRN8rD9jw",
+    "DGSL": "H87srP61du8F2cBs4aD2HUHTeyVgLqNMbCNKCkjg8Bgt"
+  },
+  "garden": {
+    "memes": "Pot6HU4N4ea7Bs3rr58bh9ZHxQbQeVkpKVcLrXox3Fo",
+    "ai": "PotF7kcR9pbakenDU2xYLWAM28tB1hauKUjp3HWmvVm",
+    "depin": "PotFrXwrxCiU4E4aWvyrprUwYeRkz6N5zP7ATbUnGpm",
+    "rwa": "PotKy1QYHPJyzDK6K8kUV9dQkwMdFV2hgKWYtigQgdt",
+    "gaming": "PotrN4ww7qyX8rxWCJdrUfSwkqaRR9DSsnvbXUXkhCi",
+    "lst": "PotTDQBLfJRC2GaDR4tzWSuSdasf57ZFmSwWVwkRoi7",
+    "defi": "Potm95KGepCKPUmKvdt9bw7UM74nhuNrLDSJueazKba"
+  },
+  "hybrid": {
+    "ai": "Pot5Pibzjb8D87GJxvHVS3ASymb2CwbBkBySo4YuzTg",
+    "btc": "Pot5VwBGDKVpRxcYqt9xztA7T1XyAoNJTsRMopAL9Gt",
+    "rails": "PotU7fP9PvL6YpCCRxgGCECU16f5ChgcDkpYWZfkAAR",
+    "allweather": "PotarTFeBJGAFMBeW2pmUJdJVJ8Qgeibd5sEW3uwmyB"
   },
   "assets": {
     "SOL": {
@@ -91,6 +106,286 @@
       "decimals": 8,
       "feedId": "0x9695e2b96ea7b3859da9ed25b7a46a920a776e2fdae19a7bcfdf2b219230452d",
       "category": "stock"
+    },
+    "JUP": {
+      "symbol": "JUP",
+      "name": "Jupiter (test)",
+      "mint": "D8NtL4pqADz34qQ4ih9d66WVCsngDryTpurmTcsVibo6",
+      "decimals": 6,
+      "feedId": "0x4598a7f622d94dc89c990b214fbc2b8eaaaf4380e413cedd57650d3893add5bf",
+      "category": "solana"
+    },
+    "BONK": {
+      "symbol": "BONK",
+      "name": "Bonk (test)",
+      "mint": "5mw4HozjUdSA7rg9DDMJokBKxUapnVXoU3EJnsLuVoKz",
+      "decimals": 5,
+      "feedId": "0x6b3b952983d4bd0fff45f2d2cab75e65ca8de64c633eb517457a40f02ba0a683",
+      "category": "meme"
+    },
+    "WIF": {
+      "symbol": "WIF",
+      "name": "dogwifhat (test)",
+      "mint": "DsHEkTmoSyVwrQkQxeSxMyA2ypxRdKaH3yegAGgJu3iA",
+      "decimals": 6,
+      "feedId": "0x8d13c5a0c437afe73e746d898de149229be8c0790e9441f6ed5a2c314b4fecf9",
+      "category": "meme"
+    },
+    "TRUMP": {
+      "symbol": "TRUMP",
+      "name": "Official Trump (test)",
+      "mint": "6nezJbkA23paDMmwqTfowjqTsNmR8zxPhYtN2MN2wroQ",
+      "decimals": 6,
+      "feedId": "0x4a6b167b0a54a6e8db353be4bd2cc3a6730d4550e38b75569b0845cc9c41f3d0",
+      "category": "garden"
+    },
+    "PENGU": {
+      "symbol": "PENGU",
+      "name": "Pudgy Penguins (test)",
+      "mint": "5zYHtjnRyycZvnhsLHiMA82Py1bdV8AckUUUdYAgPjoz",
+      "decimals": 6,
+      "feedId": "0xbb16c997c0825ee678bf8a5f997014d7630ed9c05b51f80a0aaa246ce1f28e1b",
+      "category": "garden"
+    },
+    "ARC": {
+      "symbol": "ARC",
+      "name": "AI Rig Complex (test)",
+      "mint": "7TZsMW6UckBnSBX651oGC3ABduYnrSuFUrvzKca1kr9J",
+      "decimals": 6,
+      "feedId": "0xe4bb3df1c347698c05edf1efccdbdbc4080cdab0d14bb4722192963e1f3cf215",
+      "category": "garden"
+    },
+    "CLAUDIA": {
+      "symbol": "CLAUDIA",
+      "name": "Claudia (test)",
+      "mint": "AnQFxhEfJZX37S67A9ijxW18p2W2hEK4YEdreP8bJNKb",
+      "decimals": 6,
+      "feedId": "0xabb9763af1e24b343b09b64842588cd8392f4ed2ace0c1ff079fe728ee149ef4",
+      "category": "garden"
+    },
+    "PIPPIN": {
+      "symbol": "PIPPIN",
+      "name": "pippin (test)",
+      "mint": "J4UavoV9zQhGeMbRPHcUuTfvq5mfLhEVt5Zypeb4pV3f",
+      "decimals": 6,
+      "feedId": "0xaea4af4c5730cbc47c86cb4feff9a58cb9f2fcb77035dbffc1195aba32e1a000",
+      "category": "garden"
+    },
+    "AVA": {
+      "symbol": "AVA",
+      "name": "Ava AI (test)",
+      "mint": "JhiRx61r7eBJtPbbaTikoa1EsWnmiZZyM5Fd5zEEK68",
+      "decimals": 6,
+      "feedId": "0x64e8ca0d42638b9ad51e5ec20bb5eddf93576e2c88bb11678a0e2347ddce1e74",
+      "category": "garden"
+    },
+    "GRASS": {
+      "symbol": "GRASS",
+      "name": "Grass (test)",
+      "mint": "Bs1AQQCCw67HKpqZqne1pEqtB98yvz8KpqWRpRnAPYtN",
+      "decimals": 9,
+      "feedId": "0x820475c055c9ce736f688482b79f57675b37ec4af8e43316eedfc7b7d801ef61",
+      "category": "garden"
+    },
+    "ZBCN": {
+      "symbol": "ZBCN",
+      "name": "Zebec Network (test)",
+      "mint": "DfrDtzxxnneauCgYBuJU1yPrvLEVHRwY5d4vVM9cKp4K",
+      "decimals": 6,
+      "feedId": "0x5358b269dbf02a12a7163ee69b8f29d37cf3f05b0de16cf5a83ca84868868045",
+      "category": "garden"
+    },
+    "HNT": {
+      "symbol": "HNT",
+      "name": "Helium (test)",
+      "mint": "BgfMiVgbuxHUW87C5hStah5C1jKG57Bs9j5EwiDjE4Aj",
+      "decimals": 8,
+      "feedId": "0x907d23fdbee0f8b9ea663c368a794950e4a06c5ff98cb1f97be36c4fb07d37c0",
+      "category": "garden"
+    },
+    "BLESS": {
+      "symbol": "BLESS",
+      "name": "Bless (test)",
+      "mint": "G6U6J2MtJnbFjQYen92SN6jg63jkuu73VtBYXKba819f",
+      "decimals": 9,
+      "feedId": "0xdcd92eaf05739b8592bc6fe0f05b5b499891bf4ccfc32a32a16d85700458594e",
+      "category": "garden"
+    },
+    "ONYC": {
+      "symbol": "ONYC",
+      "name": "OnRe Tokenized Reinsurance (test)",
+      "mint": "6u5UYbCN22jQ2hQ3LGnJsRTPsWd4zfzVznapvgfmxKVY",
+      "decimals": 9,
+      "feedId": "0x4f14750ee6e18479c89fd2f509e91064f807c3cac82715d0385036c79f4d7da3",
+      "category": "garden"
+    },
+    "CARDS": {
+      "symbol": "CARDS",
+      "name": "Collector Crypt (test)",
+      "mint": "EaEWyrAotG1ozka88PjAwEx2RqidqcSbWgtxzM1CVchu",
+      "decimals": 6,
+      "feedId": "0x88f0bc69f0c3259004a1c46d56be44e0a1369a5cb8c3fcc0588343c6ad5a1f8e",
+      "category": "garden"
+    },
+    "CRCLX": {
+      "symbol": "CRCLX",
+      "name": "Circle xStock (test)",
+      "mint": "2AhfohsNkMdnC2Y2ixX168S1czpNU1oRsBBAhYBSiKhZ",
+      "decimals": 8,
+      "feedId": "0xdb08134d74113433c61d460c13dc2bcbe5e942668a3798cec2374beffa35d76a",
+      "category": "garden"
+    },
+    "INF8": {
+      "symbol": "INF8",
+      "name": "Infinity Gaming (test)",
+      "mint": "D4cVCiCRCAbF342eUwHTHftQaG9kkTkjSPm9PaLLQ1tk",
+      "decimals": 9,
+      "feedId": "0x043eb5ca9357d0b2dcba62125159b1323bc670c68909f9dbb0b168ad4bb787a9",
+      "category": "garden"
+    },
+    "ZYLO": {
+      "symbol": "ZYLO",
+      "name": "Zylo Ecosystem (test)",
+      "mint": "Dmh1NWj3y1PCKLmCvH2mJpziHbZHzPDPp9g8Z6GBft4n",
+      "decimals": 9,
+      "feedId": "0x3e50cda8f8f0d5b967640780f47a64b4c49efc846c97761a584fe2801420518c",
+      "category": "garden"
+    },
+    "MPLX": {
+      "symbol": "MPLX",
+      "name": "Metaplex (test)",
+      "mint": "Bp5oaZYdzEsLGXsrDFcvqBQXwmTTFCcVqjX7DiQLpCRN",
+      "decimals": 6,
+      "feedId": "0x53dbc009ab5ef65685ebe0dc8ff083cef8dc279c6067c1e044a3073e2c5b7942",
+      "category": "garden"
+    },
+    "IDLE": {
+      "symbol": "IDLE",
+      "name": "IdleMine (test)",
+      "mint": "9qS3cNyGdgfYv1hgxFYDFBeZ5abGwNRv7JWtk6GwVURj",
+      "decimals": 9,
+      "feedId": "0xbb736d83108a33f7b7ea04a2fa9bf0f288391fc04c0d0af2442cb108c6c61fb5",
+      "category": "garden"
+    },
+    "BNSOL": {
+      "symbol": "BNSOL",
+      "name": "Binance Staked SOL (test)",
+      "mint": "HcbpRXijjsN6iJ96d2RPhCD1KnURrXFHVMFNp9YJZqRD",
+      "decimals": 9,
+      "feedId": "0x7f02a324b7397386fd817856eff8d4ad85b98419955b2b22dd40dc79a2ed8eb9",
+      "category": "garden"
+    },
+    "JUPSOL": {
+      "symbol": "JUPSOL",
+      "name": "Jupiter Staked SOL (test)",
+      "mint": "gWkN2tCvBLQvxvwUj9TmkqrF2EdT1zWuM9GNf7LHdW7",
+      "decimals": 9,
+      "feedId": "0x53288bcc118a483d7730df1aea1b2130feec2a97443e7d6562244a1288725814",
+      "category": "garden"
+    },
+    "MSOL": {
+      "symbol": "MSOL",
+      "name": "Marinade Staked SOL (test)",
+      "mint": "2Ni4tZ6ZwyV8ZGBeW3zyYeDEYZA1PGMo5LYH1LC1eiq1",
+      "decimals": 9,
+      "feedId": "0x47da143e9aca7edfaace5c8cb5b16b094df1f76f89b3fe405821a4865a9582db",
+      "category": "garden"
+    },
+    "PUMP": {
+      "symbol": "PUMP",
+      "name": "Pump.fun (test)",
+      "mint": "FWpy1WL9haAE3H2QuwBL3gPHiTqtP5Rw3VJbPxyyVw2J",
+      "decimals": 6,
+      "feedId": "0xa9afb3600b3e0c42d5afc59e63374cb73b2ae6b0819b6d4cf5e149ab06afe953",
+      "category": "garden"
+    },
+    "JLP": {
+      "symbol": "JLP",
+      "name": "Jupiter Perpetuals LP (test)",
+      "mint": "GVd5haso2GxYEKZykxJ4Nufrg2SKbd2B52FbxCUT8N6B",
+      "decimals": 6,
+      "feedId": "0x54189cdea9b215f96db41ba45868093212fb7c4cf2817acb9f9fd98679e6c862",
+      "category": "garden"
+    },
+    "RAY": {
+      "symbol": "RAY",
+      "name": "Raydium (test)",
+      "mint": "22eUJ6nf8dxK5gXSh6SuCb2Bi3aYWCrzYwvKzfFESMLe",
+      "decimals": 6,
+      "feedId": "0x6de649d06b1f0a9782334367a0e1f8e2e4c9a6140c759e53da690d5b199b89f0",
+      "category": "garden"
+    },
+    "NVDAX": {
+      "symbol": "NVDAX",
+      "name": "NVIDIA xStock (test)",
+      "mint": "7sRjRaepYoSxE6aioXsUmv6119MbBrt7vkwQUzhAb442",
+      "decimals": 8,
+      "feedId": "0x3934dd9354893b935609455666435816f3d293eff1ed9f996aa45f556d8ec71c",
+      "category": "stock"
+    },
+    "GOOGLX": {
+      "symbol": "GOOGLX",
+      "name": "Alphabet xStock (test)",
+      "mint": "29b6VobwZMwQ2nVytXrzGj42HR2RyKLcL6Q8ySPYZ6RM",
+      "decimals": 8,
+      "feedId": "0xd7d129d7a3e637d8aff5f39acee2a15126e67a6a5f7458dd4470c31472088748",
+      "category": "stock"
+    },
+    "MSTRX": {
+      "symbol": "MSTRX",
+      "name": "MicroStrategy xStock (test)",
+      "mint": "E6xtxErMgKVjRZnrndbXHyrYqgqYzZ268J2ptMwVUsHq",
+      "decimals": 8,
+      "feedId": "0x58c350894669fa0125b2107f563ddd1ff73fa37b19c60c18030284dc55ef8280",
+      "category": "stock"
+    },
+    "COINX": {
+      "symbol": "COINX",
+      "name": "Coinbase xStock (test)",
+      "mint": "2ypPztyc1ABzwxQ2gXCizyw24NR7UVzbD1Xodkwhgj8C",
+      "decimals": 8,
+      "feedId": "0x5e7672cb632bd598b06bd461ad6198434c09713cfaec0188786cc89bacf40abb",
+      "category": "stock"
+    },
+    "HOODX": {
+      "symbol": "HOODX",
+      "name": "Robinhood xStock (test)",
+      "mint": "GLhhpenMzvUHAc7p6fxF9kvuvqcfBubjzpc4qQZcXSpQ",
+      "decimals": 8,
+      "feedId": "0x3a3d11ff2456eb01ded84705e2f2b39102c689745e2b070860b6ca214fe3b076",
+      "category": "stock"
+    },
+    "SPYX": {
+      "symbol": "SPYX",
+      "name": "SP500 xStock (test)",
+      "mint": "ALBudoie95npnHa7QSggMRcduxe2591R3a9AuBDRML2V",
+      "decimals": 8,
+      "feedId": "0xda3d06ee47d36903c8121498112d1ad05f322f12ca514492c4b9ad233ba34d6e",
+      "category": "stock"
+    },
+    "GLDX": {
+      "symbol": "GLDX",
+      "name": "Gold xStock (test)",
+      "mint": "GeVXaqxru2NxGhvmEeeXmL65TZW97z6Wm3C83AkXxXUv",
+      "decimals": 8,
+      "feedId": "0xf25000752f051a12a208839a58ff971189de8ea574e7b0a84e605b8edbfe798c",
+      "category": "stock"
+    },
+    "CBBTC": {
+      "symbol": "CBBTC",
+      "name": "Coinbase Wrapped BTC (test)",
+      "mint": "6TsMEwt7wBiNBRQbhi1UrYELbcm2KkV8FL1PaibaNvJD",
+      "decimals": 8,
+      "feedId": "0x461d963863a844e0c4ccc80fb40dc4fd54e58f02500c191dbb56267f4ab594f0",
+      "category": "crypto"
+    },
+    "RENDER": {
+      "symbol": "RENDER",
+      "name": "Render (test)",
+      "mint": "CURxz9S76nB2uwpX1mokkJkyqWLEzNsYx7a3XpBSWttB",
+      "decimals": 8,
+      "feedId": "0xe7f5c66632707f4f714c9c5fff3954d767c2a389ae0a7571223b50af81579207",
+      "category": "crypto"
     }
   }
 }

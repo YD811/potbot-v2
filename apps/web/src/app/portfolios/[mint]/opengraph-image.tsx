@@ -6,10 +6,10 @@ import { fetchPot } from '@/lib/pot-index/client'
 import { assetByMint } from '@/lib/pot-index/registry'
 import { potSeries } from '@/lib/pot-index/garden'
 
-/** Share card for one POTFolio (X, Telegram, Discord): plant, name, ticker, composition, 7d change. */
+/** Share card for one POTfolio (X, Telegram, Discord): plant, name, ticker, composition, 7d change. */
 export const runtime = 'nodejs'
 export const revalidate = 900
-export const alt = 'POTFolio on PotBot'
+export const alt = 'POTfolio on PotBot'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
@@ -49,7 +49,7 @@ async function plantDataUrl(series: string): Promise<string | null> {
 
 export default async function PotfolioOgImage({ params }: { params: Promise<{ mint: string }> }) {
   const { mint } = await params
-  let name = 'POTFolio'
+  let name = 'POTfolio'
   let symbol = ''
   let legs: { sym: string; pct: number }[] = []
   let series = 'pink'
