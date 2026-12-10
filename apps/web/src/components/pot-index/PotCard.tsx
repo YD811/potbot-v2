@@ -55,7 +55,7 @@ export function PotCard({ pot, list }: { pot: PotView; prices: Record<string, nu
           Index price{' '}
           <span className="text-white">{stats.data ? `$${stats.data.indexPrice.toFixed(4)}` : '—'}</span>
         </span>
-        <span>{list ? `${list.holders} holder${list.holders === 1 ? '' : 's'}` : ''}{pot.paused ? ' · paused' : ''}</span>
+        <span>{list && list.holders > 0 ? `${list.holders} holder${list.holders === 1 ? '' : 's'}` : ''}{pot.paused ? ' · paused' : ''}</span>
       </div>
     </Link>
   )

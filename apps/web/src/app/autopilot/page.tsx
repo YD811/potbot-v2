@@ -6,7 +6,7 @@ import { useWallet } from '@solana/wallet-adapter-react'
 import { VersionedTransaction, Transaction, TransactionInstruction, PublicKey } from '@solana/web3.js'
 import { createRevokeInstruction, getAssociatedTokenAddressSync } from '@solana/spl-token'
 import { usePotIndexProgram, usePots } from '@/hooks/usePotIndex'
-import { POT_INDEX_SETTINGS, explorerTx, explorerAddress } from '@/lib/pot-index/registry'
+import { POT_INDEX_SETTINGS, explorerTx, explorerAddress, isCuratedPot } from '@/lib/pot-index/registry'
 import { ConnectButton } from '@/components/ConnectButton'
 import type { StrategyRule } from '@/lib/autopilot/strategy'
 
@@ -78,7 +78,8 @@ export default function AutopilotPage() {
   const { signMessage } = useWallet()
   const owner = pubkey?.toBase58() ?? null
 
-  const live = useMemo(() => (pots.data ?? []).filter((p) => p.finalized && !p.paused), [pots.data])
+  // PotBot's own POTfolios only: test Pots made while building stay out of the picker.
+  const live = useMemo(() => (pots.data ?? []).filter((p) => p.finalized && !p.paused && isCuratedPot(p)), [pots.data])
   const [potMint, setPotMint] = useState<string>('')
   useEffect(() => {
     if (!potMint && live.length) setPotMint(POT_INDEX_SETTINGS.flagship && live.some((p) => p.indexMint.toBase58() === POT_INDEX_SETTINGS.flagship) ? POT_INDEX_SETTINGS.flagship : live[0].indexMint.toBase58())

@@ -2,13 +2,12 @@
 
 import Link from 'next/link'
 import { usePots, useAssetPrices, useAllPotStats } from '@/hooks/usePotIndex'
-import { POT_INDEX_SETTINGS } from '@/lib/pot-index/registry'
+import { POT_INDEX_SETTINGS, isCuratedPot } from '@/lib/pot-index/registry'
 import { PotCard } from '@/components/pot-index/PotCard'
 import { PotCardSkeletonGrid } from '@/components/pot-index/PotCardSkeleton'
 import { HowAPotWorks } from '@/components/pot-index/HowAPotWorks'
-import { GardenMode } from '@/components/pot-index/GardenMode'
 import { Reveal } from './Reveal'
-import { BagHeroCard } from './BagHeroCard'
+import { TryNowCard } from './TryNowCard'
 import { BagCard, useBagRecipes } from '@/components/bag/BagCard'
 import { PotAnimation } from './PotAnimation'
 
@@ -43,7 +42,7 @@ export function LandingV3() {
   const stats = useAllPotStats(pots.data)
   const flagship = POT_INDEX_SETTINGS.flagship
   const bagRows = (useBagRecipes().data?.rows ?? []).slice(0, 2)
-  const live = [...(pots.data ?? [])]
+  const live = (pots.data ?? []).filter(isCuratedPot)
     .sort((a, b) => Number(b.indexMint.toBase58() === flagship) - Number(a.indexMint.toBase58() === flagship))
     .slice(0, 3)
 
@@ -57,7 +56,7 @@ export function LandingV3() {
             <span className="v3-line"><span className="italic text-pot-accent" style={{ animationDelay: '90ms' }}><span className="v3-sheen">One token.</span></span></span>
           </h1>
           <p className="v3-rise mt-6 max-w-[34em] text-lg text-pot-muted sm:text-xl" style={{ animationDelay: '220ms' }}>
-            Tokens, stocks and real-world assets in one basket. One token to hold, trade or cash out whenever you want.
+            Tokens, tokenized stocks and gold in one basket on Solana. One token to hold, send or cash out whenever you want.
           </p>
           <div className="v3-rise mt-8 flex flex-wrap gap-3" style={{ animationDelay: '320ms' }}>
             <Link href="/portfolios" className="btn-primary px-7 py-3 text-base">Explore POTfolios</Link>
@@ -65,7 +64,7 @@ export function LandingV3() {
           </div>
         </div>
         <div className="pt-10 lg:pt-0">
-          <BagHeroCard />
+          <TryNowCard />
         </div>
       </section>
 
@@ -110,11 +109,6 @@ export function LandingV3() {
           ))}
         </div>
       </section>
-
-      {/* Garden */}
-      <Reveal as="section" className="pb-20">
-        <GardenMode />
-      </Reveal>
 
       {/* Creators / Holders */}
       <section className="grid gap-4 pb-20 lg:grid-cols-2">
