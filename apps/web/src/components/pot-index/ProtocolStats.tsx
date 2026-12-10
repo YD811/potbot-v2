@@ -1,21 +1,19 @@
 'use client'
 
-import { useAllPotStats } from '@/hooks/usePotIndex'
 import type { PotView } from '@/lib/pot-index/client'
 
 /**
- * Protocol-wide counters from chain: Pots, total value, holders. Reads the same cached queries as
- * the list below it (one batched balance call for all Pots), so it adds no RPC load of its own.
- * Holders = index-token accounts with a balance, summed over Pots.
+ * Catalog counters from chain: how many POTfolios and distinct assets are live. Total value and
+ * holders are left out while the program runs on devnet with test tokens: test-dollar TVL says
+ * nothing about the product and reads as "empty".
  */
 export function ProtocolStats({ pots }: { pots: PotView[] }) {
-  const stats = useAllPotStats(pots)
-  const rows = stats.data ? Object.values(stats.data) : null
-  const fmt = (n: number) => `$${n.toLocaleString(undefined, { maximumFractionDigits: 0 })}`
+  const assets = new Set(pots.flatMap((p) => p.legs.map((l) => l.mint.toBase58()))).size
   const items = [
     { label: 'POTfolios', value: String(pots.length) },
-    { label: 'Total value', value: rows ? fmt(rows.reduce((a, r) => a + r.navUsd, 0)) : '—' },
-    { label: 'Holders', value: rows ? String(rows.reduce((a, r) => a + r.holders, 0)) : '—' },
+    { label: 'Assets inside', value: String(assets) },
+    { label: 'Prices', value: 'CoinGecko' },
+    { label: 'Network', value: 'Solana devnet' },
   ]
   return (
     <div className="mb-6 flex flex-wrap items-baseline gap-x-8 gap-y-2 border-b border-pot-border pb-4">

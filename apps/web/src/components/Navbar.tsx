@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { SHOW_AUTOPILOT, SHOW_POCKET_GARDEN } from '@/lib/features'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useWallet } from '@solana/wallet-adapter-react'
@@ -43,6 +44,9 @@ function LivePriceTicker() {
 // as a tab inside /pots. FAQ lives in the footer only.
 const NAV_LINKS: { href: string; emoji: string; term: string; hot?: boolean; tag?: string }[] = [
   { href: '/portfolios',  emoji: '',     term: 'POTfolios' },
+  { href: '/portfolios/garden', emoji: '', term: 'Garden' },
+  ...(SHOW_AUTOPILOT ? [{ href: '/autopilot', emoji: '', term: 'Autopilot' }] : []),
+  ...(SHOW_POCKET_GARDEN ? [{ href: '/grow', emoji: '', term: 'Grow' }] : []),
   { href: '/long-tail',   emoji: '',     term: 'Long Tail' },
   { href: '/docs',        emoji: '',     term: 'Docs' },
 ]
@@ -56,7 +60,9 @@ export function Navbar() {
     l.emoji ? `${l.emoji} ${t(l.term)}` : t(l.term)
 
   const isActive = (href: string) =>
-    href === '/' ? pathname === '/' : pathname.startsWith(href) || (href === '/portfolios' && pathname.startsWith('/bag'))
+    href === '/' ? pathname === '/'
+      : href === '/portfolios' ? (pathname.startsWith('/portfolios') && !pathname.startsWith('/portfolios/garden')) || pathname.startsWith('/bag')
+      : pathname.startsWith(href)
 
   // Only pages where a wallet is actually used get the login button. On
   // content pages (home, learn, faq, roadmap, careers...) the first click
