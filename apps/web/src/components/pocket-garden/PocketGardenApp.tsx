@@ -255,7 +255,7 @@ function SeedPicker({ seeds, planted, onPlant }: { seeds: Seed[]; planted: strin
           </label>
           <button
             onClick={() => { onPlant(pick, nick.trim() || pick.name); setOpen(false); setPick(null) }}
-            className="rounded-full bg-pot-accent px-5 py-2.5 font-semibold text-[#1A120C]"
+            className="rounded-full bg-pot-accent px-5 py-2.5 font-semibold text-[#0C1220]"
           >
             Plant {pick.name}
           </button>
@@ -356,7 +356,7 @@ function PlantPanel({ vm, onClose, onUpdate, onRemove }: { vm: PlantVM; onClose:
                 <button
                   disabled={!check.ok || !!busy || lowBalance}
                   onClick={() => run('water', () => vm.water(amount), `Watered with ${amount} USDC. The basket was bought on-chain.`)}
-                  className="ml-auto rounded-full bg-pot-green px-5 py-2 font-semibold text-[#14120F] disabled:opacity-40"
+                  className="ml-auto rounded-full bg-pot-green px-5 py-2 font-semibold text-[#0C1220] disabled:opacity-40"
                 >
                   {busy === 'water' ? 'Watering…' : `Water ${amount} USDC`}
                 </button>
@@ -392,7 +392,7 @@ function PlantPanel({ vm, onClose, onUpdate, onRemove }: { vm: PlantVM; onClose:
               {confirmHarvest ? (
                 <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-pot-amber/50 p-3 text-sm">
                   <span className="text-white">Take out about {usd(state.valueUsd * confirmHarvest * (1 - EXIT_FEE_BPS / 10_000))}?</span>
-                  <button onClick={() => run('harvest', () => vm.harvest(confirmHarvest), 'Harvested. USDC is back in your wallet.')} className="rounded-full bg-pot-amber px-4 py-1.5 font-semibold text-[#14120F]">
+                  <button onClick={() => run('harvest', () => vm.harvest(confirmHarvest), 'Harvested. USDC is back in your wallet.')} className="rounded-full bg-pot-amber px-4 py-1.5 font-semibold text-[#0C1220]">
                     {busy === 'harvest' ? 'Harvesting…' : 'Yes, harvest'}
                   </button>
                   <button onClick={() => setConfirmHarvest(null)} className="text-pot-muted hover:text-white">Cancel</button>
@@ -444,7 +444,7 @@ function CareEditor({ prefs, onSave, onRemove, canRemove }: { prefs: PlantPrefs;
       <label className="text-pot-muted">Default can (USDC, {LIMITS.minCanUsdc}–{LIMITS.maxCanUsdc})<input type="number" min={LIMITS.minCanUsdc} max={LIMITS.maxCanUsdc} value={can} onChange={(e) => setCan(Number(e.target.value))} className="mt-1 block w-full rounded-xl border border-pot-border bg-pot-dark px-3 py-2 text-white" /></label>
       <label className="text-pot-muted">My weekly limit (USDC, up to {LIMITS.maxWeeklyCapUsdc})<input type="number" min={1} max={LIMITS.maxWeeklyCapUsdc} value={cap} onChange={(e) => setCap(Number(e.target.value))} className="mt-1 block w-full rounded-xl border border-pot-border bg-pot-dark px-3 py-2 text-white" /></label>
       <div className="flex items-center gap-3 sm:col-span-2">
-        <button onClick={() => onSave(nick.trim() || prefs.nickname, sanitizeCare({ canUsdc: can, weeklyCapUsdc: cap, schedule }))} className="rounded-full bg-pot-accent px-4 py-1.5 font-semibold text-[#1A120C]">Save</button>
+        <button onClick={() => onSave(nick.trim() || prefs.nickname, sanitizeCare({ canUsdc: can, weeklyCapUsdc: cap, schedule }))} className="rounded-full bg-pot-accent px-4 py-1.5 font-semibold text-[#0C1220]">Save</button>
         {canRemove ? <button onClick={onRemove} className="text-pot-muted hover:text-white">Remove from garden</button> : <span className="text-xs text-pot-muted">Harvest everything before removing.</span>}
       </div>
     </div>

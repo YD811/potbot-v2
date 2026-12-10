@@ -49,7 +49,7 @@ export function HowAPotWorks({ compact = false }: { compact?: boolean }) {
         <div role="tablist" className="relative inline-grid grid-cols-2 rounded-full border border-pot-border bg-pot-card p-1">
           <span
             aria-hidden
-            className="absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] rounded-full bg-pot-accent shadow-[0_8px_20px_-10px_rgba(224,122,79,.8)] transition-transform duration-500 ease-pot"
+            className="absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] rounded-full bg-pot-accent shadow-[0_8px_20px_-10px_rgba(142, 162, 255,.8)] transition-transform duration-500 ease-pot"
             style={{ transform: who === 'holders' ? 'translateX(0)' : 'translateX(100%)' }}
           />
           {(['holders', 'creators'] as const).map((a) => (

@@ -93,24 +93,24 @@
 :root {
   color-scheme: dark;
   /* Legacy pot-* tokens used by light-theme overrides below */
-  --pot-ink: #F2ECE0;
-  --pot-ink-muted: #DCD4C6;
-  --pot-ink-subtle: #8A8276;
-  --pot-bg: #14120F;
-  --pot-bg-2: #1E1B16;
-  --pot-border: #2E2A23;
-  --pot-border-strong: #3E382F;
+  --pot-ink: #EAF0FA;
+  --pot-ink-muted: #C5CFE0;
+  --pot-ink-subtle: #8592AA;
+  --pot-bg: #0C1220;
+  --pot-bg-2: #131B2C;
+  --pot-border: #233049;
+  --pot-border-strong: #33415E;
   /* Inline-style palette (consumed by var(--c-*) in .tsx inline styles) */
-  --c-bg: #14120F;
-  --c-card: #1E1B16;
-  --c-card-2: #181611;
-  --c-border: #2E2A23;
-  --c-border-2: #3E382F;
-  --c-text: #F2ECE0;
-  --c-text-soft: #E4DCCB;
-  --c-muted: #DCD4C6;
-  --c-brand-green: #9CCB6E;
-  --c-brand-accent: #E07A4F;
+  --c-bg: #0C1220;
+  --c-card: #131B2C;
+  --c-card-2: #101828;
+  --c-border: #233049;
+  --c-border-2: #33415E;
+  --c-text: #EAF0FA;
+  --c-text-soft: #D6DEEC;
+  --c-muted: #C5CFE0;
+  --c-brand-green: #6EE7A8;
+  --c-brand-accent: #8EA2FF;
   --c-surface-shadow: rgba(0, 0, 0, 0.45);
   --ease-pot: cubic-bezier(.2,.8,.2,1);
 }
@@ -118,28 +118,28 @@
 html[data-theme="light"],
 html.light-theme {
   color-scheme: light;
-  /* Normie-mode palette. Greens darkened (#5E8F3A / #4E7A2E) so they
-     don't vibrate against white. Borders bumped (#E3DACB) so card
+  /* Normie-mode palette. Greens darkened (#1F9D63 / #17804F) so they
+     don't vibrate against white. Borders bumped (#DDE3EE) so card
      edges are actually visible — the old #e5e7eb hairlines were
      basically invisible on the off-white bg. */
-  --pot-ink: #1A1712;
-  --pot-ink-muted: #443E35;
-  --pot-ink-subtle: #7A7164;
-  --pot-bg: #F6F1E8;
+  --pot-ink: #0F1729;
+  --pot-ink-muted: #3B4660;
+  --pot-ink-subtle: #6B7690;
+  --pot-bg: #F5F7FB;
   --pot-bg-2: #FFFFFF;
-  --pot-border: #E3DACB;
-  --pot-border-strong: #C9B9A3;
+  --pot-border: #DDE3EE;
+  --pot-border-strong: #B9C3D6;
   /* Inline-style palette flips to light */
-  --c-bg: #F6F1E8;
+  --c-bg: #F5F7FB;
   --c-card: #FFFFFF;
-  --c-card-2: #FBF8F2;
-  --c-border: #E3DACB;
-  --c-border-2: #C9B9A3;
-  --c-text: #1A1712;
-  --c-text-soft: #3A332A;
-  --c-muted: #443E35;
-  --c-brand-green: #5E8F3A;
-  --c-brand-accent: #C9623A;
+  --c-card-2: #F8FAFD;
+  --c-border: #DDE3EE;
+  --c-border-2: #B9C3D6;
+  --c-text: #0F1729;
+  --c-text-soft: #2A3550;
+  --c-muted: #3B4660;
+  --c-brand-green: #1F9D63;
+  --c-brand-accent: #4F5BD5;
   --c-surface-shadow: rgba(26, 23, 18, 0.10);
 }
 
@@ -154,15 +154,15 @@ html[data-theme="light"] [class*="shadow-[0_0_"] {
   box-shadow: none !important;
 }
 
-/* Brand green: darker for WCAG-AA on white (#5E8F3A = green-800).
+/* Brand green: darker for WCAG-AA on white (#1F9D63 = green-800).
    Solid fills use green-700 so white text still passes contrast. */
 html.light-theme .bg-pot-green,
 html[data-theme="light"] .bg-pot-green {
-  background-color: #5E8F3A !important; /* green-700 — solid */
+  background-color: #1F9D63 !important; /* green-700 — solid */
 }
 html.light-theme .text-pot-green,
 html[data-theme="light"] .text-pot-green {
-  color: #426E27 !important; /* text tone of leaf green: 4.5:1 or better on light */
+  color: #157A4A !important; /* text tone of mint: 4.5:1 or better on light */
 }
 html.light-theme .border-pot-green\/20,
 html.light-theme .border-pot-green\/25,
@@ -219,7 +219,7 @@ html.light-theme .bg-pot-dark\/60,
 html.light-theme .bg-pot-dark\/70,
 html.light-theme .bg-pot-dark\/80,
 html.light-theme .bg-pot-dark\/90 {
-  background-color: #F6F1E8 !important;
+  background-color: #F5F7FB !important;
 }
 
 /* ── Body & scrollbar ── */
@@ -247,7 +247,7 @@ html[data-theme="light"] .bg-pot-dark,
 html[data-theme="light"] .bg-pot-dark\/95,
 html.light-theme .bg-pot-dark,
 html.light-theme .bg-pot-dark\/95 {
-  background-color: #F6F1E8 !important;
+  background-color: #F5F7FB !important;
 }
 html[data-theme="light"] .bg-pot-card {
   background-color: #ffffff !important;
@@ -332,7 +332,7 @@ html[data-theme="light"] .to-pot-accent\/5    { --tw-gradient-to: rgba(201, 98, 
    which would otherwise become our light bg. Lock ink color. */
 html[data-theme="light"] .btn-primary,
 html[data-theme="light"] .text-pot-dark {
-  color: #1A120C !important;
+  color: #0C1220 !important;
 }
 
 /* btn-secondary: reverse for readability */
@@ -419,11 +419,11 @@ html[data-theme="light"] .text-red-400 { color: #b91c1c !important; }   /* red-7
 
 /* Greens not-pot-green (status pills) */
 html[data-theme="light"] .text-green-300,
-html[data-theme="light"] .text-green-400 { color: #5E8F3A !important; } /* green-700 */
+html[data-theme="light"] .text-green-400 { color: #1F9D63 !important; } /* green-700 */
 
 /* Purples (governance, premium) */
 html[data-theme="light"] .text-purple-200,
-html[data-theme="light"] .text-purple-300 { color: #C9623A !important; } /* violet-700 */
+html[data-theme="light"] .text-purple-300 { color: #4F5BD5 !important; } /* violet-700 */
 
 /* Blues / Cyans (info pills) */
 html[data-theme="light"] .text-blue-300,
@@ -498,24 +498,24 @@ html[data-theme="light"] button:disabled {
 .pot-range {
   -webkit-appearance: none; appearance: none;
   height: 10px; border-radius: 9999px; outline: none; cursor: pointer;
-  background: linear-gradient(90deg, #E07A4F 0 var(--pct, 0%), rgba(255,255,255,0.12) var(--pct, 0%) 100%);
+  background: linear-gradient(90deg, #8EA2FF 0 var(--pct, 0%), rgba(255,255,255,0.12) var(--pct, 0%) 100%);
 }
-html[data-theme="light"] .pot-range { background: linear-gradient(90deg, #C9623A 0 var(--pct, 0%), rgba(26,23,18,0.12) var(--pct, 0%) 100%); }
+html[data-theme="light"] .pot-range { background: linear-gradient(90deg, #4F5BD5 0 var(--pct, 0%), rgba(26,23,18,0.12) var(--pct, 0%) 100%); }
 .pot-range::-webkit-slider-thumb {
   -webkit-appearance: none; appearance: none;
   width: 26px; height: 26px; border-radius: 9999px; background: #fff;
-  border: 3px solid #E07A4F; box-shadow: 0 2px 10px rgba(0,0,0,0.35); cursor: grab;
+  border: 3px solid #8EA2FF; box-shadow: 0 2px 10px rgba(0,0,0,0.35); cursor: grab;
 }
 .pot-range::-moz-range-thumb {
   width: 26px; height: 26px; border-radius: 9999px; background: #fff;
-  border: 3px solid #E07A4F; box-shadow: 0 2px 10px rgba(0,0,0,0.35); cursor: grab;
+  border: 3px solid #8EA2FF; box-shadow: 0 2px 10px rgba(0,0,0,0.35); cursor: grab;
 }
 .pot-range:active::-webkit-slider-thumb { cursor: grabbing; transform: scale(1.08); }
 
 /* Approved POTfolio creation layout. Scoped to preserve other pages. */
 .potfolio-create-card {
   border-radius: 24px;
-  border-color: rgba(224, 122, 79, 0.3);
+  border-color: rgba(142, 162, 255, 0.3);
   padding: 28px;
 }
 .potfolio-weight-row {
@@ -527,7 +527,7 @@ html[data-theme="light"] .pot-range { background: linear-gradient(90deg, #C9623A
 .potfolio-weight-slider {
   width: 100%;
   min-width: 0;
-  accent-color: #E07A4F;
+  accent-color: #8EA2FF;
 }
 .potfolio-weight-input {
   width: 64px;
@@ -542,9 +542,9 @@ html[data-theme="light"] .pot-range { background: linear-gradient(90deg, #C9623A
   margin-top: 16px;
 }
 .potfolio-weight-total-valid {
-  color: #E07A4F;
-  border-color: rgba(224, 122, 79, 0.25);
-  background: rgba(224, 122, 79, 0.06);
+  color: #8EA2FF;
+  border-color: rgba(142, 162, 255, 0.25);
+  background: rgba(142, 162, 255, 0.06);
 }
 .potfolio-add-asset {
   display: grid;
@@ -576,11 +576,11 @@ html[data-theme="light"] .pot-range { background: linear-gradient(90deg, #C9623A
   width: 100%;
   min-height: 48px;
   justify-content: center;
-  background: #E07A4F !important;
-  color: #1A120C !important;
+  background: #8EA2FF !important;
+  color: #0C1220 !important;
 }
 .potfolio-create-wallet .wallet-adapter-button:hover {
-  background: #E07A4F !important;
+  background: #8EA2FF !important;
   filter: brightness(1.1);
 }
 html[data-theme="light"] .potfolio-create-card {
@@ -590,14 +590,14 @@ html[data-theme="light"] .potfolio-weight-slider {
   accent-color: #0f9d6a;
 }
 html[data-theme="light"] .potfolio-weight-total-valid {
-  color: #5E8F3A;
+  color: #1F9D63;
   border-color: rgba(94, 143, 58, 0.25);
   background: rgba(94, 143, 58, 0.04);
 }
 html[data-theme="light"] .potfolio-create-action,
 html[data-theme="light"] .potfolio-create-wallet .wallet-adapter-button {
-  background: #C9623A !important;
-  color: #1A120C !important;
+  background: #4F5BD5 !important;
+  color: #0C1220 !important;
 }
 @media (max-width: 639px) {
   .potfolio-create-card { padding: 20px; }
@@ -619,11 +619,11 @@ html[data-theme="light"] .potfolio-create-wallet .wallet-adapter-button {
 /* Warm ink instead of pure white in the dark theme. */
 html:not(.light-theme) .text-white { color: var(--c-text); }
 html.light-theme .bg-pot-accent,
-html[data-theme="light"] .bg-pot-accent { background-color: #C9623A !important; }
+html[data-theme="light"] .bg-pot-accent { background-color: #4F5BD5 !important; }
 html.light-theme .text-pot-accent,
-html[data-theme="light"] .text-pot-accent { color: #A64A22 !important; } /* text tone of the accent: 4.5:1 or better on the light background and on cards */
+html[data-theme="light"] .text-pot-accent { color: #3B45B8 !important; } /* text tone of the accent: 4.5:1 or better on the light background and on cards */
 html.light-theme .border-pot-accent,
-html[data-theme="light"] .border-pot-accent { border-color: #C9623A !important; }
+html[data-theme="light"] .border-pot-accent { border-color: #4F5BD5 !important; }
 
 /* Motion: one easing, nothing longer than 900 ms. */
 .v3-reveal { opacity: 0; transform: translateY(12px); transition: opacity .5s var(--ease-pot), transform .5s var(--ease-pot); }
@@ -651,7 +651,7 @@ html[data-devnet-dismissed] .devnet-banner { display: none; }
 .btn-primary:hover, .btn-secondary:hover { transform: translateY(-1px); }
 .btn-primary:active, .btn-secondary:active { transform: translateY(0) scale(.98); }
 /* Skeleton: a quiet shimmer in the card colour, no spinner. */
-.v3-skeleton { position: relative; overflow: hidden; background: var(--c-card, #1E1B16); border-radius: 12px; }
+.v3-skeleton { position: relative; overflow: hidden; background: var(--c-card, #131B2C); border-radius: 12px; }
 .v3-skeleton::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, rgba(255,255,255,.06), transparent); animation: v3-shimmer 1.4s var(--ease-pot) infinite; }
 html[data-theme="light"] .v3-skeleton::after { background: linear-gradient(90deg, transparent, rgba(0,0,0,.05), transparent); }
 @keyframes v3-shimmer { to { transform: translateX(100%); } }
@@ -674,11 +674,11 @@ html[data-theme="light"] .brand-light, html.light-theme .brand-light { display: 
 
 /* Hero backdrop: slow brand glows and a cursor-follow light (HeroGlow.tsx). */
 .hero-orb { position: absolute; border-radius: 9999px; filter: blur(60px); will-change: transform; }
-.hero-orb-a { width: 520px; height: 520px; left: -140px; top: -120px; background: radial-gradient(circle, rgba(224,122,79,.20), transparent 65%); animation: hero-drift-a 18s ease-in-out infinite alternate; }
-.hero-orb-b { width: 460px; height: 460px; right: -120px; top: 80px; background: radial-gradient(circle, rgba(156,203,110,.16), transparent 65%); animation: hero-drift-b 22s ease-in-out infinite alternate; }
-.hero-cursor { position: absolute; left: 0; top: 0; width: 520px; height: 520px; border-radius: 9999px; opacity: 0; transition: opacity .6s var(--ease-pot); background: radial-gradient(circle, rgba(224,122,79,.12), transparent 60%); will-change: transform, opacity; }
-html[data-theme="light"] .hero-orb-a { background: radial-gradient(circle, rgba(224,122,79,.16), transparent 65%); }
-html[data-theme="light"] .hero-orb-b { background: radial-gradient(circle, rgba(156,203,110,.20), transparent 65%); }
+.hero-orb-a { width: 520px; height: 520px; left: -140px; top: -120px; background: radial-gradient(circle, rgba(142, 162, 255,.20), transparent 65%); animation: hero-drift-a 18s ease-in-out infinite alternate; }
+.hero-orb-b { width: 460px; height: 460px; right: -120px; top: 80px; background: radial-gradient(circle, rgba(110, 231, 168,.16), transparent 65%); animation: hero-drift-b 22s ease-in-out infinite alternate; }
+.hero-cursor { position: absolute; left: 0; top: 0; width: 520px; height: 520px; border-radius: 9999px; opacity: 0; transition: opacity .6s var(--ease-pot); background: radial-gradient(circle, rgba(142, 162, 255,.12), transparent 60%); will-change: transform, opacity; }
+html[data-theme="light"] .hero-orb-a { background: radial-gradient(circle, rgba(142, 162, 255,.16), transparent 65%); }
+html[data-theme="light"] .hero-orb-b { background: radial-gradient(circle, rgba(110, 231, 168,.20), transparent 65%); }
 @keyframes hero-drift-a { to { transform: translate3d(90px, 60px, 0) scale(1.08); } }
 @keyframes hero-drift-b { to { transform: translate3d(-80px, 40px, 0) scale(.94); } }
 
@@ -692,7 +692,7 @@ html[data-theme="light"] .hero-orb-b { background: radial-gradient(circle, rgba(
 @keyframes v3-ping { 0% { transform: scale(1); opacity: .7; } 80%, 100% { transform: scale(2.6); opacity: 0; } }
 
 /* Pot glows as the token comes out. */
-.v3pot-glow { position: absolute; left: 50%; top: 70%; width: 70%; height: 30%; transform: translate(-50%, -50%); border-radius: 9999px; background: radial-gradient(ellipse, rgba(224,122,79,.45), transparent 70%); filter: blur(14px); opacity: .25; animation: v3pot-glow 2.4s var(--ease-pot) infinite; animation-delay: 1.3s; }
+.v3pot-glow { position: absolute; left: 50%; top: 70%; width: 70%; height: 30%; transform: translate(-50%, -50%); border-radius: 9999px; background: radial-gradient(ellipse, rgba(142, 162, 255,.45), transparent 70%); filter: blur(14px); opacity: .25; animation: v3pot-glow 2.4s var(--ease-pot) infinite; animation-delay: 1.3s; }
 @keyframes v3pot-glow { 0%, 55% { opacity: .2; } 75% { opacity: .9; } 100% { opacity: .25; } }
 
 @media (prefers-reduced-motion: reduce) {
@@ -734,10 +734,10 @@ html:not([data-theme="light"]) .garden-ground { background: radial-gradient(clos
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .garden-card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgba(60, 40, 20, .35); } }
 
 /* ── Readability (WCAG AA) ─────────────────────────────────────── */
-html[data-theme="light"] .text-pot-amber { color: #7A5A0E !important; }
+html[data-theme="light"] .text-pot-amber { color: #0B6A9C !important; }
 html[data-theme="light"] .text-sky-500 { color: #0B6A9C !important; }
 /* Dark ink on the terracotta button, as on every other primary button. */
-.wallet-adapter-button-trigger, .wallet-adapter-button-trigger:hover { color: #1A120C !important; }
+.wallet-adapter-button-trigger, .wallet-adapter-button-trigger:hover { color: #0C1220 !important; }
 /* Nothing smaller than 12 px; running text 16 px on desktop, 15 px on phones. */
 html { font-size: 16px; }
 @media (max-width: 639px) { html { font-size: 15px; } }

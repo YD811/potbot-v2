@@ -7,9 +7,9 @@
  * Under prefers-reduced-motion everything rests in its final pose.
  */
 const COINS = [
-  { label: 'SOL', color: '#E07A4F', x: -96, delay: 0 },
-  { label: 'BTC', color: '#E9C46A', x: -48, delay: 0.22 },
-  { label: 'TSLA', color: '#9CCB6E', x: 0, delay: 0.44 },
+  { label: 'SOL', color: '#8EA2FF', x: -96, delay: 0 },
+  { label: 'BTC', color: '#7DD3FC', x: -48, delay: 0.22 },
+  { label: 'TSLA', color: '#6EE7A8', x: 0, delay: 0.44 },
   { label: 'ETH', color: '#7FA7C9', x: 48, delay: 0.66 },
   { label: 'QQQ', color: '#B08BC9', x: 96, delay: 0.88 },
 ]
@@ -17,20 +17,20 @@ const COINS = [
 const CSS = `
 .pa-root { --pa-loop: 3.6s; }
 .pa-coin { position:absolute; left:50%; top:46%; width:36px; height:36px; margin:-18px 0 0 -18px; border-radius:50%;
-  display:flex; align-items:center; justify-content:center; font:500 9px var(--font-mono), monospace; letter-spacing:.02em; color:#1A120C;
+  display:flex; align-items:center; justify-content:center; font:500 9px var(--font-mono), monospace; letter-spacing:.02em; color:#0C1220;
   box-shadow: inset 0 0 0 2px rgba(26,18,12,.12), inset 0 -3px 0 rgba(26,18,12,.12), 0 6px 14px -8px rgba(26,18,12,.6);
   will-change: transform, opacity; backface-visibility:hidden; animation: pa-coin var(--pa-loop) cubic-bezier(.45,0,.55,1) infinite; }
 .pa-pot { transform-origin: 50% 100%; animation: pa-pot var(--pa-loop) var(--ease-pot) infinite; }
 .pa-glow { position:absolute; left:50%; top:62%; width:64%; height:26%; transform:translate(-50%,-50%); border-radius:9999px;
-  background: radial-gradient(ellipse, rgba(224,122,79,.55), transparent 70%); filter: blur(16px); opacity:.15;
+  background: radial-gradient(ellipse, rgba(142, 162, 255,.55), transparent 70%); filter: blur(16px); opacity:.15;
   animation: pa-glow var(--pa-loop) var(--ease-pot) infinite; }
 .pa-token { position:absolute; left:50%; top:52%; width:60px; height:60px; margin:-30px 0 0 -30px; border-radius:50%;
-  background: radial-gradient(circle at 35% 30%, #F0A27F, #E07A4F 60%, #C9653D); color:#1A120C;
+  background: radial-gradient(circle at 35% 30%, #F0A27F, #8EA2FF 60%, #C9653D); color:#0C1220;
   display:flex; align-items:center; justify-content:center; font:600 10px var(--font-mono), monospace; letter-spacing:.02em;
-  box-shadow: inset 0 0 0 2px rgba(26,18,12,.18), 0 14px 26px -14px rgba(224,122,79,.9);
+  box-shadow: inset 0 0 0 2px rgba(26,18,12,.18), 0 14px 26px -14px rgba(142, 162, 255,.9);
   will-change: transform, opacity; animation: pa-token var(--pa-loop) var(--ease-pot) infinite; }
 .pa-ring { position:absolute; left:50%; top:52%; width:60px; height:60px; margin:-30px 0 0 -30px; border-radius:50%;
-  border:2px solid rgba(224,122,79,.6); opacity:0; animation: pa-ring var(--pa-loop) var(--ease-pot) infinite; }
+  border:2px solid rgba(142, 162, 255,.6); opacity:0; animation: pa-ring var(--pa-loop) var(--ease-pot) infinite; }
 .pa-shadow { position:absolute; left:50%; bottom:4%; width:56%; height:6%; transform:translateX(-50%); border-radius:9999px;
   background: rgba(26,18,12,.18); filter: blur(6px); }
 

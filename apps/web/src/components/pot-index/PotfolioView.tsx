@@ -226,7 +226,7 @@ export function PotfolioView({ mint, embed = false }: { mint: string; embed?: bo
       <>
         {/* Right: deposit / redeem */}
         <aside className="order-first min-w-0 space-y-4 lg:order-none lg:sticky lg:top-24 lg:self-start">
-          <div className="v3-rise rounded-[28px] border-2 border-pot-accent/60 bg-pot-card p-6 shadow-[0_30px_60px_-34px_rgba(224,122,79,.55)] sm:p-7">
+          <div className="v3-rise rounded-[28px] border-2 border-pot-accent/60 bg-pot-card p-6 shadow-[0_30px_60px_-34px_rgba(142, 162, 255,.55)] sm:p-7">
             <p className="mb-4 font-display text-2xl font-semibold tracking-[-0.02em] text-white">{tab === 'deposit' ? <>Buy <span className="text-pot-accent">${p.symbol}</span></> : <>Redeem <span className="text-pot-accent">${p.symbol}</span></>}</p>
             <div className="relative mb-5 grid grid-cols-2 rounded-full border border-pot-border p-1">
               <span aria-hidden className="absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] rounded-full bg-pot-accent transition-transform duration-500 ease-pot" style={{ transform: tab === 'deposit' ? 'translateX(0)' : 'translateX(100%)' }} />

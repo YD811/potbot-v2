@@ -94,7 +94,7 @@ export default async function LongTailPage() {
             </div>
             <p className="mt-2 flex-1 text-sm text-pot-muted">{d.what}</p>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-              <Link href={d.href} className="rounded-full bg-pot-accent px-4 py-2 text-sm font-semibold text-[#1A120C] transition hover:opacity-90">{d.cta}</Link>
+              <Link href={d.href} className="rounded-full bg-pot-accent px-4 py-2 text-sm font-semibold text-[#0C1220] transition hover:opacity-90">{d.cta}</Link>
               <span className="text-xs text-pot-muted">{ATTRIBUTION}</span>
             </div>
           </article>

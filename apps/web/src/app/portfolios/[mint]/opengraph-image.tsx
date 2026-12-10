@@ -13,7 +13,7 @@ export const alt = 'POTfolio on PotBot'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
-const COLORS = ['#E07A4F', '#E9C46A', '#9CCB6E', '#7FA7C9', '#B08BC9']
+const COLORS = ['#8EA2FF', '#7DD3FC', '#6EE7A8', '#7FA7C9', '#B08BC9']
 const SITE = 'https://potbot.fun'
 
 async function change7d(mint: string): Promise<number | null> {
@@ -70,16 +70,16 @@ export default async function PotfolioOgImage({ params }: { params: Promise<{ mi
 
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', background: '#14120F', position: 'relative', fontFamily: 'Georgia, serif' }}>
-        <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 80% 50%, rgba(224,122,79,0.14) 0%, transparent 55%)' }} />
+      <div style={{ width: '100%', height: '100%', display: 'flex', background: '#0C1220', position: 'relative', fontFamily: 'Georgia, serif' }}>
+        <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 80% 50%, rgba(142, 162, 255,0.14) 0%, transparent 55%)' }} />
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '64px 0 64px 72px', width: 760 }}>
           <div style={{ display: 'flex', fontSize: 26, color: '#C9C0B0', fontFamily: 'monospace', letterSpacing: 3 }}>POTFOLIO ON POTBOT</div>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <div style={{ display: 'flex', fontSize: name.length > 18 ? 64 : 80, fontWeight: 600, lineHeight: 1.02, color: '#F2ECE0', letterSpacing: -2 }}>{name}</div>
+            <div style={{ display: 'flex', fontSize: name.length > 18 ? 64 : 80, fontWeight: 600, lineHeight: 1.02, color: '#EAF0FA', letterSpacing: -2 }}>{name}</div>
             <div style={{ display: 'flex', alignItems: 'baseline', marginTop: 18, gap: 24 }}>
               {symbol ? <div style={{ display: 'flex', fontSize: 32, color: '#C9C0B0', fontFamily: 'monospace' }}>${symbol}</div> : null}
               {ch != null ? (
-                <div style={{ display: 'flex', fontSize: 32, color: ch >= 0 ? '#9CCB6E' : '#C9C0B0', fontFamily: 'monospace' }}>
+                <div style={{ display: 'flex', fontSize: 32, color: ch >= 0 ? '#6EE7A8' : '#C9C0B0', fontFamily: 'monospace' }}>
                   {`${ch >= 0 ? '+' : ''}${ch.toFixed(1)}% 7d`}
                 </div>
               ) : null}
@@ -91,7 +91,7 @@ export default async function PotfolioOgImage({ params }: { params: Promise<{ mi
                     <div key={l.sym + i} style={{ display: 'flex', width: `${l.pct}%`, height: 18, background: COLORS[i % COLORS.length], marginRight: i < legs.length - 1 ? 4 : 0 }} />
                   ))}
                 </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', marginTop: 18, gap: 28, fontSize: 26, color: '#F2ECE0', fontFamily: 'monospace' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', marginTop: 18, gap: 28, fontSize: 26, color: '#EAF0FA', fontFamily: 'monospace' }}>
                   {legs.map((l, i) => (
                     <div key={l.sym + 'l' + i} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <div style={{ display: 'flex', width: 14, height: 14, borderRadius: 3, background: COLORS[i % COLORS.length] }} />

@@ -286,7 +286,7 @@ export default function NewPotPage() {
                         className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition duration-200 ease-pot ${selected ? 'border-pot-accent bg-pot-accent/10' : 'border-pot-border bg-pot-dark hover:border-pot-muted/60'}`}
                       >
                         {selected ? (
-                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-[#1A120C]" style={{ background: legColor(idx) }}>✓</span>
+                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-[#0C1220]" style={{ background: legColor(idx) }}>✓</span>
                         ) : (
                           <span className="h-5 w-5 shrink-0 rounded-full border border-pot-border" />
                         )}
@@ -449,7 +449,7 @@ export default function NewPotPage() {
           <div className="rounded-3xl border border-pot-border bg-pot-card p-5">
             <p className="font-mono text-xs uppercase tracking-[0.14em] text-pot-accent">Preview</p>
             <div className="mt-4 flex items-center gap-4">
-              <div className="flex h-20 w-20 shrink-0 items-end justify-center rounded-2xl" style={{ background: 'rgba(156,203,110,0.08)', border: '1px solid var(--c-border)' }}>
+              <div className="flex h-20 w-20 shrink-0 items-end justify-center rounded-2xl" style={{ background: 'rgba(110, 231, 168,0.08)', border: '1px solid var(--c-border)' }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/garden/pink-1.webp" alt="" className="max-h-[86%] max-w-[86%] animate-breathe object-contain" />
               </div>
@@ -488,7 +488,7 @@ export default function NewPotPage() {
                 { t: 'Wallet connected', ok: connected },
               ].map((c) => (
                 <li key={c.t} className="flex items-center gap-2.5">
-                  <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold transition ${c.ok ? 'bg-pot-green text-[#1A120C]' : 'border border-pot-border text-transparent'}`}>✓</span>
+                  <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold transition ${c.ok ? 'bg-pot-green text-[#0C1220]' : 'border border-pot-border text-transparent'}`}>✓</span>
                   <span className={c.ok ? 'text-white' : 'text-pot-muted'}>{c.t}</span>
                 </li>
               ))}

@@ -2,7 +2,7 @@ import type { Config } from 'tailwindcss'
 
 // PotBot design system v3 (Oct 2026). Dark is the default palette; the
 // light ("Normie") theme is applied through the overrides in globals.css.
-// One accent (terracotta). Leaf green is reserved for growth, positive
+// Night garden palette (Dec 2026): ink-navy base, one periwinkle accent. Mint is reserved for growth, positive
 // change, live status and the plant. No neon, no glow.
 const config: Config = {
   content: [
@@ -11,18 +11,18 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        'pot-dark': '#14120F',
-        'pot-card': '#1E1B16',
-        'pot-border': '#2E2A23',
-        'pot-green': '#9CCB6E',   // leaf: growth, positive change, live
-        'pot-accent': '#E07A4F',  // terracotta: the only accent
-        'pot-amber': '#E9C46A',   // second chart series
-        'pot-muted': '#DCD4C6',
-        'pot-ink': '#F2ECE0',
-        bg: '#14120F',
-        surface: '#1E1B16',
-        border: '#2E2A23',
-        purple: '#E07A4F',
+        'pot-dark': '#0C1220',
+        'pot-card': '#131B2C',
+        'pot-border': '#233049',
+        'pot-green': '#6EE7A8',   // mint: growth, positive change, live
+        'pot-accent': '#8EA2FF',  // periwinkle: the only accent
+        'pot-amber': '#7DD3FC',   // second chart series
+        'pot-muted': '#C5CFE0',
+        'pot-ink': '#EAF0FA',
+        bg: '#0C1220',
+        surface: '#131B2C',
+        border: '#233049',
+        purple: '#8EA2FF',
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'Instrument Sans', 'system-ui', 'sans-serif'],
