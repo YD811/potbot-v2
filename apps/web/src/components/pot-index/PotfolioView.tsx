@@ -29,6 +29,7 @@ import { PotAnalytics } from '@/components/pot-analytics/PotAnalytics'
 import { PositionCard } from '@/components/pot-index/PositionCard'
 import { PotDonut } from '@/components/pot-index/PotDonut'
 import { PlantBadge } from '@/components/pot-index/PlantBadge'
+import { PotWeatherBadge } from './PotWeather'
 import { STAGES, stageForUsd } from '@/lib/pot-index/garden'
 import { ConnectButton } from '@/components/ConnectButton'
 
@@ -304,7 +305,7 @@ export function PotfolioView({ mint, embed = false }: { mint: string; embed?: bo
                       () => deposit(p, amountNum, referrer && !referrer.equals(pubkey!) ? referrer : null),
                       (r) => {
                         const n = (r as unknown as { allocated?: number }).allocated ?? 0
-                        return n > 0 ? `Deposited ${amountNum} USDC and bought ${n} of ${p.legs.length} assets` : `Deposited ${amountNum} USDC. The basket is bought next.`
+                        return n > 0 ? `You got $${p.symbol}. The POTfolio bought its ${p.legs.length} assets and keeps them inside for you.` : `You got $${p.symbol}. The POTfolio buys its assets in the next few minutes and keeps them inside.`
                       },
                     )
                   }
@@ -318,7 +319,7 @@ export function PotfolioView({ mint, embed = false }: { mint: string; embed?: bo
                 {connected && myUsdc.data !== undefined && amountNum > myUsdc.data && (
                   <p className="text-sm text-pot-muted">You have {myUsdc.data.toLocaleString(undefined, { maximumFractionDigits: 2 })} USDC in this wallet. Lower the amount{POT_INDEX_SETTINGS.cluster !== 'mainnet-beta' ? ' or get test USDC below' : ''}.</p>
                 )}
-                <p className="text-sm text-pot-muted">Minted at the basket&apos;s value. The basket is bought right after. Minimum {MIN_DEPOSIT_USDC} USDC.</p>
+                <p className="text-sm text-pot-muted">You receive one token, ${p.symbol}. The assets stay inside the POTfolio. Minimum {MIN_DEPOSIT_USDC} USDC.</p>
               </div>
             ) : (
               <div className="space-y-4">
@@ -498,6 +499,7 @@ export function PotfolioView({ mint, embed = false }: { mint: string; embed?: bo
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-display text-2xl font-semibold tracking-[-0.02em] text-white">{p.name}</h1>
           <p className="font-mono text-xs text-pot-muted">${p.symbol}{stats.data ? ` · $${stats.data.indexPrice.toFixed(4)}` : ''}{nav7d != null ? ` · ${nav7d >= 0 ? '+' : ''}${nav7d.toFixed(2)}% 7d` : ''}</p>
+          <PotWeatherBadge mint={p.indexMint.toBase58()} className="mt-1.5" />
         </div>
       </div>
       {gardenId && (
@@ -546,6 +548,7 @@ export function PotfolioView({ mint, embed = false }: { mint: string; embed?: bo
                 })()}
               </div>
             </div>
+            <PotWeatherBadge mint={p.indexMint.toBase58()} detail className="mt-5 border-t border-pot-border pt-4" />
             {(p.paused || stalePrices) && (
               <p className="mt-5 border-t border-pot-border pt-4 font-mono text-[11px] uppercase tracking-[0.12em] text-pot-muted">
                 {p.paused ? 'Deposits paused by the creator · redeeming works' : feedDown ? 'Price source is down · deposits reopen when it is back · redeeming works' : 'Market closed · deposits reopen with live prices · redeeming works'}
