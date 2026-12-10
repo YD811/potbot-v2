@@ -17,7 +17,7 @@ const config: Config = {
         'pot-green': '#9CCB6E',   // leaf: growth, positive change, live
         'pot-accent': '#E07A4F',  // terracotta: the only accent
         'pot-amber': '#E9C46A',   // second chart series
-        'pot-muted': '#C9C0B0',
+        'pot-muted': '#DCD4C6',
         'pot-ink': '#F2ECE0',
         bg: '#14120F',
         surface: '#1E1B16',
@@ -26,7 +26,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'Instrument Sans', 'system-ui', 'sans-serif'],
-        display: ['var(--font-display)', 'Fraunces', 'Georgia', 'serif'],
+        display: ['var(--font-display)', 'Instrument Sans', 'system-ui', 'sans-serif'],
         mono: ['var(--font-mono)', 'IBM Plex Mono', 'Menlo', 'monospace'],
       },
       transitionTimingFunction: {

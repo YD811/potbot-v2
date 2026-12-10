@@ -1,13 +1,10 @@
 import type { Metadata, Viewport } from 'next'
 // Fonts are self-hosted from npm. Loading them from Google at build time
 // failed builds whenever Google's response changed shape.
-import '@fontsource/fraunces/latin-500.css'
-import '@fontsource/fraunces/latin-600.css'
-import '@fontsource/fraunces/latin-500-italic.css'
-import '@fontsource/fraunces/latin-600-italic.css'
 import '@fontsource/instrument-sans/latin-400.css'
 import '@fontsource/instrument-sans/latin-500.css'
 import '@fontsource/instrument-sans/latin-600.css'
+import '@fontsource/instrument-sans/latin-700.css'
 import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import Link from 'next/link'
