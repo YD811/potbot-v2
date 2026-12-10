@@ -372,7 +372,7 @@ export function BagClient({ weights, bagSlug, title = 'Buy the BAG' }: BagClient
             value={Math.min(Math.max(amountNum || BAG_MIN_BUY_USDC, BAG_MIN_BUY_USDC), sliderMax)}
             onChange={e => setAmount(e.target.value)}
             className="mt-3 w-full cursor-pointer"
-            style={{ accentColor: '#8EA2FF' }}
+            style={{ accentColor: '#E07A4F' }}
             aria-label="Amount in USDC"
           />
           <div className="mt-2 flex flex-wrap gap-2">
@@ -513,7 +513,7 @@ export function BagClient({ weights, bagSlug, title = 'Buy the BAG' }: BagClient
                       <span className="text-sm text-white">Sell {sellPct}% of your BAG</span>
                       <span className="font-mono text-sm text-pot-muted">about {fmtUsd((holdings.totalUsd * sellPct) / 100)}</span>
                     </div>
-                    <input type="range" min={5} max={100} step={5} value={sellPct} onChange={e => setSellPct(Number(e.target.value))} className="mt-2 w-full cursor-pointer" style={{ accentColor: '#8EA2FF' }} aria-label="Share of your BAG to sell" />
+                    <input type="range" min={5} max={100} step={5} value={sellPct} onChange={e => setSellPct(Number(e.target.value))} className="mt-2 w-full cursor-pointer" style={{ accentColor: '#E07A4F' }} aria-label="Share of your BAG to sell" />
                     <div className="mt-2 flex gap-2">
                       {[25, 50, 100].map(v => (
                         <button key={v} type="button" onClick={() => setSellPct(v)} className={`rounded-full border px-3 py-1 text-xs ${sellPct === v ? 'border-pot-accent text-white' : 'border-pot-border text-pot-muted hover:text-white'}`}>{v === 100 ? 'All' : `${v}%`}</button>

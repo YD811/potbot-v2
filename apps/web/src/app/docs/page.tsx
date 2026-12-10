@@ -281,10 +281,10 @@ export default function DocsPage() {
         </div>
       </Section>
 
-      <section className="mt-16 rounded-[28px] bg-pot-accent p-8 text-[#0C1220] sm:p-10">
+      <section className="mt-16 rounded-[28px] bg-pot-accent p-8 text-[#1A120C] sm:p-10">
         <h2 className="font-display text-3xl font-semibold leading-tight">Questions the docs do not answer?</h2>
         <p className="mt-3 max-w-[34em] text-base">Ask in public on X. Every answer becomes a docs page.</p>
-        <a href="https://x.com/PotBot_sol" target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:bg-[#0C1220]/10">Ask @PotBot_sol</a>
+        <a href="https://x.com/PotBot_sol" target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:bg-[#1A120C]/10">Ask @PotBot_sol</a>
       </section>
         </div>
       </div>

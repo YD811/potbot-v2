@@ -13,10 +13,10 @@ export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
 const CONDITION: Record<GardenPot['condition'], { label: string; color: string }> = {
-  rising: { label: 'Rising', color: '#6EE7A8' },
+  rising: { label: 'Rising', color: '#9CCB6E' },
   healthy: { label: 'Healthy', color: '#C9C0B0' },
   frozen: { label: 'Frozen', color: '#8DB8E8' },
-  wilting: { label: 'Wilting', color: '#8EA2FF' },
+  wilting: { label: 'Wilting', color: '#E07A4F' },
 }
 
 const pct = (v: number | null) => (v === null ? 'n/a' : `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`)
@@ -44,11 +44,11 @@ export default async function OgImage() {
 
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: '#0C1220', padding: '48px 56px', fontFamily: 'Georgia, serif' }}>
+      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: '#14120F', padding: '48px 56px', fontFamily: 'Georgia, serif' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span style={{ fontSize: 20, letterSpacing: 4, color: '#8EA2FF', fontFamily: 'monospace' }}>{season ? `SOLANA GARDEN · SOLANA SEASON: ${season.toUpperCase()}` : 'SOLANA GARDEN · THIS WEEK'}</span>
-            <span style={{ marginTop: 10, fontSize: 56, fontWeight: 600, color: '#EAF0FA', letterSpacing: -1 }}>Which Solana narratives are blooming?</span>
+            <span style={{ fontSize: 20, letterSpacing: 4, color: '#E07A4F', fontFamily: 'monospace' }}>{season ? `SOLANA GARDEN · SOLANA SEASON: ${season.toUpperCase()}` : 'SOLANA GARDEN · THIS WEEK'}</span>
+            <span style={{ marginTop: 10, fontSize: 56, fontWeight: 600, color: '#F2ECE0', letterSpacing: -1 }}>Which Solana narratives are blooming?</span>
           </div>
         </div>
         {leader ? (
@@ -66,15 +66,15 @@ export default async function OgImage() {
                   // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
                   <img src={plants[i] as string} width={w} height={w * 1.5} style={{ objectFit: 'contain', marginBottom: -w * 0.04 }} />
                 ) : null}
-                <span style={{ marginTop: 6, fontSize: 20, fontWeight: 600, color: '#EAF0FA', fontFamily: 'system-ui, sans-serif' }}>{p.label}</span>
-                <span style={{ marginTop: 2, fontSize: 18, color: p.status === 'nodata' ? '#8592AA' : c.color, fontFamily: 'system-ui, sans-serif' }}>
+                <span style={{ marginTop: 6, fontSize: 20, fontWeight: 600, color: '#F2ECE0', fontFamily: 'system-ui, sans-serif' }}>{p.label}</span>
+                <span style={{ marginTop: 2, fontSize: 18, color: p.status === 'nodata' ? '#8A8276' : c.color, fontFamily: 'system-ui, sans-serif' }}>
                   {p.status === 'nodata' ? 'no data' : `${c.label} ${pct(p.condition === 'frozen' ? p.change14d : p.change7d)}`}
                 </span>
               </div>
             )
           })}
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 18, fontSize: 18, color: '#8592AA', fontFamily: 'monospace' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 18, fontSize: 18, color: '#8A8276', fontFamily: 'monospace' }}>
           <span>potbot.fun/portfolios/garden</span>
           <span>Data provided by CoinGecko</span>
         </div>

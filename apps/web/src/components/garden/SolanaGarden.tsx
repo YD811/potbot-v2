@@ -16,7 +16,7 @@ import { GardenOverview, GardenSections } from './Overview'
 import { SeasonChip, SeasonHero, SeasonLegend, seasonBed, vsSolanaText } from './Climate'
 
 const CONDITION_COPY: Record<Condition, { label: string; dot: string; rule: string }> = {
-  rising: { label: 'Blooming', dot: '#1F9D63', rule: `market cap +${RULES.risingAt7d * 100}% or more in 7 days` },
+  rising: { label: 'Blooming', dot: '#5E8F3A', rule: `market cap +${RULES.risingAt7d * 100}% or more in 7 days` },
   healthy: { label: 'Healthy', dot: '#9A8F7E', rule: 'anything in between' },
   frozen: { label: 'Frozen', dot: '#4C8FC4', rule: `market cap moved less than ±${RULES.frozenBand14d * 100}% in 14 days: it stopped growing` },
   wilting: { label: 'Wilting', dot: '#D2603A', rule: `market cap ${RULES.wiltingAt7d * 100}% or worse in 7 days` },
@@ -154,7 +154,7 @@ function TokenRow({ token: t, weight, openUp, scale }: { token: GardenToken; wei
         <span className="flex items-center gap-2">
           <span className="relative hidden h-2.5 flex-1 rounded-full bg-pot-border/50 sm:block" aria-hidden>
             <span className="absolute inset-y-0 left-1/2 w-px bg-pot-muted/50" />
-            {effect !== null ? <span className="absolute inset-y-0 rounded-full" style={{ backgroundColor: effect >= 0 ? '#1F9D63' : '#D2603A', width: `${(Math.abs(effect) / scale) * 50}%`, ...(effect >= 0 ? { left: '50%' } : { right: '50%' }) }} /> : null}
+            {effect !== null ? <span className="absolute inset-y-0 rounded-full" style={{ backgroundColor: effect >= 0 ? '#5E8F3A' : '#D2603A', width: `${(Math.abs(effect) / scale) * 50}%`, ...(effect >= 0 ? { left: '50%' } : { right: '50%' }) }} /> : null}
           </span>
           <span className="w-14 text-right tabular-nums">{effect === null ? 'n/a' : Math.abs(effect) < 0.0005 ? '0.0%' : signed(effect)}</span>
         </span>

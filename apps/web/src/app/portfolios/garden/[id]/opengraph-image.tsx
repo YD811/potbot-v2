@@ -13,10 +13,10 @@ export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
 const CONDITION: Record<GardenPot['condition'], { label: string; color: string; line: string }> = {
-  rising: { label: 'Rising fast', color: '#6EE7A8', line: 'Money is flowing in.' },
+  rising: { label: 'Rising fast', color: '#9CCB6E', line: 'Money is flowing in.' },
   healthy: { label: 'Healthy', color: '#C9C0B0', line: 'Moving, but not dramatically.' },
   frozen: { label: 'Frozen', color: '#8DB8E8', line: 'It grew to this size and stopped.' },
-  wilting: { label: 'Wilting', color: '#8EA2FF', line: 'Money is leaving.' },
+  wilting: { label: 'Wilting', color: '#E07A4F', line: 'Money is leaving.' },
 }
 
 const pct = (v: number | null) => (v === null ? 'n/a' : `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`)
@@ -42,24 +42,24 @@ export default async function OgImage({ params }: { params: Promise<{ id: string
 
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', background: '#0C1220', fontFamily: 'Georgia, serif' }}>
+      <div style={{ width: '100%', height: '100%', display: 'flex', background: '#14120F', fontFamily: 'Georgia, serif' }}>
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 0 0 72px', width: 760 }}>
-          <span style={{ fontSize: 20, letterSpacing: 4, color: '#8EA2FF', fontFamily: 'monospace' }}>SOLANA GARDEN</span>
-          <span style={{ marginTop: 14, fontSize: 64, fontWeight: 600, color: '#EAF0FA', letterSpacing: -1 }}>{`${name} on Solana`}</span>
+          <span style={{ fontSize: 20, letterSpacing: 4, color: '#E07A4F', fontFamily: 'monospace' }}>SOLANA GARDEN</span>
+          <span style={{ marginTop: 14, fontSize: 64, fontWeight: 600, color: '#F2ECE0', letterSpacing: -1 }}>{`${name} on Solana`}</span>
           {c ? (
             <div style={{ display: 'flex', flexDirection: 'column', marginTop: 18 }}>
               <span style={{ fontSize: 44, color: c.color }}>{`${c.label}. ${c.line}`}</span>
               <span style={{ marginTop: 22, fontSize: 28, color: '#C9C0B0', fontFamily: 'system-ui, sans-serif' }}>
                 {`${pot!.stageName} · ${usd(pot!.marketCapUsd)} · 7d ${pct(pot!.change7d)} · 14d ${pct(pot!.change14d)}`}
               </span>
-              <span style={{ marginTop: 8, fontSize: 22, color: '#8592AA', fontFamily: 'system-ui, sans-serif' }}>
+              <span style={{ marginTop: 8, fontSize: 22, color: '#8A8276', fontFamily: 'system-ui, sans-serif' }}>
                 {`Top ${pot!.members.length} tokens: ${pot!.members.slice(0, 4).map(m => m.symbol).join(', ')}`}
               </span>
             </div>
           ) : (
-            <span style={{ marginTop: 18, fontSize: 32, color: '#8592AA' }}>Not enough data this week.</span>
+            <span style={{ marginTop: 18, fontSize: 32, color: '#8A8276' }}>Not enough data this week.</span>
           )}
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 44, fontSize: 20, color: '#8592AA', fontFamily: 'monospace' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 44, fontSize: 20, color: '#8A8276', fontFamily: 'monospace' }}>
             <span>{`potbot.fun/portfolios/garden/${id}`}</span>
             <span>Data provided by CoinGecko</span>
           </div>

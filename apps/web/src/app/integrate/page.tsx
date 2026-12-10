@@ -104,16 +104,16 @@ export default function IntegratePage() {
         </ul>
       </section>
 
-      <section className="mt-14 rounded-[28px] bg-pot-accent p-8 text-[#0C1220]">
+      <section className="mt-14 rounded-[28px] bg-pot-accent p-8 text-[#1A120C]">
         <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">Talk to us before mainnet</h2>
         <p className="mt-3 max-w-[40em] text-[15px] sm:text-base">
           We are lining up the first wallets and bots for the mainnet launch. A listing takes a day; a deposit route takes a week with
           our help. DM @PotBot_sol on X.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <a href="https://x.com/PotBot_sol" target="_blank" rel="noopener noreferrer" className="inline-block rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:bg-[#0C1220]/10">DM on X</a>
-          <a href="mailto:hello@potbot.fun?subject=PotBot%20integration" className="ml-3 inline-block rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:bg-[#0C1220]/10">hello@potbot.fun</a>
-          <a href="https://github.com/YD811/potbot-v2" target="_blank" rel="noopener noreferrer" className="inline-block rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:bg-[#0C1220]/10">SDK on GitHub</a>
+          <a href="https://x.com/PotBot_sol" target="_blank" rel="noopener noreferrer" className="inline-block rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:bg-[#1A120C]/10">DM on X</a>
+          <a href="mailto:hello@potbot.fun?subject=PotBot%20integration" className="ml-3 inline-block rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:bg-[#1A120C]/10">hello@potbot.fun</a>
+          <a href="https://github.com/YD811/potbot-v2" target="_blank" rel="noopener noreferrer" className="inline-block rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:bg-[#1A120C]/10">SDK on GitHub</a>
         </div>
       </section>
     </div>

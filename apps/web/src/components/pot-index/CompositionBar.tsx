@@ -5,7 +5,7 @@ import { ata } from '@/lib/pot-index/client'
 import type { PotView } from '@/lib/pot-index/client'
 import { TokenHover } from './TokenHover'
 
-const COLORS = ['#8EA2FF', '#6EE7A8', '#7DD3FC', '#E9A8F5', '#C4B5FD']
+const COLORS = ['#E07A4F', '#E9C46A', '#9CCB6E', '#7FA7C9', '#B08BC9']
 
 export function legColor(i: number) {
   return COLORS[i % COLORS.length]

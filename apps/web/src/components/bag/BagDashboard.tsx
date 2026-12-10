@@ -22,7 +22,7 @@ interface Me {
 }
 
 const LEG_NAME: Record<string, string> = { btc: 'Bitcoin', ant: 'Anthropic', gold: 'Gold' }
-const LEG_COLOR: Record<string, string> = { btc: '#F7931A', ant: '#8EA2FF', gold: '#7DD3FC' }
+const LEG_COLOR: Record<string, string> = { btc: '#F7931A', ant: '#E07A4F', gold: '#E9C46A' }
 
 interface Holdings {
   positions: { leg: string; symbol: string; balance: number; valueUsd: number }[]
