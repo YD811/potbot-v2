@@ -79,11 +79,18 @@ export default function AutopilotPage() {
   const owner = pubkey?.toBase58() ?? null
 
   // PotBot's own POTfolios only: test Pots made while building stay out of the picker.
-  const live = useMemo(() => (pots.data ?? []).filter((p) => p.finalized && !p.paused && isCuratedPot(p)), [pots.data])
+  // ?pot=<index mint> (from the Dashboard's "Auto-water") preselects that POTfolio, even one the wallet built itself.
+  const [wanted, setWanted] = useState<string | null>(null)
+  useEffect(() => {
+    setWanted(new URLSearchParams(window.location.search).get('pot'))
+  }, [])
+  const live = useMemo(() => (pots.data ?? []).filter((p) => p.finalized && !p.paused && (isCuratedPot(p) || p.indexMint.toBase58() === wanted)), [pots.data, wanted])
   const [potMint, setPotMint] = useState<string>('')
   useEffect(() => {
-    if (!potMint && live.length) setPotMint(POT_INDEX_SETTINGS.flagship && live.some((p) => p.indexMint.toBase58() === POT_INDEX_SETTINGS.flagship) ? POT_INDEX_SETTINGS.flagship : live[0].indexMint.toBase58())
-  }, [live, potMint])
+    if (potMint || !live.length) return
+    const pick = [wanted, POT_INDEX_SETTINGS.flagship].find((m) => m && live.some((p) => p.indexMint.toBase58() === m))
+    setPotMint(pick ?? live[0].indexMint.toBase58())
+  }, [live, potMint, wanted])
   const pot = live.find((p) => p.indexMint.toBase58() === potMint)
 
   const [text, setText] = useState(EXAMPLES[0])
