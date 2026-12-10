@@ -7,7 +7,7 @@ import { PotCard } from '@/components/pot-index/PotCard'
 import { PotCardSkeletonGrid } from '@/components/pot-index/PotCardSkeleton'
 import { HowAPotWorks } from '@/components/pot-index/HowAPotWorks'
 import { Reveal } from './Reveal'
-import { TryNowCard } from './TryNowCard'
+import { FlagshipHeroCard } from './FlagshipHeroCard'
 import { BagCard, useBagRecipes } from '@/components/bag/BagCard'
 import { PotAnimation } from './PotAnimation'
 
@@ -64,7 +64,7 @@ export function LandingV3() {
           </div>
         </div>
         <div className="pt-10 lg:pt-0">
-          <TryNowCard />
+          <FlagshipHeroCard />
         </div>
       </section>
 

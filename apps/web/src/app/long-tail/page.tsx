@@ -76,11 +76,12 @@ export default async function LongTailPage() {
   const live = garden?.pots.filter(p => p.status === 'ok') ?? []
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <p className="text-xs uppercase tracking-[0.2em] text-pot-accent">CoinGecko × Superteam · Long Tail · Analytics, Data &amp; Media</p>
+      <p className="text-xs uppercase tracking-[0.2em] text-pot-accent">CoinGecko × Superteam · Long Tail · everything we built since Dec 1</p>
       <h1 className="mt-3 text-4xl font-semibold leading-tight text-pot-ink sm:text-5xl">PotBot: one index token for a basket of tokenized assets on Solana</h1>
       <p className="mt-4 max-w-3xl text-lg text-pot-muted">
         A PotBot basket (a POTfolio) holds several Solana tokens and mints one token for the whole basket. You buy one token, you hold the basket.
-        For the Long Tail hackathon we built the parts that make this work for small, long-tail tokens, all on CoinGecko data.
+        For the Long Tail hackathon we built the parts that make this work for small, long-tail tokens, all on CoinGecko data: a way to read the market (Solana Garden),
+        a price feed the program can trust (CoinGecko PriceFeed), an agent that buys on your own rule (Pot Autopilot) and a habit app (Pocket Garden).
       </p>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
@@ -102,6 +103,8 @@ export default async function LongTailPage() {
       <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
         <a href="#garden" className="text-pot-accent underline">How the Garden works</a>
         <a href="#oracle" className="text-pot-accent underline">How the oracle works</a>
+        <a href="#autopilot" className="text-pot-accent underline">How Autopilot works</a>
+        <a href="#pocket-garden" className="text-pot-accent underline">How Pocket Garden works</a>
         <a href="#next" className="text-pot-accent underline">What&apos;s next</a>
         <a href="https://github.com/YD811/potbot-v2/tree/main/docs/long-tail" target="_blank" rel="noreferrer" className="text-pot-accent underline">Docs on GitHub</a>
       </div>
@@ -240,6 +243,9 @@ export default async function LongTailPage() {
           <li>CoinGecko PriceFeed oracle: an on-chain price account per token, written from CoinGecko, and seven narrative POTfolios on devnet that use it.</li>
           <li>Portfolio Lab (<Link href="/lab" className="underline">/lab</Link>): onchain token checks and basket sizing on CoinGecko onchain data.</li>
           <li>Pot analytics (<Link href="/portfolios/Pot6gaQTW8NeMckGDWg4MRGvMaq5QNYimj1xRwQKVka#analytics" className="underline">example</Link>): each POTfolio&apos;s legs priced on CoinGecko market data, with weights, recent moves and price history.</li>
+          <li>Hybrid POTfolios on devnet (HAI, HBTC, HRAILS, HALL): tokenized stocks and tokens in one index token, priced by the same oracle.</li>
+          <li>Pot Autopilot + Copilot (<Link href="/autopilot" className="underline">/autopilot</Link>) and Pocket Garden (<Link href="/grow" className="underline">/grow</Link>), see below.</li>
+          <li>A devnet keeper that buys the basket a few minutes after every deposit.</li>
           <li>This page, the API at <span className="font-mono text-xs">/api/garden</span> and the tests behind both.</li>
         </ul>
         <p className="mt-3">Already existed before December: PotBot&apos;s Solana program, POTfolios and BAG. The old Garden mode of potbot.fun is a separate, earlier feature; Solana Garden reuses only its visual style. What changed in the POTfolio program itself, v1.2 next to v2: <Link href="/changelog" className="underline">/changelog</Link>.</p>
@@ -259,6 +265,27 @@ export default async function LongTailPage() {
         <p className="mt-3 text-sm">
           Try it: open a <Link href="/portfolios/garden" className="underline">Garden Pot</Link>, follow &quot;Hold this narrative as one token (devnet)&quot; and deposit test USDC.
         </p>
+      </Section>
+
+      <Section id="autopilot" title="Pot Autopilot: your rule, run by an agent">
+        <p>You decide what to buy and when. The agent only does what the rule says, with money you allowed it to use, and writes down why.</p>
+        <ol className="mt-3 list-decimal space-y-2 pl-5">
+          <li><span className="text-pot-ink">Write a rule in plain words:</span> &quot;25 USDC into All-Weather every Monday, at most 100 a month, skip if it rose more than 20% in 7 days.&quot; The AI turns it into a strict rule and shows it back to you before anything happens.</li>
+          <li><span className="text-pot-ink">Approve a limit:</span> one signature gives the agent wallet a USDC spending limit (an SPL delegate). It can never spend more, and Revoke takes it away in one click.</li>
+          <li><span className="text-pot-ink">The agent runs on schedule:</span> every 5 minutes a job checks which rules are due, reads CoinGecko, and either buys (one transaction: your USDC into the POTfolio, the index token to your wallet, a memo with the rule) or skips with the reason.</li>
+          <li><span className="text-pot-ink">Ask Copilot why:</span> it answers from the run log and CoinGecko data. It does not give financial advice and says so.</li>
+        </ol>
+        <p className="mt-3 text-sm">Open: <Link href="/autopilot" className="underline">/autopilot</Link> · Docs: <a href="https://github.com/YD811/potbot-v2/tree/main/docs/autopilot" target="_blank" rel="noreferrer" className="underline">docs/autopilot</a></p>
+      </Section>
+
+      <Section id="pocket-garden" title="Pocket Garden: an investing habit that grows">
+        <ul className="list-disc space-y-2 pl-5">
+          <li><span className="text-pot-ink">Plant:</span> pick a POTfolio as your seed.</li>
+          <li><span className="text-pot-ink">Water:</span> each watering is a small USDC buy into that basket on Solana. One a day counts.</li>
+          <li><span className="text-pot-ink">Grow:</span> the plant grows with the days you showed up (Planted, Rooted, Leafy, Budding, Flowering, Evergreen), never with the amount. Missed days cost nothing.</li>
+          <li><span className="text-pot-ink">Harvest:</span> a normal exit to USDC. The plant&apos;s history is read from your on-chain deposits.</li>
+        </ul>
+        <p className="mt-3 text-sm">Open: <Link href="/grow" className="underline">/grow</Link> · Docs: <a href="https://github.com/YD811/potbot-v2/tree/main/docs/pocket-garden" target="_blank" rel="noreferrer" className="underline">docs/pocket-garden</a></p>
       </Section>
 
       <Section id="next" title="What&apos;s next">
