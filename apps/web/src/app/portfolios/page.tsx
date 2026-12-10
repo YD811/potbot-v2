@@ -8,6 +8,7 @@ import { PotCardSkeletonGrid } from '@/components/pot-index/PotCardSkeleton'
 import { ProtocolStats } from '@/components/pot-index/ProtocolStats'
 import { MyPositions } from '@/components/pot-index/MyPositions'
 import { potAssetType, isPersonalPot, matchesAssetFilter } from '@/lib/pot-index/garden'
+import { isCuratedPot } from '@/lib/pot-index/registry'
 import type { PotView } from '@/lib/pot-index/client'
 import { PageHeader } from '@/components/PageHeader'
 import { PortfolioTabs } from '@/components/pot-index/PortfolioTabs'
@@ -39,13 +40,17 @@ export default function PortfoliosPage() {
   const prices = useAssetPrices()
   const [type, setType] = useState<string>('all')
   const [sort, setSort] = useState<'tvl' | 'holders' | 'newest' | 'perf'>('tvl')
+  // PotBot's own POTfolios by default; anyone else's (and test Pots) one click away.
+  const [community, setCommunity] = useState(false)
+  const publicPots = useMemo(() => (pots.data ?? []).filter((p) => !isPersonalPot(p)), [pots.data])
+  const communityCount = publicPots.filter((p) => !isCuratedPot(p)).length
   const stats = useAllPotStats(pots.data)
   const bags = useBagRecipes()
   // A BAG holds bitcoin, a tokenized stock and gold: a mixed basket, so it is listed under Stocks too.
   const bagRows = matchesAssetFilter('mixed', type) ? bags.data?.rows ?? [] : []
   const shown = useMemo(() => {
     // Personal Pots (Pocket Garden) stay out of the public list; they open by address.
-    const list = (pots.data ?? []).filter((p) => !isPersonalPot(p) && matchesAssetFilter(potAssetType(p), type))
+    const list = publicPots.filter((p) => isCuratedPot(p) !== community && matchesAssetFilter(potAssetType(p), type))
     const st = stats.data ?? {}
     const g = (p: PotView) => st[p.address.toBase58()]
     // Stable order: coarse buckets so cent-level price moves do not swap rows, then creation time, then address.
@@ -56,7 +61,7 @@ export default function PortfoliosPage() {
       if (sort === 'perf') return Math.round(((g(b)?.perf ?? -1) - (g(a)?.perf ?? -1)) * 1000) || tie(a, b)
       return Math.round((g(b)?.navUsd ?? 0) - (g(a)?.navUsd ?? 0)) || tie(a, b)
     })
-  }, [pots.data, type, sort, stats.data])
+  }, [publicPots, community, type, sort, stats.data])
 
   useEffect(() => {
     document.title = 'POTfolios · PotBot'
@@ -78,7 +83,7 @@ export default function PortfoliosPage() {
 
       {pots.data && pots.data.length > 0 && <MyPositions pots={pots.data} stats={stats.data} />}
       {/* Height held while the list loads, so nothing below jumps. */}
-      <div className="min-h-[72px]">{pots.data && pots.data.length > 0 && <ProtocolStats pots={pots.data} />}</div>
+      <div className="min-h-[72px]">{pots.data && pots.data.length > 0 && <ProtocolStats pots={publicPots.filter(isCuratedPot)} />}</div>
       {(pots.isLoading || (pots.data && pots.data.length > 0)) && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Asset type">
@@ -87,6 +92,11 @@ export default function PortfoliosPage() {
                 {c.label}
               </button>
             ))}
+            {communityCount > 0 && (
+              <button type="button" onClick={() => setCommunity((v) => !v)} aria-pressed={community} className={`${CHIP} ${community ? CHIP_ACTIVE : CHIP_IDLE}`} title="POTfolios made by other people, including test Pots">
+                Community ({communityCount})
+              </button>
+            )}
           </div>
           <div className="flex items-center gap-2 text-sm text-pot-muted" role="group" aria-label="Sort">
             <span>Sort</span>
@@ -121,7 +131,7 @@ export default function PortfoliosPage() {
             <span className="mt-1 block text-sm text-pot-muted">Pick the assets, set the weights, get one token for the whole basket.</span>
           </span>
         </Link>
-        {bagRows.map((b) => <BagCard key={`bag-${b.slug}`} bag={b} />)}
+        {!community && bagRows.map((b) => <BagCard key={`bag-${b.slug}`} bag={b} />)}
         {pots.isLoading && <PotCardSkeletonGrid count={6} />}
         {shown.map((p) => <PotCard key={p.address.toBase58()} pot={p} prices={prices.data ?? {}} list={stats.data?.[p.address.toBase58()]} />)}
       </div>

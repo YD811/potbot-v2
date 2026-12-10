@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { SHOW_AUTOPILOT, SHOW_POCKET_GARDEN } from '@/lib/features'
 import Link from 'next/link'
 import { ATTRIBUTION, GARDEN_DISCLAIMER, POTS, RULES, SEASON_RULES, STAGES, type Condition } from '@/lib/garden/config'
 import { POT_INDEX_SETTINGS } from '@/lib/pot-index/registry'
@@ -37,9 +38,6 @@ const CALLS: { endpoint: string; drives: string }[] = [
 
 type Demo = { id: string; title: string; what: string; href: string; cta: string }
 
-/** Autopilot and Pocket Garden are shown only when their flag is on. Off: no card, no link (the routes still open by URL). */
-const SHOW_AUTOPILOT = process.env.NEXT_PUBLIC_LT_SHOW_AUTOPILOT === 'true'
-const SHOW_POCKET_GARDEN = process.env.NEXT_PUBLIC_LT_SHOW_POCKET_GARDEN === 'true'
 
 function demos(): Demo[] {
   const oraclePot = POT_INDEX_SETTINGS.gardenPots.ai ?? POT_INDEX_SETTINGS.flagship

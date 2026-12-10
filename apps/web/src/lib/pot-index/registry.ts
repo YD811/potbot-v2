@@ -47,3 +47,18 @@ export function explorerAddress(addr: string): string {
 export function explorerTx(sig: string): string {
   return `https://explorer.solana.com/tx/${sig}${POT_INDEX_SETTINGS.explorerCluster}`
 }
+
+/**
+ * Index mints PotBot itself set up on this cluster: the flagship, showcase, Solana Garden and
+ * Hybrid POTfolios. Public lists show these by default; anyone else's POTfolio (including test
+ * Pots made while building) is one click away under "Community" and always open by its address.
+ */
+export const CURATED_POT_MINTS: ReadonlySet<string> = new Set(
+  [POT_INDEX_SETTINGS.flagship, ...Object.values(POT_INDEX_SETTINGS.showcasePots), ...Object.values(POT_INDEX_SETTINGS.gardenPots), ...Object.values(POT_INDEX_SETTINGS.hybridPots)].filter(
+    (m): m is string => !!m,
+  ),
+)
+
+export function isCuratedPot(p: { indexMint: { toBase58(): string } }): boolean {
+  return CURATED_POT_MINTS.has(p.indexMint.toBase58())
+}

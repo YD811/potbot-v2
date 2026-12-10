@@ -26,7 +26,7 @@ It does not reuse the Season 1 pot pet (`lib/tamagotchi`, activity points for gr
 |---|---|
 | **Seed** | A POTfolio basket (on-chain index pot). Your plant is your own position in it. Planting is free. |
 | **Water** | A USDC deposit into the basket. One watering per UTC day counts; a second one is refused. You set the can size (1–100 USDC) and your own weekly limit (rolling 7 days, up to 500 USDC). |
-| **Grow** | Stage by days watered: Seedling 1, Sprout 3, Bud 7, Bloom 14, Full Bloom 30, Tree 60. Amount never matters. |
+| **Grow** | Stage by days watered: Planted 1, Rooted 3, Leafy 7, Budding 14, Flowering 30, Evergreen 60 (its own scale: Solana Garden stages measure market cap, these measure your habit). Amount never matters. |
 | **Condition** | Thriving when the basket is worth ≥15% above what you put in, Wilting when ≥10% below ("this is the market, not your care"), Resting (frost) after two missed watering windows, otherwise Healthy. |
 | **Missing days** | Costs nothing. Plants never die and never shrink. The next watering wakes a resting plant. |
 | **Harvest** | Exit 25%, 50% or everything to USDC at today's prices, any time. The plant stays in your garden. |
