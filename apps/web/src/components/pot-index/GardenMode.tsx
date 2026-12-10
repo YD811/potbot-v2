@@ -62,7 +62,7 @@ export function GardenMode({ series: fixed }: { series?: PlantSeries }) {
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 -z-10"
-        style={{ background: 'radial-gradient(ellipse 60% 50% at 50% 45%, rgba(110, 231, 168,0.07), transparent 60%)' }}
+        style={{ background: 'radial-gradient(ellipse 60% 50% at 50% 45%, rgba(156,203,110,0.07), transparent 60%)' }}
       />
       <div className="mx-auto max-w-6xl">
         <div className="mb-12 text-center">
@@ -99,7 +99,7 @@ export function GardenMode({ series: fixed }: { series?: PlantSeries }) {
               <div
                 aria-hidden
                 className="absolute inset-x-6 bottom-2 h-10 rounded-full blur-2xl transition-opacity duration-500"
-                style={{ background: 'rgba(110, 231, 168,0.35)', opacity: pulse ? 1 : 0.35 }}
+                style={{ background: 'rgba(156,203,110,0.35)', opacity: pulse ? 1 : 0.35 }}
               />
               {STAGES.map((s) => (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -146,8 +146,8 @@ export function GardenMode({ series: fixed }: { series?: PlantSeries }) {
                   <div
                     className="flex h-20 w-20 items-end justify-center rounded-2xl transition-all duration-500 sm:h-24 sm:w-24"
                     style={{
-                      background: `rgba(110, 231, 168,${active ? 0.12 : 0.04})`,
-                      border: `1px solid rgba(110, 231, 168,${active ? 0.7 : 0.18})`,
+                      background: `rgba(156,203,110,${active ? 0.12 : 0.04})`,
+                      border: `1px solid rgba(156,203,110,${active ? 0.7 : 0.18})`,
                       boxShadow: 'none',
                       transform: active ? 'translateY(-4px)' : 'none',
                     }}

@@ -26,7 +26,7 @@ const ICON: Record<string, { g: string; cls: string }> = {
   exit: { g: '−', cls: 'bg-pot-accent/15 text-pot-accent' },
   rebalance: { g: '⇄', cls: 'border border-pot-border text-pot-muted' },
   allocation: { g: '↓', cls: 'border border-pot-border text-pot-muted' },
-  created: { g: '✦', cls: 'bg-pot-accent text-[#0C1220]' },
+  created: { g: '✦', cls: 'bg-pot-accent text-[#1A120C]' },
 }
 
 export function ActivityFeed({ pot }: { pot: PotView }) {

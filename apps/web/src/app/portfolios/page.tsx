@@ -136,7 +136,7 @@ export default function PortfoliosPage() {
         {shown.map((p) => <PotCard key={p.address.toBase58()} pot={p} prices={prices.data ?? {}} list={stats.data?.[p.address.toBase58()]} />)}
       </div>
 
-      <section className="mt-14 rounded-[28px] bg-pot-accent p-8 text-[#0C1220]">
+      <section className="mt-14 rounded-[28px] bg-pot-accent p-8 text-[#1A120C]">
         <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">Have a thesis? Turn it into a token.</h2>
         <p className="mt-3 max-w-[40em] text-[15px] sm:text-base">
           Pick the assets, set the weights, share the link. You earn on every deposit and never hold anyone&apos;s money.

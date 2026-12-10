@@ -49,7 +49,7 @@ export function Sparkline({ points, className = '' }: { points: number[]; classN
   const up = points[points.length - 1] >= points[0]
   return (
     <svg viewBox="0 0 100 30" preserveAspectRatio="none" className={`h-8 w-full ${className}`} aria-hidden>
-      <path d={d} fill="none" stroke={up ? '#6EE7A8' : '#8EA2FF'} strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
+      <path d={d} fill="none" stroke={up ? '#9CCB6E' : '#E07A4F'} strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
     </svg>
   )
 }

@@ -41,7 +41,7 @@ export function PrivyClientProvider({ children }: { children: ReactNode }) {
         loginMethods: ['email', 'google', 'twitter', 'linkedin', 'wallet'],
         appearance: {
           theme: 'light',
-          accentColor: '#8EA2FF',
+          accentColor: '#E07A4F',
           logo: 'https://potbot.fun/icon-512.png',
           // Hide Ethereum UI in the login modal — we only operate on Solana.
           walletChainType: 'solana-only',

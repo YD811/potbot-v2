@@ -112,11 +112,11 @@ export function LandingV3() {
 
       {/* Creators / Holders */}
       <section className="grid gap-4 pb-20 lg:grid-cols-2">
-        <Reveal className="rounded-[28px] bg-pot-accent p-8 text-[#0C1220] sm:p-10">
+        <Reveal className="rounded-[28px] bg-pot-accent p-8 text-[#1A120C] sm:p-10">
           <p className="font-mono text-xs uppercase tracking-[0.14em] opacity-80">For creators</p>
           <h3 className="mt-3 font-display text-3xl font-semibold leading-tight">Turn your thesis into a token.</h3>
           <p className="mt-3 max-w-[30em] text-base opacity-90">Pick the assets, set the weights, share the link. Earn on every deposit. You never hold anyone&apos;s money.</p>
-          <Link href="/portfolios/new" className="mt-6 inline-flex rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:bg-[#0C1220]/10">Build a POTfolio</Link>
+          <Link href="/portfolios/new" className="mt-6 inline-flex rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:bg-[#1A120C]/10">Build a POTfolio</Link>
         </Reveal>
         <Reveal delay={80} className="rounded-[28px] p-8 sm:p-10" style={{ background: 'var(--pot-ink)', color: 'var(--pot-bg)' }}>
           <p className="font-mono text-xs uppercase tracking-[0.14em] opacity-70">For holders</p>

@@ -13,16 +13,16 @@ export default async function OgImage() {
   const [plant, wordmark] = await Promise.all([load('public/garden/pink-4.png'), load('public/brand/wordmark-cream.png')])
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', background: '#0C1220', fontFamily: 'Georgia, serif', position: 'relative' }}>
-        <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 78% 55%, rgba(142, 162, 255,0.14) 0%, transparent 55%)' }} />
+      <div style={{ width: '100%', height: '100%', display: 'flex', background: '#14120F', fontFamily: 'Georgia, serif', position: 'relative' }}>
+        <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 78% 55%, rgba(224,122,79,0.14) 0%, transparent 55%)' }} />
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '0 0 0 80px', width: 720 }}>
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            {wordmark ? <img src={wordmark} alt="" width={143} height={36} /> : <span style={{ fontSize: 30, fontWeight: 600, color: '#EAF0FA' }}>PotBot</span>}
+            {wordmark ? <img src={wordmark} alt="" width={143} height={36} /> : <span style={{ fontSize: 30, fontWeight: 600, color: '#F2ECE0' }}>PotBot</span>}
             <span style={{ marginLeft: 16, color: '#C9C0B0', fontFamily: 'monospace', fontSize: 22 }}>POTfolio</span>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', marginTop: 28, fontSize: 74, fontWeight: 600, lineHeight: 1.02, color: '#EAF0FA', letterSpacing: -2 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', marginTop: 28, fontSize: 74, fontWeight: 600, lineHeight: 1.02, color: '#F2ECE0', letterSpacing: -2 }}>
             <span>Your portfolio.</span>
-            <span style={{ color: '#8EA2FF', fontStyle: 'italic' }}>One token.</span>
+            <span style={{ color: '#E07A4F', fontStyle: 'italic' }}>One token.</span>
           </div>
           <div style={{ display: 'flex', marginTop: 30, fontSize: 26, color: '#C9C0B0', fontFamily: 'system-ui, sans-serif' }}>Any basket of tokenized assets. One token.</div>
           <div style={{ display: 'flex', marginTop: 40, fontSize: 22, color: '#C9C0B0', fontFamily: 'monospace' }}>potbot.fun</div>

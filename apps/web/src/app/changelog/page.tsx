@@ -53,7 +53,7 @@ export default function ChangelogPage() {
           What the program could do at Colosseum in October, and what it does now. Same codebase, new address.
         </p>
         <div className="v3-rise mt-6 flex flex-wrap gap-3 text-sm" style={{ animationDelay: '260ms' }}>
-          <a href={V2} target="_blank" rel="noopener noreferrer" className="rounded-full bg-pot-accent px-4 py-2 font-semibold text-[#0C1220]">v2 on Explorer</a>
+          <a href={V2} target="_blank" rel="noopener noreferrer" className="rounded-full bg-pot-accent px-4 py-2 font-semibold text-[#1A120C]">v2 on Explorer</a>
           <a href={V2_TX} target="_blank" rel="noopener noreferrer" className="rounded-full border border-pot-border px-4 py-2 text-white hover:border-pot-muted/60">v2 deploy transaction</a>
           <a href={V1} target="_blank" rel="noopener noreferrer" className="rounded-full border border-pot-border px-4 py-2 text-white hover:border-pot-muted/60">v1.2 on Explorer</a>
         </div>
