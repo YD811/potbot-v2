@@ -27,9 +27,19 @@ import { DevnetFaucet } from '@/components/pot-index/DevnetFaucet'
 import { NavChart } from '@/components/pot-index/NavChart'
 import { PotAnalytics } from '@/components/pot-analytics/PotAnalytics'
 import { PositionCard } from '@/components/pot-index/PositionCard'
+import { PotDonut } from '@/components/pot-index/PotDonut'
 import { PlantBadge } from '@/components/pot-index/PlantBadge'
 import { STAGES, stageForUsd } from '@/lib/pot-index/garden'
 import { ConnectButton } from '@/components/ConnectButton'
+
+type PotView_ = 'overview' | 'assets' | 'analytics' | 'activity' | 'how'
+const VIEWS: Array<{ id: PotView_; label: string }> = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'assets', label: 'Assets' },
+  { id: 'analytics', label: 'Analytics' },
+  { id: 'activity', label: 'Activity' },
+  { id: 'how', label: 'How it works' },
+]
 
 function safePubkey(s: string | null): PublicKey | null {
   try {
@@ -93,6 +103,34 @@ export function PotfolioView({ mint, embed = false }: { mint: string; embed?: bo
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string; sig?: string } | null>(null)
   const [copied, setCopied] = useState(false)
+  // Mini-tabs instead of one long page. The hash keeps the tab on reload and in shared links.
+  const [view, setViewState] = useState<PotView_>('overview')
+  useEffect(() => {
+    const h = window.location.hash.replace('#', '') as PotView_
+    if (VIEWS.some((v) => v.id === h)) setViewState(h)
+  }, [])
+  const setView = (v: PotView_) => {
+    setViewState(v)
+    try { history.replaceState(null, '', `#${v}`) } catch {}
+  }
+  const potTabs = (
+    <nav aria-label="POTfolio sections" className="sticky top-16 z-20 -mx-1 overflow-x-auto rounded-2xl border border-pot-border bg-pot-dark/90 p-1 backdrop-blur">
+      <ul className="flex min-w-max gap-1">
+        {VIEWS.map((v) => (
+          <li key={v.id}>
+            <button
+              type="button"
+              aria-current={view === v.id ? 'page' : undefined}
+              onClick={() => setView(v.id)}
+              className={`whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition ${view === v.id ? 'bg-pot-card text-white shadow-sm ring-1 ring-pot-border' : 'text-pot-muted hover:text-white'}`}
+            >
+              {v.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
 
   useEffect(() => {
     if (pot.data && !embed) document.title = `${pot.data.name} ($${pot.data.symbol}) · PotBot`
@@ -206,8 +244,46 @@ export function PotfolioView({ mint, embed = false }: { mint: string; embed?: bo
                     <span>Amount, USDC</span>
                     <span className="tabular-nums">Balance {myUsdc.data?.toLocaleString(undefined, { maximumFractionDigits: 2 }) ?? '—'}</span>
                   </span>
-                  <input className="input font-mono text-xl tabular-nums" type="number" min={MIN_DEPOSIT_USDC} value={amount} onChange={(e) => setAmount(e.target.value)} />
+                  <input className="input font-mono text-xl tabular-nums" type="number" inputMode="decimal" min={MIN_DEPOSIT_USDC} value={amount} onChange={(e) => setAmount(e.target.value)} />
                 </label>
+                {(() => {
+                  // Slider and quick picks: a share of the wallet's USDC, or fixed amounts before a wallet is connected.
+                  const bal = myUsdc.data ?? 0
+                  const hasBal = connected && bal > 0
+                  const max = hasBal ? bal : 1000
+                  const pct = max > 0 ? Math.min(100, Math.max(0, (amountNum / max) * 100)) : 0
+                  const setFromPct = (q: number) => setAmount(String(Math.floor((max * q) / 100 * 100) / 100))
+                  return (
+                    <div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        step={1}
+                        value={Math.round(pct)}
+                        onChange={(e) => setFromPct(Number(e.target.value))}
+                        className="pot-range w-full"
+                        style={{ ['--pct' as string]: `${pct}%` }}
+                        aria-label={hasBal ? 'Share of your USDC' : 'Amount in USDC'}
+                      />
+                      <div className="mt-2 grid grid-cols-4 gap-2">
+                        {(hasBal ? [10, 25, 50, 100] : [10, 50, 100, 500]).map((q) => {
+                          const active = hasBal ? Math.abs(pct - q) < 0.5 : amountNum === q
+                          return (
+                            <button
+                              key={q}
+                              type="button"
+                              onClick={() => (hasBal ? setFromPct(q) : setAmount(String(q)))}
+                              className={`rounded-full border py-1.5 font-mono text-xs tabular-nums transition ${active ? 'border-pot-accent bg-pot-accent/15 text-white' : 'border-pot-border text-pot-muted hover:border-pot-muted hover:text-white'}`}
+                            >
+                              {hasBal ? (q === 100 ? 'MAX' : `${q}%`) : `$${q}`}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )
+                })()}
                 <div>
                   <div className="font-mono text-xs uppercase tracking-[0.14em] text-pot-muted">You receive</div>
                   <div className="mt-1 font-mono text-3xl tabular-nums text-white">
@@ -216,41 +292,6 @@ export function PotfolioView({ mint, embed = false }: { mint: string; embed?: bo
                   <div className="mt-2 flex justify-between font-mono text-xs tabular-nums text-pot-muted"><span>Entry fee {ENTRY_FEE_BPS / 100}%</span><span>{(amountNum * ENTRY_FEE_BPS / 10_000).toFixed(2)} USDC</span></div>
                   {referrer && <div className="flex justify-between font-mono text-xs text-pot-muted"><span>Referred by</span><span>{referrer.toBase58().slice(0, 4)}…{referrer.toBase58().slice(-4)}</span></div>}
                 </div>
-                {exitPreview && exitMode === 'sol' && (() => {
-                  const sold = exitPreview.usdc + exitPreview.legs.filter((l) => l.symbol !== 'SOL').reduce((a, l) => a + l.usd, 0)
-                  const kept = exitPreview.legs.filter((l) => l.symbol === 'SOL').reduce((a, l) => a + l.usd, 0)
-                  const fee = sold * 0.001
-                  const net = kept + sold - fee
-                  return (
-                    <div>
-                      <div className="font-mono text-xs uppercase tracking-[0.14em] text-pot-muted">You receive</div>
-                      <div className="mt-1 font-mono text-3xl tabular-nums text-white">≈ ${net.toFixed(2)} <span className="text-lg text-pot-muted">in SOL</span></div>
-                      <div className="mt-2 flex justify-between font-mono text-xs tabular-nums text-pot-muted"><span>Conversion fee 0.10%</span><span>−${fee.toFixed(2)}</span></div>
-                      <div className="mt-3 flex gap-2 text-xs">
-                        {(['program', 'swap'] as const).map((r) => (
-                          <button
-                            key={r}
-                            type="button"
-                            onClick={() => setSolRoute(r)}
-                            className={`rounded-full border px-3 py-1 transition ${solRoute === r ? 'border-pot-accent text-white' : 'border-pot-border text-pot-muted hover:text-white'}`}
-                          >
-                            {r === 'program' ? 'Minimum in SOL' : 'Via USDC'}
-                          </button>
-                        ))}
-                      </div>
-                      <PnlLine position={position.data} shares={sharesInNum} valueUsd={net} />
-                      <details className="mt-2 text-sm text-pot-muted">
-                        <summary className="cursor-pointer select-none">Details</summary>
-                        <p className="mt-1">
-                          {solRoute === 'program'
-                            ? 'Your share is sold for SOL in the same transaction, and the program checks the SOL you get against the live price. SOL already in the Pot comes to you as is.'
-                            : 'Your share is sold for USDC with the onchain minimum, then the USDC is swapped to SOL in the same transaction. The last swap is protected by its own minimum.'}
-                          {stalePrices ? ' The market is closed and live prices are needed. Choose "The assets" meanwhile.' : ''}
-                        </p>
-                      </details>
-                    </div>
-                  )
-                })()}
                 {!connected ? (
                   <div className="[&>button]:!w-full [&>button]:!justify-center"><ConnectButton /></div>
                 ) : (
@@ -346,6 +387,41 @@ export function PotfolioView({ mint, embed = false }: { mint: string; embed?: bo
                     <PnlLine position={position.data} shares={sharesInNum} valueUsd={exitPreview.usdc + exitPreview.legs.reduce((a, l) => a + l.usd, 0)} />
                   </div>
                 )}
+                {exitPreview && exitMode === 'sol' && (() => {
+                  const sold = exitPreview.usdc + exitPreview.legs.filter((l) => l.symbol !== 'SOL').reduce((a, l) => a + l.usd, 0)
+                  const kept = exitPreview.legs.filter((l) => l.symbol === 'SOL').reduce((a, l) => a + l.usd, 0)
+                  const fee = sold * 0.001
+                  const net = kept + sold - fee
+                  return (
+                    <div>
+                      <div className="font-mono text-xs uppercase tracking-[0.14em] text-pot-muted">You receive</div>
+                      <div className="mt-1 font-mono text-3xl tabular-nums text-white">≈ ${net.toFixed(2)} <span className="text-lg text-pot-muted">in SOL</span></div>
+                      <div className="mt-2 flex justify-between font-mono text-xs tabular-nums text-pot-muted"><span>Conversion fee 0.10%</span><span>−${fee.toFixed(2)}</span></div>
+                      <div className="mt-3 flex gap-2 text-xs">
+                        {(['program', 'swap'] as const).map((r) => (
+                          <button
+                            key={r}
+                            type="button"
+                            onClick={() => setSolRoute(r)}
+                            className={`rounded-full border px-3 py-1 transition ${solRoute === r ? 'border-pot-accent text-white' : 'border-pot-border text-pot-muted hover:text-white'}`}
+                          >
+                            {r === 'program' ? 'Minimum in SOL' : 'Via USDC'}
+                          </button>
+                        ))}
+                      </div>
+                      <PnlLine position={position.data} shares={sharesInNum} valueUsd={net} />
+                      <details className="mt-2 text-sm text-pot-muted">
+                        <summary className="cursor-pointer select-none">Details</summary>
+                        <p className="mt-1">
+                          {solRoute === 'program'
+                            ? 'Your share is sold for SOL in the same transaction, and the program checks the SOL you get against the live price. SOL already in the Pot comes to you as is.'
+                            : 'Your share is sold for USDC with the onchain minimum, then the USDC is swapped to SOL in the same transaction. The last swap is protected by its own minimum.'}
+                          {stalePrices ? ' The market is closed and live prices are needed. Choose "The assets" meanwhile.' : ''}
+                        </p>
+                      </details>
+                    </div>
+                  )
+                })()}
                 {exitPreview && exitMode === 'usdc' && (() => {
                   const sold = exitPreview.legs.reduce((a, l) => a + l.usd, 0)
                   const fee = sold * 0.001
@@ -489,28 +565,42 @@ export function PotfolioView({ mint, embed = false }: { mint: string; embed?: bo
             <Stat label="Entry fee" value={`${ENTRY_FEE_BPS / 100}%`} sub="40% to the creator" />
           </div>
 
-          <NavChart mint={p.indexMint.toBase58()} symbol={p.symbol} entry={position.data && position.data.shares > 0 && position.data.costUsd > 0 ? position.data.costUsd / position.data.shares : null} />
-
-          <CompositionTable pot={p} actualUsd={stats.data?.legsUsd} cashUsd={stats.data ? stats.data.cash / 1e6 : undefined} legAmounts={stats.data?.legs} />
-
-          <PotAnalytics pot={p} stats={stats.data} />
-
-          <details className="group rounded-3xl border border-pot-border bg-pot-card p-6 text-[15px] text-pot-muted">
-            <summary className="flex cursor-pointer list-none select-none items-center justify-between font-display text-xl font-semibold tracking-[-0.02em] text-white">How this POTfolio works<span aria-hidden className="text-2xl font-normal text-pot-muted transition group-open:rotate-45">+</span></summary>
-            <ul className="mt-3 list-disc space-y-1.5 pl-5">
+          {potTabs}
+          <div id="pot-panel" className="space-y-6">
+            {view === 'overview' && (
+              <>
+                <div className="rounded-3xl border border-pot-border bg-pot-card p-6">
+                  <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                    <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-white">What is inside</h2>
+                    <button type="button" onClick={() => setView('assets')} className="text-sm text-pot-accent underline-offset-2 hover:underline">Full table →</button>
+                  </div>
+                  <PotDonut pot={p} actualUsd={stats.data?.legsUsd} cashUsd={stats.data ? stats.data.cash / 1e6 : undefined} />
+                </div>
+                <NavChart mint={p.indexMint.toBase58()} symbol={p.symbol} entry={position.data && position.data.shares > 0 && position.data.costUsd > 0 ? position.data.costUsd / position.data.shares : null} />
+              </>
+            )}
+            {view === 'assets' && (
+              <CompositionTable pot={p} actualUsd={stats.data?.legsUsd} cashUsd={stats.data ? stats.data.cash / 1e6 : undefined} legAmounts={stats.data?.legs} />
+            )}
+            {view === 'analytics' && <PotAnalytics pot={p} stats={stats.data} />}
+            {view === 'activity' && <ActivityFeed pot={p} />}
+            {view === 'how' && (
+              <div className="rounded-3xl border border-pot-border bg-pot-card p-6 text-[15px] text-pot-muted">
+                <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-white">How this POTfolio works</h2>
+                <ul className="mt-3 list-disc space-y-1.5 pl-5">
               <li>Deposit USDC and the POTfolio mints ${p.symbol} at the basket&apos;s value per token. Entry fee {ENTRY_FEE_BPS / 100}%.</li>
               <li>Redeem ${p.symbol} and you receive your share of every asset inside, or USDC. {EXIT_FEE_BPS / 100}% stays for the holders who remain.</li>
               <li>The token is a normal SPL token: hold it, send it, trade it.</li>
               <li>There is no withdraw instruction: only your own redemption moves the assets out.</li>
             </ul>
-            <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs">
+                <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs">
               <a className="text-pot-muted underline-offset-2 transition hover:text-white hover:underline" href={explorerAddress(p.address.toBase58())} target="_blank" rel="noreferrer">POTfolio account</a>
               <a className="text-pot-muted underline-offset-2 transition hover:text-white hover:underline" href={explorerAddress(p.indexMint.toBase58())} target="_blank" rel="noreferrer">Token mint</a>
               <a className="text-pot-muted underline-offset-2 transition hover:text-white hover:underline" href={explorerAddress(POT_INDEX_SETTINGS.programId)} target="_blank" rel="noreferrer">Program</a>
             </p>
-          </details>
-
-          <ActivityFeed pot={p} />
+              </div>
+            )}
+          </div>
         </section>
 
         {trade}
