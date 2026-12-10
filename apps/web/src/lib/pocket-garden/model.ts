@@ -21,12 +21,12 @@ export const DAY_S = 86_400
 
 /** Days with at least one watering needed to reach each stage. Stage 1 = first watering. */
 export const STAGES: { stage: GrowthStage; name: string; days: number }[] = [
-  { stage: 1, name: 'Seedling', days: 1 },
-  { stage: 2, name: 'Sprout', days: 3 },
-  { stage: 3, name: 'Bud', days: 7 },
-  { stage: 4, name: 'Bloom', days: 14 },
-  { stage: 5, name: 'Full Bloom', days: 30 },
-  { stage: 6, name: 'Tree', days: 60 },
+  { stage: 1, name: 'Planted', days: 1 },
+  { stage: 2, name: 'Rooted', days: 3 },
+  { stage: 3, name: 'Leafy', days: 7 },
+  { stage: 4, name: 'Budding', days: 14 },
+  { stage: 5, name: 'Flowering', days: 30 },
+  { stage: 6, name: 'Evergreen', days: 60 },
 ]
 
 /** Market moves on the position, measured against what the holder put in (cost basis). */

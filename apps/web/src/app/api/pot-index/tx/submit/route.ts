@@ -53,10 +53,13 @@ export async function POST(req: Request) {
           const legFeeds = pot.legs.map((l) => l.feedId)
           // CoinGecko mode: each keeper trade writes its prices in its own transaction.
           const accounts = PRICE_ORACLE === 'coingecko' ? priceAccountsFor(op, legFeeds) : await refreshPrices(connection, op, legFeeds)
-          allocated = await allocateAsKeeper(connection, op, pot, accounts)
+          const errs: string[] = []
+          allocated = await allocateAsKeeper(connection, op, pot, accounts, errs)
+          if (errs.length) console.warn('[potfolio submit] allocate after deposit:', errs.join(' | '))
         }
-      } catch {
-        /* keepers finish later */
+      } catch (e) {
+        // The keeper cron (/api/cron/potfolio-keeper) finishes the rest.
+        console.warn('[potfolio submit] allocate after deposit failed:', e instanceof Error ? e.message.slice(0, 400) : String(e))
       }
     }
     return NextResponse.json({ ok: true, sig, allocated })

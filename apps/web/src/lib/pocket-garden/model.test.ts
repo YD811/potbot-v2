@@ -31,9 +31,9 @@ test('growth counts distinct days, not amount', () => {
 })
 
 test('next stage progress', () => {
-  assert.deepEqual(nextStage(0), { name: 'Seedling', daysLeft: 1, progress: 0 })
+  assert.deepEqual(nextStage(0), { name: 'Planted', daysLeft: 1, progress: 0 })
   const n = nextStage(5)!
-  assert.equal(n.name, 'Bud')
+  assert.equal(n.name, 'Leafy')
   assert.equal(n.daysLeft, 2)
   assert.equal(nextStage(60), null)
 })

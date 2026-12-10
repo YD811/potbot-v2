@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 
-const STORAGE_KEY = 'potbot-devnet-preview-v1' // read by the bootstrap script in layout.tsx too
+const STORAGE_KEY = 'potbot-devnet-preview-v2' // read by the bootstrap script in layout.tsx too
 
 /**
  * One dismissible line above the POTfolio pages. It is part of the server HTML, so it never
@@ -16,7 +16,8 @@ export function OnboardingTutorial({ forceShow = false }: { forceShow?: boolean 
   const pathname = usePathname()
   const [dismissed, setDismissed] = useState(false)
 
-  if (dismissed || !(forceShow || pathname?.startsWith('/portfolios'))) return null
+  const onDevnetPage = ['/portfolios', '/autopilot', '/grow'].some((p) => pathname?.startsWith(p))
+  if (dismissed || !(forceShow || onDevnetPage)) return null
 
   const dismiss = () => {
     try { localStorage.setItem(STORAGE_KEY, '1') } catch { /* ignore */ }
@@ -29,6 +30,9 @@ export function OnboardingTutorial({ forceShow = false }: { forceShow?: boolean 
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 text-sm text-pot-muted sm:px-6 lg:px-8">
         <span>
           <span className="font-semibold text-white">Devnet preview.</span> Everything you see runs on Solana devnet with test tokens. Mainnet opens after the external audit.
+        </span>
+        <span>
+          <span className="font-semibold text-white">Switch your wallet to devnet:</span> Phantom: Settings → Developer Settings → Testnet Mode (Solana Devnet). Solflare: Settings → Network → Devnet.
         </span>
         <Link href="/docs" className="underline underline-offset-2 hover:text-white">How it works</Link>
         <Link href="/status" className="underline underline-offset-2 hover:text-white">Status</Link>

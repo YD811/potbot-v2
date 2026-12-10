@@ -412,12 +412,20 @@ export function mmPayInstruction(op: Keypair, wallet: PublicKey, usdcMint: Publi
 const DEADBAND_BPS = 50
 const MARGIN = 0.98
 
-export async function allocateAsKeeper(connection: Connection, op: Keypair, pot: PotView, priceUpdates: PublicKey[]): Promise<string[]> {
+/**
+ * Deploy a Pot's USDC cash into its legs, toward target weights, as the (permissionless) keeper.
+ * `errors` collects why a trade did not go through, so the keeper cron can log it instead of the
+ * deposit silently staying in USDC.
+ */
+export async function allocateAsKeeper(connection: Connection, op: Keypair, pot: PotView, priceUpdates: PublicKey[], errors?: string[]): Promise<string[]> {
   const usdcMint = new PublicKey(registry.usdcMint)
   const bal = await fetchPotBalances(connection, pot)
   const prices = await fetchLegPrices(pot.legs.map((l) => l.feedId))
   const price = pot.legs.map((l) => prices[l.feedId]?.price ?? 0)
-  if (price.some((p) => p <= 0)) return []
+  if (price.some((p) => p <= 0)) {
+    errors?.push(`no price for leg ${price.map((p, i) => (p > 0 ? null : pot.legs[i].mint.toBase58().slice(0, 6))).filter(Boolean).join(', ')}`)
+    return []
+  }
   const legUsd = pot.legs.map((l, i) => (bal.legs[i] / 10 ** l.decimals) * price[i] * 1e6)
   let cash = bal.cash
   const nav = cash + legUsd.reduce((s, v) => s + v, 0)
@@ -463,8 +471,9 @@ export async function allocateAsKeeper(connection: Connection, op: Keypair, pot:
           close,
         ]),
       )
-    } catch {
-      break // bounds moved (another deposit, cooldown); keepers will finish the rest
+    } catch (e) {
+      errors?.push(e instanceof Error ? e.message.slice(0, 400) : String(e))
+      break // bounds moved (another deposit, cooldown); the keeper cron finishes the rest
     }
   }
   return sigs
