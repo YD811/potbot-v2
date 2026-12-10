@@ -95,11 +95,12 @@ export function SeasonHero({ climate, observedAt }: { climate: GardenClimate; ob
   const s = climate.solana
   const m = climate.market
   return (
-    <section className="mb-4 rounded-2xl border border-pot-border bg-pot-card px-4 py-3 sm:px-5" style={seasonTint(s.season)} aria-label="Solana season">
+    <section id="climate" className="mb-4 scroll-mt-24 rounded-2xl border border-pot-border bg-pot-card px-4 py-3 sm:px-5" style={seasonTint(s.season)} aria-label="Market weather">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-6">
         <div className="flex items-center gap-3 lg:w-[40%]">
           <Sprite path={SIGNAL_ART[SEASON_SIGNAL[s.season]]} alt={`${SEASON_NAME[s.season]}: a plant in ${SEASON_SIGNAL[s.season]}`} size="xs" className="!w-12" />
           <div className="min-w-0">
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-pot-muted">Market weather</p>
             <h2 className="font-display text-xl font-semibold leading-tight text-pot-ink">Solana season: {SEASON_NAME[s.season]}</h2>
             <p className="text-sm text-pot-muted">{SEASON_COPY[s.season]}.</p>
           </div>

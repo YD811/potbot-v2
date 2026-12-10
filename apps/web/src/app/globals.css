@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  --font-display: 'Fraunces';
+  --font-display: 'Instrument Sans';
   --font-sans: 'Instrument Sans';
   --font-mono: 'IBM Plex Mono';
 }
@@ -94,7 +94,7 @@
   color-scheme: dark;
   /* Legacy pot-* tokens used by light-theme overrides below */
   --pot-ink: #F2ECE0;
-  --pot-ink-muted: #C9C0B0;
+  --pot-ink-muted: #DCD4C6;
   --pot-ink-subtle: #8A8276;
   --pot-bg: #14120F;
   --pot-bg-2: #1E1B16;
@@ -108,7 +108,7 @@
   --c-border-2: #3E382F;
   --c-text: #F2ECE0;
   --c-text-soft: #E4DCCB;
-  --c-muted: #C9C0B0;
+  --c-muted: #DCD4C6;
   --c-brand-green: #9CCB6E;
   --c-brand-accent: #E07A4F;
   --c-surface-shadow: rgba(0, 0, 0, 0.45);
@@ -123,7 +123,7 @@ html.light-theme {
      edges are actually visible — the old #e5e7eb hairlines were
      basically invisible on the off-white bg. */
   --pot-ink: #1A1712;
-  --pot-ink-muted: #5C554B;
+  --pot-ink-muted: #443E35;
   --pot-ink-subtle: #7A7164;
   --pot-bg: #F6F1E8;
   --pot-bg-2: #FFFFFF;
@@ -137,7 +137,7 @@ html.light-theme {
   --c-border-2: #C9B9A3;
   --c-text: #1A1712;
   --c-text-soft: #3A332A;
-  --c-muted: #5C554B;
+  --c-muted: #443E35;
   --c-brand-green: #5E8F3A;
   --c-brand-accent: #C9623A;
   --c-surface-shadow: rgba(26, 23, 18, 0.10);

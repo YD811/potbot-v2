@@ -28,7 +28,7 @@ const VS = { ahead: '↑ ahead', with: '→ with', behind: '↓ behind' } as con
 
 /** Section links under the season: the page is long, these get you to the part you want. */
 export function GardenSections({ treasury }: { treasury: boolean }) {
-  const links: [string, string][] = [['#overview', 'Overview'], ['#garden', 'Garden'], ...(treasury ? [['#treasury', 'SOL treasuries'] as [string, string]] : []), ['#rules', 'How it works']]
+  const links: [string, string][] = [['#climate', 'Weather'], ['#overview', 'Overview'], ['#garden', 'Garden'], ...(treasury ? [['#treasury', 'SOL treasuries'] as [string, string]] : []), ['#rules', 'How it works']]
   return (
     <nav aria-label="Garden sections" className="sticky top-16 z-20 -mx-4 mb-4 overflow-x-auto bg-pot-dark/90 px-4 py-2 backdrop-blur sm:mx-0 sm:rounded-full sm:px-2">
       <ul className="flex gap-1.5 whitespace-nowrap">
