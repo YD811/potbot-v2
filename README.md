@@ -1,29 +1,42 @@
 <div align="center">
 
-# PotBot POTFolio
+# PotBot POTfolio
 
-### Any basket of Solana assets. One liquid token.
+### A basket of Solana assets. One token.
 
-Pick up to 5 assets and weights. Holders deposit USDC and get a token that mirrors the whole basket. They can hold it, send it, trade it, and redeem it any time for every asset inside or for USDC. No one, not the creator and not PotBot, can take the assets: the program has no instruction for it.
+Tokens, tokenized stocks and gold in one basket. Holders deposit USDC and get one SPL token that mirrors the whole basket. They can hold it, send it, and redeem it any time for every asset inside or for USDC. No one, not the creator and not PotBot, can take the assets: the program has no instruction for it.
 
-[potbot.fun](https://potbot.fun) · [Live POTFolios](https://potbot.fun/portfolios) · [How it works](https://potbot.fun/learn) · [Roadmap](https://potbot.fun/roadmap) · [Docs](docs/potfolio)
+[potbot.fun](https://potbot.fun) · [POTfolios](https://potbot.fun/portfolios) · [Solana Garden](https://potbot.fun/portfolios/garden) · [Autopilot](https://potbot.fun/autopilot) · [Pocket Garden](https://potbot.fun/grow) · [Judges page](https://potbot.fun/long-tail) · [Docs](docs/potfolio)
 
 [![CI](https://github.com/YD811/potbot-v2/actions/workflows/ci.yml/badge.svg)](https://github.com/YD811/potbot-v2/actions/workflows/ci.yml)
 [![Solana](https://img.shields.io/badge/Solana-devnet-9945FF?style=flat-square)](https://explorer.solana.com/address/GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK?cluster=devnet)
 [![Anchor](https://img.shields.io/badge/Anchor-1.2-blue?style=flat-square)](https://anchor-lang.com)
-[![Pyth](https://img.shields.io/badge/Oracle-Pyth%20pull-7142CF?style=flat-square)](https://pyth.network)
-[![Tests](https://img.shields.io/badge/LiteSVM-12%2F12-14F195?style=flat-square)](packages/pot-index/tests)
+[![Prices](https://img.shields.io/badge/Prices-CoinGecko-8DC63F?style=flat-square)](https://www.coingecko.com/en/api)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
-
-**Now in beta on mainnet: [BAG](https://potbot.fun/bag)**, Bitcoin · Anthropic · Gold bought in your own wallet through Jupiter. Details: [docs/bag](docs/bag/README.md). The POTFolio index-token program below runs on devnet and goes to mainnet after an external audit.
-
-**CoinGecko × Superteam Long Tail hackathon (Dec 2026): Solana Garden.** New feature built in December: Solana narratives drawn as plants whose size and condition come from CoinGecko market data, plus Portfolio Lab for sizing a basket on CoinGecko onchain data. Routes `/garden`, `/long-tail`, `/lab` · details and setup: **[docs/long-tail](docs/long-tail/README.md)**
-
-**Colosseum Crypto World's Fair entry (Sept 14 to Oct 12, 2026).** What was built during the Fair, where it lives and how to verify it in two minutes: **[HACKATHON.md](HACKATHON.md)** · [judges page](https://potbot.fun/worldsfair)
 
 </div>
 
 ---
+
+## CoinGecko × Superteam Long Tail (Dec 2026)
+
+Three entries, each a separate feature built since Dec 1 on top of the POTfolio program. Every screen with market data says "Data provided by CoinGecko". Start at the judges page: **[potbot.fun/long-tail](https://potbot.fun/long-tail)**.
+
+| Entry | Track | Try it | What to look at | Docs |
+|---|---|---|---|---|
+| **Solana Garden** | Analytics, Data & Media | [/portfolios/garden](https://potbot.fun/portfolios/garden) | Every Solana narrative as a plant. Size = market cap (6 stages), condition = last 7 to 14 days (wilting, rising, frozen, healthy). Hybrid beds put tokenized stocks next to tokens. Each narrative is also a POTfolio you can buy. | [docs/long-tail](docs/long-tail/README.md) |
+| **Pot Autopilot + Copilot** | AI Agents | [/autopilot](https://potbot.fun/autopilot) | Write a rule in plain words ("25 USDC every Monday, skip if up 20% in 7 days"). The AI turns it into a strict rule, you approve one spending limit, an agent wallet runs it on schedule against CoinGecko data and logs every buy or skip with an Explorer link. Copilot explains, never advises. | [docs/autopilot](docs/autopilot/README.md) |
+| **Pocket Garden** | Consumer | [/grow](https://potbot.fun/grow) | Plant a POTfolio, water it with small USDC buys, it grows with the days you show up (Planted → Evergreen), not the amount. Missed days cost nothing. Harvest = exit to USDC. | [docs/pocket-garden](docs/pocket-garden/README.md) |
+
+**How CoinGecko is used.** `/coins/markets` (by category and ids) for narratives, Garden stages and Pocket Garden market moves; `/coins/list?include_platform=true` to keep Solana-native tokens; `/companies/public_treasury/solana` for the Treasury Pot; `/global` and Fear & Greed for the climate; `/onchain/simple/networks/solana/token_price` and `/onchain/networks/solana/tokens/{mint}` for long-tail prices; `/coins/{id}/market_chart` for POTfolio analytics. The same prices are written on-chain by the program's own **CoinGecko PriceFeed** oracle (checked against Jupiter, refused above 3% apart) and price every deposit, exit and keeper trade.
+
+**How Solana is used.** The `pot_index` Anchor program (devnet `GZFp…VAK`) holds every basket in PDA vaults and mints the index token. Deposits, exits, keeper trades and Autopilot buys are real devnet transactions you can open on Explorer. Autopilot uses an SPL delegate allowance (revocable in one click) and one atomic transaction per buy with a Memo of the rule hash.
+
+**Setup to run it yourself:** see [Build, test, run](#build-test-run) and [`apps/web/.env.example`](apps/web/.env.example). Without a CoinGecko key every data screen falls back to a labelled recorded snapshot.
+
+**Switch your wallet to devnet** before buying: Phantom: Settings → Developer Settings → Testnet Mode. Solflare: Settings → Network → Devnet. Test USDC comes from the faucet button on each POTfolio page.
+
+**Also live:** [BAG](https://potbot.fun/bag) (beta on mainnet, buys Bitcoin · Anthropic · Gold into your own wallet through Jupiter, [docs/bag](docs/bag/README.md)). Earlier entry: Colosseum Crypto World's Fair, see [HACKATHON.md](HACKATHON.md).
 
 ## Contents
 
@@ -58,7 +71,7 @@ A POTFolio is an on-chain basket with a token on top.
 |---|---|---|
 | **Creator** | Picks 2 to 5 assets and weights, names the token, earns 40% of the entry fee forever. | Touch the assets. Can only pause deposits or cap the size. |
 | **Holder** | Deposits USDC, receives tokens at the basket's current value (NAV). Redeems any time for every asset in kind or for USDC in one transaction. | Be locked in. Exit needs no oracle, no keeper, and cannot be paused. |
-| **Keeper** | Buys and rebalances the basket toward target weights. Anyone can run one. | Trade past target, trade more than 25% of NAV at once, or deliver less than the Pyth-priced minimum. The whole transaction reverts. |
+| **Keeper** | Buys and rebalances the basket toward target weights. Anyone can run one. | Trade past target, trade more than 25% of NAV at once, or deliver less than the oracle-priced minimum. The whole transaction reverts. |
 | **PotBot** | Runs the site, the keeper and the price operator; takes 20% of the entry fee. | Withdraw. There is no such instruction. Upgrades and asset listing go behind a multisig before mainnet. |
 
 Fees: 0.30% on entry (40% creator, 40% referrer, 20% protocol), 0.50% on exit stays in the Pot for remaining holders, 0.10% on conversion to USDC. Details in [fees and economics](docs/potfolio/fees-and-economics.md).
@@ -87,7 +100,7 @@ npx tsx scripts/pot-index-operator-flow.ts exit-usdc <mint> 15000000 # 15 tokens
 
 ```text
 creator   create_pot → add_leg ×2..5 → finalize_pot → set_index_metadata     one tx, token exists (Pot… mint, name, logo)
-holder    deposit(usdc)             → fee split → mint at Pyth NAV             one signature
+holder    deposit(usdc)             → fee split → mint at oracle NAV           one signature
 keeper    rebalance_open … swap … rebalance_close                               bounded, atomic, toward target only
 holder    exit(shares)              → every asset pro-rata, in kind            never pausable, no oracle
 holder    exit_usdc_open … sell legs … exit_usdc_close                        USDC in one tx, program-enforced minimum
@@ -96,11 +109,11 @@ nobody    withdraw                                                              
 
 **Single ledger.** The SPL token supply is the only record of ownership. Mint on deposit, burn on exit, no internal balances to drift.
 
-**Honest price.** Deposits are priced from Pyth pull updates no older than 60 seconds (cap enforced in code), confidence at most 2%, priced at price ± confidence against the Pot. Stale prices block deposits, never exits.
+**Honest price.** On devnet every leg is priced by the program's own CoinGecko PriceFeed accounts, written by the oracle authority from CoinGecko and checked against Jupiter (refused when the two are more than 3% apart). The program refuses prices older than its max age and a move above 15% per update, and prices at price ± confidence against the Pot. Stale prices block deposits, never exits. The devnet oracle is compiled out of the mainnet build.
 
-**One signature.** The price operator refreshes Pyth prices into persistent price accounts, prepares the single holder transaction and hands it to the wallet. After the holder signs, the operator submits it and, for deposits, buys the basket as keeper. The holder signs once; the program checks everything. Details in [operations](docs/potfolio/operations.md).
+**One signature.** The price operator refreshes the PriceFeed accounts, prepares the single holder transaction and hands it to the wallet. After the holder signs, the operator submits it and, for deposits, buys the basket as keeper. A keeper cron (`/api/cron/potfolio-keeper`, every 5 min) finishes any cash a deposit left behind. The holder signs once; the program checks everything. Details in [operations](docs/potfolio/operations.md).
 
-**Bounded keepers.** `rebalance_open` reads the transaction through the Instructions sysvar and refuses unless a matching `rebalance_close` follows. Trades move toward target weights only, at most 25% of NAV per trade, and must deliver at least the Pyth value minus the slippage band, or everything reverts.
+**Bounded keepers.** `rebalance_open` reads the transaction through the Instructions sysvar and refuses unless a matching `rebalance_close` follows. Trades move toward target weights only, at most 25% of NAV per trade, and must deliver at least the oracle value minus the slippage band, or everything reverts.
 
 **Metadata on-chain.** Metaplex metadata is attached by the program, so the token shows its name and logo in every wallet.
 
@@ -108,7 +121,7 @@ Program reference with every instruction, account, limit and error code: [progra
 
 ## Live on devnet
 
-Program `GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK` ([Explorer](https://explorer.solana.com/address/GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK?cluster=devnet)), 21 instructions, v2 since Dec 8: exit to SOL, tokenized stocks (Token-2022). v1.2 stays live at `7bULMGNu443EVE48Cmfp42rvAaW2CJbKLv8fsPZBSRsV`. Five showcase POTFolios with live Pyth prices and test tokens:
+Program `GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK` ([Explorer](https://explorer.solana.com/address/GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK?cluster=devnet)), 21 instructions, v2 since Dec 8: exit to SOL, tokenized stocks (Token-2022). v1.2 stays live at `7bULMGNu443EVE48Cmfp42rvAaW2CJbKLv8fsPZBSRsV`. Showcase, Solana Garden and Hybrid POTfolios with CoinGecko PriceFeed prices and test tokens (full list at [potbot.fun/portfolios](https://potbot.fun/portfolios)). Older v1.2 showcase Pots:
 
 | POTFolio | Basket | Mint |
 |---|---|---|
@@ -118,7 +131,7 @@ Program `GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK` ([Explorer](https://explo
 | Wall St on Solana `$WSTS` | TSLAx 40 / QQQx 40 / SOL 20 | [`Potqvh3…`](https://potbot.fun/portfolios/Potqvh3mnU3TfiKRqQg93D6xTqA24NFpFape2Wf4TBP) |
 | Doge & Sol `$DGSL` | DOGE 60 / SOL 40 | [`PotaoNk…`](https://potbot.fun/portfolios/PotaoNkiqtR4m9g5v63veF9X1NrbNEH6i6LERtR7NPf) |
 
-Anyone can create their own at [potbot.fun/portfolios/new](https://potbot.fun/portfolios/new). Devnet legs are test mints priced from real Pyth feeds; swaps run against a PotBot market maker. On mainnet the legs are the real tokens and the swaps go through Jupiter.
+Anyone can create their own at [potbot.fun/portfolios/new](https://potbot.fun/portfolios/new). Devnet legs are test mints priced from the real asset through the CoinGecko PriceFeed oracle; swaps run against a PotBot market maker. On mainnet the legs are the real tokens and the swaps go through Jupiter.
 
 ## Security
 
@@ -132,9 +145,9 @@ Known and accepted on devnet: a depositor can self-refer from a second wallet (r
 
 ## Limits today and the path to mainnet
 
-Fixed weights. Up to 5 assets. Devnet swaps through a PotBot market maker, not Jupiter. One operator key. Stocks limited to the Pyth feeds open to us (TSLA, QQQ); more equities, such as a Micron / SK Hynix / SanDisk memory basket, wait on a Pyth equity entitlement.
+Fixed weights. Up to 5 assets. Devnet swaps through a PotBot market maker, not Jupiter. One operator key. Devnet stock legs are classic SPL test mints, so the Token-2022 path is covered by program tests, not by the devnet Pots. Mainnet pricing (Pyth or another audited oracle) is decided before the audit.
 
-Before the first mainnet deposit: Squads 2-of-3 multisig with a timelock on upgrade authority, admin and asset registration; deploy and `init_config` in one transaction; verified build on Explorer; external audit of the final version; Jupiter for exits to USDC; a capped flagship POTFolio. Then: Managed POTFolios (creator adjusts inside a public mandate with a timelock), Community POTFolios (holders vote with the token), 10 assets, a POTFolio/USDC pool on Meteora, Creator POTFolios built from a public profile. Live roadmap: [potbot.fun/roadmap](https://potbot.fun/roadmap) · [mainnet checklist](https://potbot.fun/mainnet).
+Before the first mainnet deposit: Squads 2-of-3 multisig with a timelock on upgrade authority, admin and asset registration; deploy and `init_config` in one transaction; verified build on Explorer; external audit of the final version; Jupiter for exits to USDC; a capped flagship POTFolio. Then: Managed POTFolios (creator adjusts inside a public mandate with a timelock), Community POTFolios (holders vote with the token), 10 assets, a POTFolio/USDC pool on Meteora, Creator POTFolios built from a public profile. Roadmap: [potbot.fun/docs#roadmap](https://potbot.fun/docs#roadmap) · [mainnet checklist](https://potbot.fun/mainnet).
 
 ## Repository map
 
@@ -142,8 +155,8 @@ Before the first mainnet deposit: Squads 2-of-3 multisig with a timelock on upgr
 packages/pot-index/            pot_index Anchor program (the POTFolio protocol) + LiteSVM tests      ← start here
   programs/pot_index/src/      lib.rs (18 instructions), instructions/, state/, oracle.rs, constants.rs
   tests/                       40 end-to-end tests: pot_flow, guards, invariants
-apps/web/                      Next.js app: landing, /portfolios, /portfolios/new, /portfolios/[mint], /dashboard, /learn, /roadmap, /mainnet
-  src/lib/pot-index/           client builders, Pyth helpers, registry, operator (server), garden levels
+apps/web/                      Next.js app: landing, /portfolios, /portfolios/new, /portfolios/[mint], /portfolios/garden, /autopilot, /grow, /long-tail, /dashboard, /mainnet
+  src/lib/pot-index/           client builders, CoinGecko oracle, registry, operator and keeper (server), garden levels
   src/app/api/pot-index/       tx/prepare + tx/submit (one-signature flow), faucet, NAV history, token metadata
   src/hooks/usePotIndex.ts     deposit / exit / exit-usdc from the browser
   scripts/                     devnet init, keeper, operator flow, metadata, config
