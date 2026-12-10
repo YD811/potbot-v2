@@ -9,13 +9,15 @@ Pick up to 5 assets and weights. Holders deposit USDC and get a token that mirro
 [potbot.fun](https://potbot.fun) · [Live POTFolios](https://potbot.fun/portfolios) · [How it works](https://potbot.fun/learn) · [Roadmap](https://potbot.fun/roadmap) · [Docs](docs/potfolio)
 
 [![CI](https://github.com/YD811/potbot-v2/actions/workflows/ci.yml/badge.svg)](https://github.com/YD811/potbot-v2/actions/workflows/ci.yml)
-[![Solana](https://img.shields.io/badge/Solana-devnet-9945FF?style=flat-square)](https://explorer.solana.com/address/7bULMGNu443EVE48Cmfp42rvAaW2CJbKLv8fsPZBSRsV?cluster=devnet)
+[![Solana](https://img.shields.io/badge/Solana-devnet-9945FF?style=flat-square)](https://explorer.solana.com/address/GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK?cluster=devnet)
 [![Anchor](https://img.shields.io/badge/Anchor-1.2-blue?style=flat-square)](https://anchor-lang.com)
 [![Pyth](https://img.shields.io/badge/Oracle-Pyth%20pull-7142CF?style=flat-square)](https://pyth.network)
 [![Tests](https://img.shields.io/badge/LiteSVM-12%2F12-14F195?style=flat-square)](packages/pot-index/tests)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
 **Now in beta on mainnet: [BAG](https://potbot.fun/bag)**, Bitcoin · Anthropic · Gold bought in your own wallet through Jupiter. Details: [docs/bag](docs/bag/README.md). The POTFolio index-token program below runs on devnet and goes to mainnet after an external audit.
+
+**CoinGecko × Superteam Long Tail hackathon (Dec 2026): Solana Garden.** New feature built in December: Solana narratives drawn as plants whose size and condition come from CoinGecko market data, plus Portfolio Lab for sizing a basket on CoinGecko onchain data. Routes `/garden`, `/long-tail`, `/lab` · details and setup: **[docs/long-tail](docs/long-tail/README.md)**
 
 **Colosseum Crypto World's Fair entry (Sept 14 to Oct 12, 2026).** What was built during the Fair, where it lives and how to verify it in two minutes: **[HACKATHON.md](HACKATHON.md)** · [judges page](https://potbot.fun/worldsfair)
 
@@ -106,7 +108,7 @@ Program reference with every instruction, account, limit and error code: [progra
 
 ## Live on devnet
 
-Program `7bULMGNu443EVE48Cmfp42rvAaW2CJbKLv8fsPZBSRsV` ([Explorer](https://explorer.solana.com/address/7bULMGNu443EVE48Cmfp42rvAaW2CJbKLv8fsPZBSRsV?cluster=devnet)), 18 instructions, v1.2 since Oct 13 (v1.1 stays live at `7bULMGNu443EVE48Cmfp42rvAaW2CJbKLv8fsPZBSRsV`). Five showcase POTFolios with live Pyth prices and test tokens:
+Program `GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK` ([Explorer](https://explorer.solana.com/address/GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK?cluster=devnet)), 21 instructions, v2 since Dec 8: exit to SOL, tokenized stocks (Token-2022). v1.2 stays live at `7bULMGNu443EVE48Cmfp42rvAaW2CJbKLv8fsPZBSRsV`. Five showcase POTFolios with live Pyth prices and test tokens:
 
 | POTFolio | Basket | Mint |
 |---|---|---|

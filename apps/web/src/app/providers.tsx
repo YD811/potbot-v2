@@ -12,7 +12,7 @@ import { getRpcUrl } from '@/lib/rpc'
 import { ThemeProvider } from '@/contexts/ThemeContext'
 import { PrivyClientProvider } from '@/components/PrivyClientProvider'
 
-import '@solana/wallet-adapter-react-ui/styles.css'
+import '@/styles/wallet-adapter.css'
 
 const queryClient = new QueryClient({
   defaultOptions: {

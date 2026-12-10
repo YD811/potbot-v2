@@ -59,6 +59,27 @@ Program tests: `cd packages/pot-index && ./test.sh` (Anchor 1.2.1, Solana CLI 4.
 | Oct 12 | v1.1 upgrade. One-signature flow for all holder actions. My Dashboard. Production on potbot.fun. Independent review: 26 findings, holder pays its own rent (#97) |
 | Oct 13 | v1.2 at a new address after the review: upgrade-authority-only init, live-price check on listing, freezable mints refused, last holder pays no exit fee, admin events, 40 tests |
 
+## CoinGecko as the price layer (CoinGecko × Superteam Long Tail, Dec 2026)
+
+POTFolio v2 prices every leg from CoinGecko. Pyth's Hermes went behind a paid key, so on devnet the
+program now also accepts its own `PriceFeed` accounts, written by one oracle authority from
+CoinGecko data:
+
+- **On-chain** (`packages/pot-index`): `update_price` writes a price per feed; `read_price` accepts a
+  Pyth update or a `PriceFeed` with the same age, posting-slot and confidence checks; a 15% bound per
+  update; the mainnet build refuses all of it. 61 LiteSVM tests in each build mode.
+- **Off-chain** (`apps/web/src/lib/pot-index/coingecko-oracle.server.ts`): CoinGecko Pro
+  `/simple/price` for majors and the on-chain token price endpoint (Solana DEX pools) for long-tail
+  mints, all feeds of a transaction in one request, cached 15 s, checked against Jupiter (3%) before
+  anything is signed.
+- **Long tail**: an asset with no Pyth feed gets the feed id `sha256("coingecko:" + mint)` and is
+  listed like any other. JUP, BONK and WIF, which the free Pyth tier does not price, become legs.
+- **Display**: NAV, charts and history read CoinGecko first, Pyth as the fallback. Pot pages say
+  "Prices: CoinGecko".
+
+Trust model and limits: [packages/pot-index/README.md](packages/pot-index/README.md#oracle). Portfolio
+Lab, the other half of the entry: [docs/long-tail/README.md](docs/long-tail/README.md).
+
 ## Where to read more
 
 - [README.md](README.md): the product, how it works, limits, path to mainnet

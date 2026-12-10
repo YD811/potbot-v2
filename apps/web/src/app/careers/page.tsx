@@ -35,7 +35,7 @@ const ROLES: Role[] = [
     t: 'BD contributor',
     type: 'Part-time · success fee · 3 months',
     when: 'Open now',
-    b: 'Bring the first wallets, Telegram bots, creators and ecosystem partners to POTFolio.',
+    b: 'Bring the first wallets, Telegram bots, creators and ecosystem partners to POTfolio.',
     you: ['Network across Solana projects and communities', 'Comfortable opening a conversation cold', 'Tracks every lead, follows up without being asked'],
   },
 ]
@@ -118,7 +118,7 @@ export default function CareersPage() {
         <div className="mt-6 flex flex-wrap gap-3">
           <a href="https://x.com/PotBot_sol" target="_blank" rel="noopener noreferrer" className="inline-flex rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:bg-[#1A120C]/10">DM @PotBot_sol</a>
           <a href="mailto:hello@potbot.fun?subject=PotBot%20careers" className="inline-flex rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:bg-[#1A120C]/10">hello@potbot.fun</a>
-          <Link href="/roadmap#need" className="inline-flex rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:bg-[#1A120C]/10">What we need</Link>
+          <Link href="/docs#need" className="inline-flex rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:bg-[#1A120C]/10">What we need</Link>
         </div>
       </Reveal>
     </div>

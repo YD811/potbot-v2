@@ -9,7 +9,7 @@ import { fetchWalletPosition, type PotView } from '@/lib/pot-index/client'
 import { plantSrc, potSeries, stageForUsd } from '@/lib/pot-index/garden'
 
 /**
- * "Your positions": every POTFolio this wallet holds, with value, average entry and P&L, read from
+ * "Your positions": every POTfolio this wallet holds, with value, average entry and P&L, read from
  * the wallet's own token accounts and transaction history. Shown at the top of /portfolios when a
  * wallet is connected; "My Dashboard" in the wallet menu lands here.
  */
@@ -66,7 +66,7 @@ export function MyPositions({ pots, stats }: { pots: PotView[]; stats: Record<st
       </div>
       {held.isLoading && <p className="text-sm text-pot-muted">Reading your wallet…</p>}
       {held.data && rows.length === 0 && (
-        <p className="text-sm text-pot-muted">No POTFolio tokens in this wallet yet. Pick one below and deposit USDC. One signature.</p>
+        <p className="text-sm text-pot-muted">No POTfolio tokens in this wallet yet. Pick one below and deposit USDC. One signature.</p>
       )}
       {rows.length > 0 && (
         <div className="divide-y divide-pot-border/60">

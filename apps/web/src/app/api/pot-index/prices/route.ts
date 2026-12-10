@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { PRICE_ORACLE } from '@/lib/pot-index/coingecko-oracle.server'
 import { Connection, Keypair } from '@solana/web3.js'
 import { getRpcUrl } from '@/lib/rpc'
 import registry from '@/lib/pot-index/assets.devnet.json'
@@ -13,6 +14,8 @@ import { postPricesAs } from '@/lib/pot-index/pyth-server'
 export const runtime = 'nodejs'
 
 export async function POST(req: Request) {
+  // Legacy Hermes-backed route: with the CoinGecko oracle nothing may call Hermes.
+  if (PRICE_ORACLE === 'coingecko') return NextResponse.json({ error: 'not used with PRICE_ORACLE=coingecko: go through /api/pot-index/tx/prepare and /tx/submit' }, { status: 410 })
   const network = (process.env.NEXT_PUBLIC_SOLANA_NETWORK ?? 'devnet').toLowerCase()
   if (network.startsWith('mainnet')) return NextResponse.json({ error: 'devnet operator only' }, { status: 403 })
   const secret = process.env.POT_INDEX_FAUCET_KEYPAIR

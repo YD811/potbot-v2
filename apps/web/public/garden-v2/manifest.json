@@ -1,0 +1,210 @@
+{
+  "spriteDimensions": [
+    1024,
+    1536
+  ],
+  "heroDimensions": [
+    1920,
+    1080
+  ],
+  "stages": {
+    "1": "seedling",
+    "2": "sprout",
+    "3": "bud",
+    "4": "bloom",
+    "5": "fullbloom",
+    "6": "tree"
+  },
+  "conditions": [
+    "healthy",
+    "rising",
+    "frozen",
+    "wilting"
+  ],
+  "hero": {
+    "base": "Solana-Garden/hero-garden.png",
+    "conditions": "Solana-Garden-Conditions/hero-garden.png"
+  },
+  "generic": {
+    "1": {
+      "healthy": "Solana-Garden/stage-1-seedling.png",
+      "rising": "Solana-Garden-Conditions/stage-1-rising.png",
+      "frozen": "Solana-Garden-Conditions/stage-1-frozen.png",
+      "wilting": "Solana-Garden-Conditions/stage-1-wilting.png"
+    },
+    "2": {
+      "healthy": "Solana-Garden/stage-2-sprout.png",
+      "rising": "Solana-Garden-Conditions/stage-2-rising.png",
+      "frozen": "Solana-Garden-Conditions/stage-2-frozen.png",
+      "wilting": "Solana-Garden-Conditions/stage-2-wilting.png"
+    },
+    "3": {
+      "healthy": "Solana-Garden/stage-3-bud.png",
+      "rising": "Solana-Garden-Conditions/stage-3-rising.png",
+      "frozen": "Solana-Garden-Conditions/stage-3-frozen.png",
+      "wilting": "Solana-Garden-Conditions/stage-3-wilting.png"
+    },
+    "4": {
+      "healthy": "Solana-Garden/stage-4-bloom.png",
+      "rising": "Solana-Garden-Conditions/stage-4-rising.png",
+      "frozen": "Solana-Garden-Conditions/stage-4-frozen.png",
+      "wilting": "Solana-Garden-Conditions/stage-4-wilting.png"
+    },
+    "5": {
+      "healthy": "Solana-Garden/stage-5-fullbloom.png",
+      "rising": "Solana-Garden-Conditions/stage-5-rising.png",
+      "frozen": "Solana-Garden-Conditions/stage-5-frozen.png",
+      "wilting": "Solana-Garden-Conditions/stage-5-wilting.png"
+    },
+    "6": {
+      "healthy": "Solana-Garden/stage-6-tree.png",
+      "rising": "Solana-Garden-Conditions/stage-6-rising.png",
+      "frozen": "Solana-Garden-Conditions/stage-6-frozen.png",
+      "wilting": "Solana-Garden-Conditions/stage-6-wilting.png"
+    }
+  },
+  "species": {
+    "hibiscus": {
+      "label": "Coral hibiscus",
+      "stages": {
+        "1": {
+          "healthy": "Solana-Garden-Species/hibiscus/stage-1-healthy.png",
+          "rising": "Solana-Garden-Species/hibiscus/stage-1-rising.png",
+          "frozen": "Solana-Garden-Species/hibiscus/stage-1-frozen.png",
+          "wilting": "Solana-Garden-Species/hibiscus/stage-1-wilting.png"
+        },
+        "2": {
+          "healthy": "Solana-Garden-Species/hibiscus/stage-2-healthy.png",
+          "rising": "Solana-Garden-Species/hibiscus/stage-2-rising.png",
+          "frozen": "Solana-Garden-Species/hibiscus/stage-2-frozen.png",
+          "wilting": "Solana-Garden-Species/hibiscus/stage-2-wilting.png"
+        },
+        "3": {
+          "healthy": "Solana-Garden-Species/hibiscus/stage-3-healthy.png",
+          "rising": "Solana-Garden-Species/hibiscus/stage-3-rising.png",
+          "frozen": "Solana-Garden-Species/hibiscus/stage-3-frozen.png",
+          "wilting": "Solana-Garden-Species/hibiscus/stage-3-wilting.png"
+        },
+        "4": {
+          "healthy": "Solana-Garden-Species/hibiscus/stage-4-healthy.png",
+          "rising": "Solana-Garden-Species/hibiscus/stage-4-rising.png",
+          "frozen": "Solana-Garden-Species/hibiscus/stage-4-frozen.png",
+          "wilting": "Solana-Garden-Species/hibiscus/stage-4-wilting.png"
+        },
+        "5": {
+          "healthy": "Solana-Garden-Species/hibiscus/stage-5-healthy.png",
+          "rising": "Solana-Garden-Species/hibiscus/stage-5-rising.png",
+          "frozen": "Solana-Garden-Species/hibiscus/stage-5-frozen.png",
+          "wilting": "Solana-Garden-Species/hibiscus/stage-5-wilting.png"
+        },
+        "6": {
+          "healthy": "Solana-Garden-Species/hibiscus/stage-6-healthy.png",
+          "rising": "Solana-Garden-Species/hibiscus/stage-6-rising.png",
+          "frozen": "Solana-Garden-Species/hibiscus/stage-6-frozen.png",
+          "wilting": "Solana-Garden-Species/hibiscus/stage-6-wilting.png"
+        }
+      }
+    },
+    "plumbago": {
+      "label": "Blue plumbago",
+      "stages": {
+        "1": {
+          "healthy": "Solana-Garden-Species/plumbago/stage-1-healthy.png",
+          "rising": "Solana-Garden-Species/plumbago/stage-1-rising.png",
+          "frozen": "Solana-Garden-Species/plumbago/stage-1-frozen.png",
+          "wilting": "Solana-Garden-Species/plumbago/stage-1-wilting.png"
+        },
+        "2": {
+          "healthy": "Solana-Garden-Species/plumbago/stage-2-healthy.png",
+          "rising": "Solana-Garden-Species/plumbago/stage-2-rising.png",
+          "frozen": "Solana-Garden-Species/plumbago/stage-2-frozen.png",
+          "wilting": "Solana-Garden-Species/plumbago/stage-2-wilting.png"
+        },
+        "3": {
+          "healthy": "Solana-Garden-Species/plumbago/stage-3-healthy.png",
+          "rising": "Solana-Garden-Species/plumbago/stage-3-rising.png",
+          "frozen": "Solana-Garden-Species/plumbago/stage-3-frozen.png",
+          "wilting": "Solana-Garden-Species/plumbago/stage-3-wilting.png"
+        },
+        "4": {
+          "healthy": "Solana-Garden-Species/plumbago/stage-4-healthy.png",
+          "rising": "Solana-Garden-Species/plumbago/stage-4-rising.png",
+          "frozen": "Solana-Garden-Species/plumbago/stage-4-frozen.png",
+          "wilting": "Solana-Garden-Species/plumbago/stage-4-wilting.png"
+        },
+        "5": {
+          "healthy": "Solana-Garden-Species/plumbago/stage-5-healthy.png",
+          "rising": "Solana-Garden-Species/plumbago/stage-5-rising.png",
+          "frozen": "Solana-Garden-Species/plumbago/stage-5-frozen.png",
+          "wilting": "Solana-Garden-Species/plumbago/stage-5-wilting.png"
+        },
+        "6": {
+          "healthy": "Solana-Garden-Species/plumbago/stage-6-healthy.png",
+          "rising": "Solana-Garden-Species/plumbago/stage-6-rising.png",
+          "frozen": "Solana-Garden-Species/plumbago/stage-6-frozen.png",
+          "wilting": "Solana-Garden-Species/plumbago/stage-6-wilting.png"
+        }
+      }
+    },
+    "azalea": {
+      "label": "Pink azalea",
+      "stages": {
+        "1": {
+          "healthy": "Solana-Garden-Species/azalea/stage-1-healthy.png",
+          "rising": "Solana-Garden-Species/azalea/stage-1-rising.png",
+          "frozen": "Solana-Garden-Species/azalea/stage-1-frozen.png",
+          "wilting": "Solana-Garden-Species/azalea/stage-1-wilting.png"
+        },
+        "2": {
+          "healthy": "Solana-Garden-Species/azalea/stage-2-healthy.png",
+          "rising": "Solana-Garden-Species/azalea/stage-2-rising.png",
+          "frozen": "Solana-Garden-Species/azalea/stage-2-frozen.png",
+          "wilting": "Solana-Garden-Species/azalea/stage-2-wilting.png"
+        },
+        "3": {
+          "healthy": "Solana-Garden-Species/azalea/stage-3-healthy.png",
+          "rising": "Solana-Garden-Species/azalea/stage-3-rising.png",
+          "frozen": "Solana-Garden-Species/azalea/stage-3-frozen.png",
+          "wilting": "Solana-Garden-Species/azalea/stage-3-wilting.png"
+        },
+        "4": {
+          "healthy": "Solana-Garden-Species/azalea/stage-4-healthy.png",
+          "rising": "Solana-Garden-Species/azalea/stage-4-rising.png",
+          "frozen": "Solana-Garden-Species/azalea/stage-4-frozen.png",
+          "wilting": "Solana-Garden-Species/azalea/stage-4-wilting.png"
+        },
+        "5": {
+          "healthy": "Solana-Garden-Species/azalea/stage-5-healthy.png",
+          "rising": "Solana-Garden-Species/azalea/stage-5-rising.png",
+          "frozen": "Solana-Garden-Species/azalea/stage-5-frozen.png",
+          "wilting": "Solana-Garden-Species/azalea/stage-5-wilting.png"
+        },
+        "6": {
+          "healthy": "Solana-Garden-Species/azalea/stage-6-healthy.png",
+          "rising": "Solana-Garden-Species/azalea/stage-6-rising.png",
+          "frozen": "Solana-Garden-Species/azalea/stage-6-frozen.png",
+          "wilting": "Solana-Garden-Species/azalea/stage-6-wilting.png"
+        }
+      }
+    }
+  },
+  "moods": {
+    "growing": "Solana-Garden/mood-growing.png",
+    "steady": "Solana-Garden/mood-steady.png",
+    "thirsty": "Solana-Garden/mood-thirsty.png",
+    "thriving": "Solana-Garden/mood-thriving.png",
+    "wilting": "Solana-Garden/mood-wilting.png"
+  },
+  "signals": {
+    "frost": "Solana-Garden/signal-frost.png",
+    "pests": "Solana-Garden/signal-pests.png",
+    "rain": "Solana-Garden/signal-rain.png",
+    "sprouts": "Solana-Garden/signal-sprouts.png",
+    "sun": "Solana-Garden/signal-sun.png"
+  },
+  "states": {
+    "dormant": "Solana-Garden/state-dormant.png",
+    "noData": "Solana-Garden/state-nodata.png"
+  },
+  "treasury": "Solana-Garden/pot-treasury.png"
+}

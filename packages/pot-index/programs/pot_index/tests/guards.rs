@@ -71,9 +71,10 @@ fn price_posted_too_many_slots_ago_is_stale() {
 fn price_accounts_in_the_wrong_leg_order_are_refused() {
     let (mut w, k) = finalized_pot((5000, 5000));
     let mut i = deposit_ix(&w, &k, 100_000_000, 0, false);
-    // remaining accounts end with [sol_vault, sol_price, jup_vault, jup_price]: swap the prices.
+    // remaining accounts end with [sol_vault, sol_price, sol_mint, jup_vault, jup_price, jup_mint]:
+    // swap the prices.
     let n = i.accounts.len();
-    i.accounts.swap(n - 3, n - 1);
+    i.accounts.swap(n - 5, n - 2);
     let err = send(&mut w.svm, &[i], &w.user, &[]).unwrap_err();
     assert!(err.contains("StalePrice"), "{err}");
 }
@@ -371,9 +372,13 @@ fn admin_actions_emit_events() {
 /// decision (see docs/potfolio/decisions.md) instead of slipping through.
 #[test]
 fn account_layouts_are_pinned() {
-    assert_eq!(8 + Config::INIT_SPACE, 162);
-    assert_eq!(8 + AssetConfig::INIT_SPACE, 75);
-    assert_eq!(8 + Pot::INIT_SPACE, 727);
+    assert_eq!(8 + Config::INIT_SPACE, 196);
+    assert_eq!(8 + pot_index::state::PriceFeed::INIT_SPACE, 78);
+    // v2 (Token-2022): AssetConfig appends token_program + flags; each Leg gains `claimed` (u64),
+    // so Pot grows by 5 × 8. v2 is deployed to a fresh address, no in-place migration of v1 Pots.
+    assert_eq!(8 + AssetConfig::INIT_SPACE, 108);
+    assert_eq!(8 + Pot::INIT_SPACE, 767);
+    assert_eq!(8 + LegClaim::INIT_SPACE, 113);
 
     let config = Config {
         admin: Pubkey::new_from_array([1; 32]),
@@ -385,16 +390,29 @@ fn account_layouts_are_pinned() {
         pot_count: 7,
         bump: 8,
         pending_admin_expiry_slot: 9,
+        oracle_authority: Pubkey::new_from_array([10; 32]),
+        oracle_conf_bps: 11,
     };
     let mut d = Vec::new();
     config.try_serialize(&mut d).unwrap();
-    assert_eq!(d.len(), 162);
+    assert_eq!(d.len(), 196);
     assert_eq!((d[8], d[40], d[72], d[104]), (1, 2, 3, 4));
     assert_eq!((d[136], d[144], d[145], d[153], d[154]), (5, 1, 7, 8, 9));
+    // The oracle fields are appended: everything before them keeps its v1.2 offset.
+    assert_eq!((d[162], d[193], d[194], d[195]), (10, 10, 11, 0));
 
-    let asset = AssetConfig { mint: Pubkey::new_from_array([1; 32]), feed_id: [2; 32], decimals: 3, enabled: true, bump: 5 };
+    // v2 appends `token_program` and `flags`: the v1 fields keep their offsets.
+    let asset = AssetConfig {
+        mint: Pubkey::new_from_array([1; 32]),
+        feed_id: [2; 32],
+        decimals: 3,
+        enabled: true,
+        bump: 5,
+        token_program: Pubkey::new_from_array([6; 32]),
+        flags: 7,
+    };
     let mut d = Vec::new();
     asset.try_serialize(&mut d).unwrap();
-    assert_eq!(d.len(), 75);
-    assert_eq!((d[8], d[40], d[72], d[73], d[74]), (1, 2, 3, 1, 5));
+    assert_eq!(d.len(), 108);
+    assert_eq!((d[8], d[40], d[72], d[73], d[74], d[75], d[107]), (1, 2, 3, 1, 5, 6, 7));
 }
