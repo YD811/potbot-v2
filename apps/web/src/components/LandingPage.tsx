@@ -534,13 +534,13 @@ export default function LandingPage() {
               href="/portfolios/new"
               className="btn-primary text-base px-6 py-3 glow-green flex items-center gap-2"
             >
-              Create a POTFolio
+              Create a POTfolio
             </Link>
             <Link
               href="/portfolios"
               className="btn-secondary text-base px-6 py-3 flex items-center gap-2"
             >
-              Explore POTFolios
+              Explore POTfolios
             </Link>
           </div>
 
@@ -680,7 +680,7 @@ export default function LandingPage() {
                 color: '#14F195',
                 rgb: '20,241,149',
                 text: 'A wallet owned by code, not by a person. It holds the basket, mints the token and lets every holder leave with their share. Nobody can withdraw.',
-                href: '/learn',
+                href: '/docs',
                 cta: 'How it works',
               },
               {
@@ -751,7 +751,7 @@ export default function LandingPage() {
               href="/portfolios/new"
               className="px-7 py-4 rounded-xl bg-pot-card/80 border border-pot-accent/40 hover:border-pot-accent text-white font-bold transition text-base"
             >
-              Create a POTFolio
+              Create a POTfolio
             </Link>
             <a
               href="https://github.com/YD811/potbot-v2"

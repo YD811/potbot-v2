@@ -1,0 +1,1046 @@
+{
+ "_note": "Recorded CoinGecko Onchain (GeckoTerminal) responses for Solana, market and pool data captured 2026-12-07 between 23:08 and 23:15 UTC, token info between 23:28 and 23:31 UTC, and trimmed to the fields Portfolio Lab maps (top 5 pools per token). Same JSON:API schema as the Pro endpoints /onchain/networks/solana/tokens/{address} and /tokens/{address}/pools?include=dex and /tokens/{address}/info. Used only when live mode is off and always labelled as a snapshot in the UI.",
+ "capturedAt": "2026-12-07T23:15:00Z",
+ "tokens": {
+  "So11111111111111111111111111111111111111112": {
+   "token": {
+    "data": {
+     "id": "solana_So11111111111111111111111111111111111111112",
+     "type": "token",
+     "attributes": {
+      "address": "So11111111111111111111111111111111111111112",
+      "name": "Wrapped SOL",
+      "symbol": "SOL",
+      "decimals": 9,
+      "price_usd": "59.5492435905",
+      "fdv_usd": "819400138.968476",
+      "market_cap_usd": "817231723.879351",
+      "total_reserve_in_usd": "16048221312.47268",
+      "volume_usd": {
+       "h24": "2210416554.48584"
+      },
+      "last_trade_timestamp": null
+     }
+    }
+   },
+   "pools": {
+    "data": [
+     {
+      "id": "solana_8fs3ZBWNetJYwjccPkJUHWcNAKBxJvVW4rvHPGdyqws7",
+      "type": "pool",
+      "attributes": {
+       "address": "8fs3ZBWNetJYwjccPkJUHWcNAKBxJvVW4rvHPGdyqws7",
+       "name": "MONERO / SOL",
+       "reserve_in_usd": "1831737238.5237",
+       "volume_usd": {
+        "h24": "3426585.96909708"
+       },
+       "pool_created_at": "2026-12-07T16:06:00Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "raydium-clmm",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_HWwd82pM8UbLybbBMfCnBKJNikThREAF8nHTh9Jp9g8c",
+      "type": "pool",
+      "attributes": {
+       "address": "HWwd82pM8UbLybbBMfCnBKJNikThREAF8nHTh9Jp9g8c",
+       "name": "MONERO / SOL",
+       "reserve_in_usd": "1889872165.1279",
+       "volume_usd": {
+        "h24": "3273321.79448757"
+       },
+       "pool_created_at": "2026-12-05T21:51:01Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "raydium-clmm",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_8VRxtBjtdA4t4WxqWVHqpoQTGLSLSPcGWtLw2P2XX7kj",
+      "type": "pool",
+      "attributes": {
+       "address": "8VRxtBjtdA4t4WxqWVHqpoQTGLSLSPcGWtLw2P2XX7kj",
+       "name": "MONERO / SOL",
+       "reserve_in_usd": "1735585097.1651",
+       "volume_usd": {
+        "h24": "3296946.91023653"
+       },
+       "pool_created_at": "2026-12-07T19:03:15Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "raydium-clmm",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_Hoa2tCQvUKQQHyPEtopNZw8ME62fBDkekXwwbWvYQTC",
+      "type": "pool",
+      "attributes": {
+       "address": "Hoa2tCQvUKQQHyPEtopNZw8ME62fBDkekXwwbWvYQTC",
+       "name": "MONERO / SOL",
+       "reserve_in_usd": "1735878159.1808",
+       "volume_usd": {
+        "h24": "3047163.86731892"
+       },
+       "pool_created_at": "2026-12-05T18:53:12Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "raydium-clmm",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "type": "pool",
+      "attributes": {
+       "address": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+       "name": "SOL / USDC",
+       "reserve_in_usd": "14180078.4735",
+       "volume_usd": {
+        "h24": "93190756.0101279"
+       },
+       "pool_created_at": "2026-05-01T00:00:06Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "orca",
+         "type": "dex"
+        }
+       }
+      }
+     }
+    ],
+    "included": [
+     {
+      "id": "raydium-clmm",
+      "type": "dex",
+      "attributes": {
+       "name": "Raydium (CLMM)"
+      }
+     },
+     {
+      "id": "orca",
+      "type": "dex",
+      "attributes": {
+       "name": "Orca"
+      }
+     }
+    ]
+   },
+   "info": {
+    "data": {
+     "id": "solana_So11111111111111111111111111111111111111112",
+     "type": "token",
+     "attributes": {
+      "address": "So11111111111111111111111111111111111111112",
+      "gt_score": 89.6103896103896,
+      "gt_verified": true,
+      "mint_authority": "no",
+      "freeze_authority": "no",
+      "is_honeypot": "unknown",
+      "holders": {
+       "count": 4364988,
+       "distribution_percentage": {
+        "top_10": "59.4396",
+        "11_20": "4.1054",
+        "21_40": "3.9033",
+        "rest": "32.5517"
+       },
+       "last_updated": "2026-12-07T23:23:21Z"
+      }
+     }
+    }
+   }
+  },
+  "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN": {
+   "token": {
+    "data": {
+     "id": "solana_JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+     "type": "token",
+     "attributes": {
+      "address": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+      "name": "Jupiter",
+      "symbol": "JUP",
+      "decimals": 6,
+      "price_usd": "0.2004497516",
+      "fdv_usd": "1375383039.34274",
+      "market_cap_usd": "665366732.362465",
+      "total_reserve_in_usd": "3126620.5052992147",
+      "volume_usd": {
+       "h24": "4110431.18182908"
+      },
+      "last_trade_timestamp": null
+     }
+    }
+   },
+   "pools": {
+    "data": [
+     {
+      "id": "solana_C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg",
+      "type": "pool",
+      "attributes": {
+       "address": "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg",
+       "name": "JUP / SOL",
+       "reserve_in_usd": "1376270.9365",
+       "volume_usd": {
+        "h24": "1013859.50759086"
+       },
+       "pool_created_at": "2024-03-19T03:11:43Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "meteora",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+      "type": "pool",
+      "attributes": {
+       "address": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+       "name": "JUP / SOL",
+       "reserve_in_usd": "415885.64",
+       "volume_usd": {
+        "h24": "1960142.37125107"
+       },
+       "pool_created_at": "2026-05-01T00:00:03Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "orca",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_Et6HnPjetV8AzmxNAfzKJ6ax5VM82ZB7phY465Ns5iZW",
+      "type": "pool",
+      "attributes": {
+       "address": "Et6HnPjetV8AzmxNAfzKJ6ax5VM82ZB7phY465Ns5iZW",
+       "name": "JUP / USDC",
+       "reserve_in_usd": "66088.117",
+       "volume_usd": {
+        "h24": "515506.770918094"
+       },
+       "pool_created_at": "2026-06-16T00:25:35Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "zerofi",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_HfgjZDmexhFVD28Vkb1NbQwWeXP3uDcVTLPjSGHmRHhL",
+      "type": "pool",
+      "attributes": {
+       "address": "HfgjZDmexhFVD28Vkb1NbQwWeXP3uDcVTLPjSGHmRHhL",
+       "name": "JUP / USDC",
+       "reserve_in_usd": "180859.5925",
+       "volume_usd": {
+        "h24": "139583.708684017"
+       },
+       "pool_created_at": "2024-05-27T22:12:00Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "meteora",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_2QrWsSWrGvoAqkDC5XSGqjS752RWLaopqAaGrbugSxBL",
+      "type": "pool",
+      "attributes": {
+       "address": "2QrWsSWrGvoAqkDC5XSGqjS752RWLaopqAaGrbugSxBL",
+       "name": "JUP / JitoSOL",
+       "reserve_in_usd": "298885.6831",
+       "volume_usd": {
+        "h24": "49399.9212642423"
+       },
+       "pool_created_at": "2024-03-19T03:11:43Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "meteora",
+         "type": "dex"
+        }
+       }
+      }
+     }
+    ],
+    "included": [
+     {
+      "id": "meteora",
+      "type": "dex",
+      "attributes": {
+       "name": "Meteora"
+      }
+     },
+     {
+      "id": "orca",
+      "type": "dex",
+      "attributes": {
+       "name": "Orca"
+      }
+     },
+     {
+      "id": "zerofi",
+      "type": "dex",
+      "attributes": {
+       "name": "ZeroFi"
+      }
+     }
+    ]
+   },
+   "info": {
+    "data": {
+     "id": "solana_JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+     "type": "token",
+     "attributes": {
+      "address": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+      "gt_score": 89.6103896103896,
+      "gt_verified": true,
+      "mint_authority": "no",
+      "freeze_authority": "no",
+      "is_honeypot": "unknown",
+      "holders": {
+       "count": 824918,
+       "distribution_percentage": {
+        "top_10": "64.687",
+        "11_20": "6.4325",
+        "21_40": "5.616",
+        "rest": "23.2645"
+       },
+       "last_updated": "2026-12-07T23:26:12Z"
+      }
+     }
+    }
+   }
+  },
+  "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263": {
+   "token": {
+    "data": {
+     "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+     "type": "token",
+     "attributes": {
+      "address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "name": "Bonk",
+      "symbol": "Bonk",
+      "decimals": 5,
+      "price_usd": "0.000001927498407",
+      "fdv_usd": "169608800.251863",
+      "market_cap_usd": "169608800.251867",
+      "total_reserve_in_usd": "1298751.5894651136",
+      "volume_usd": {
+       "h24": "1099553.86442685"
+      },
+      "last_trade_timestamp": null
+     }
+    }
+   },
+   "pools": {
+    "data": [
+     {
+      "id": "solana_5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9",
+      "type": "pool",
+      "attributes": {
+       "address": "5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9",
+       "name": "Bonk / SOL",
+       "reserve_in_usd": "186656.5665",
+       "volume_usd": {
+        "h24": "448152.902049387"
+       },
+       "pool_created_at": "2026-05-01T00:00:04Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "orca",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_31p1hptjhFo6ZD8oBqkfutNXQKGGPyi7YcEAfsyKW777",
+      "type": "pool",
+      "attributes": {
+       "address": "31p1hptjhFo6ZD8oBqkfutNXQKGGPyi7YcEAfsyKW777",
+       "name": "Bonk / USDC",
+       "reserve_in_usd": "187547.138",
+       "volume_usd": {
+        "h24": "234188.40110647"
+       },
+       "pool_created_at": "2026-05-01T01:08:20Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "meteora",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_5Dp922oSaj9rdLHTxZzq1B7QV7KmwY7U7K1JNCRhc45J",
+      "type": "pool",
+      "attributes": {
+       "address": "5Dp922oSaj9rdLHTxZzq1B7QV7KmwY7U7K1JNCRhc45J",
+       "name": "Bonk / USDC",
+       "reserve_in_usd": "61416.6212",
+       "volume_usd": {
+        "h24": "233495.052222269"
+       },
+       "pool_created_at": "2026-06-16T19:28:58Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "zerofi",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_3ne4mWqdYuNiYrYZC9TrA3FcfuFdErghH97vNPbjicr1",
+      "type": "pool",
+      "attributes": {
+       "address": "3ne4mWqdYuNiYrYZC9TrA3FcfuFdErghH97vNPbjicr1",
+       "name": "Bonk / SOL",
+       "reserve_in_usd": "48121.483",
+       "volume_usd": {
+        "h24": "7525.9225111061"
+       },
+       "pool_created_at": "2023-07-05T14:33:04Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "orca",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_AtcGozT6i1GR3wJAjVwRwmt7qbHqZrBUqKs2DcMAKoVe",
+      "type": "pool",
+      "attributes": {
+       "address": "AtcGozT6i1GR3wJAjVwRwmt7qbHqZrBUqKs2DcMAKoVe",
+       "name": "Bonk / SOL",
+       "reserve_in_usd": "31064.0114",
+       "volume_usd": {
+        "h24": "10999.9164303185"
+       },
+       "pool_created_at": "2024-03-19T03:11:43Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "meteora",
+         "type": "dex"
+        }
+       }
+      }
+     }
+    ],
+    "included": [
+     {
+      "id": "orca",
+      "type": "dex",
+      "attributes": {
+       "name": "Orca"
+      }
+     },
+     {
+      "id": "meteora",
+      "type": "dex",
+      "attributes": {
+       "name": "Meteora"
+      }
+     },
+     {
+      "id": "zerofi",
+      "type": "dex",
+      "attributes": {
+       "name": "ZeroFi"
+      }
+     }
+    ]
+   },
+   "info": {
+    "data": {
+     "id": "solana_DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+     "type": "token",
+     "attributes": {
+      "address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+      "gt_score": 59.420811688311694,
+      "gt_verified": true,
+      "mint_authority": "no",
+      "freeze_authority": "no",
+      "is_honeypot": "unknown",
+      "holders": {
+       "count": 1015296,
+       "distribution_percentage": {
+        "top_10": "40.7785",
+        "11_20": "9.9642",
+        "21_40": "11.3057",
+        "rest": "37.9516"
+       },
+       "last_updated": "2026-12-07T23:13:33Z"
+      }
+     }
+    }
+   }
+  },
+  "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm": {
+   "token": {
+    "data": {
+     "id": "solana_EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+     "type": "token",
+     "attributes": {
+      "address": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+      "name": "dogwifhat",
+      "symbol": "$WIF",
+      "decimals": 6,
+      "price_usd": "0.1240450795",
+      "fdv_usd": "123900719.702795",
+      "market_cap_usd": "123911903.743032",
+      "total_reserve_in_usd": "2409600.10660511",
+      "volume_usd": {
+       "h24": "902578.288920964"
+      },
+      "last_trade_timestamp": null
+     }
+    }
+   },
+   "pools": {
+    "data": [
+     {
+      "id": "solana_EP2ib6dYdEeqD8MfE2ezHCxX3kP3K2eLKkirfPm5eyMx",
+      "type": "pool",
+      "attributes": {
+       "address": "EP2ib6dYdEeqD8MfE2ezHCxX3kP3K2eLKkirfPm5eyMx",
+       "name": "$WIF / SOL",
+       "reserve_in_usd": "3435931.7839",
+       "volume_usd": {
+        "h24": "463460.531772989"
+       },
+       "pool_created_at": "2023-11-20T20:10:04Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "raydium",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_D6NdKrKNQPmRZCCnG1GqXtF7MMoHB7qR6GU5TkG59Qz1",
+      "type": "pool",
+      "attributes": {
+       "address": "D6NdKrKNQPmRZCCnG1GqXtF7MMoHB7qR6GU5TkG59Qz1",
+       "name": "$WIF / SOL",
+       "reserve_in_usd": "88422.0882",
+       "volume_usd": {
+        "h24": "207302.794403675"
+       },
+       "pool_created_at": "2026-05-01T00:00:06Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "orca",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_F6abSU9b6MzAU9xwQDvz6SFHCtv4xiUr11NMnghXt6ey",
+      "type": "pool",
+      "attributes": {
+       "address": "F6abSU9b6MzAU9xwQDvz6SFHCtv4xiUr11NMnghXt6ey",
+       "name": "USD / $WIF",
+       "reserve_in_usd": "2173.3824",
+       "volume_usd": {
+        "h24": "97279.7019364702"
+       },
+       "pool_created_at": "2026-12-07T00:33:06Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "pump-fun",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_Dnqn3oX7RebBstC4u8dbecdP8kB8cY3KUT4Um5NwQqhp",
+      "type": "pool",
+      "attributes": {
+       "address": "Dnqn3oX7RebBstC4u8dbecdP8kB8cY3KUT4Um5NwQqhp",
+       "name": "USDC / $WIF",
+       "reserve_in_usd": "2287.0223",
+       "volume_usd": {
+        "h24": "43156.8684756326"
+       },
+       "pool_created_at": "2026-12-02T13:18:36Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "pump-fun",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_BUC3eDowAizobFaWTGELJjkvip3Yv4NURqHoyafnckin",
+      "type": "pool",
+      "attributes": {
+       "address": "BUC3eDowAizobFaWTGELJjkvip3Yv4NURqHoyafnckin",
+       "name": "LILWIF / $WIF",
+       "reserve_in_usd": "2248.6124",
+       "volume_usd": {
+        "h24": "25807.9463206456"
+       },
+       "pool_created_at": "2026-12-07T06:58:37Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "pump-fun",
+         "type": "dex"
+        }
+       }
+      }
+     }
+    ],
+    "included": [
+     {
+      "id": "raydium",
+      "type": "dex",
+      "attributes": {
+       "name": "Raydium"
+      }
+     },
+     {
+      "id": "orca",
+      "type": "dex",
+      "attributes": {
+       "name": "Orca"
+      }
+     },
+     {
+      "id": "pump-fun",
+      "type": "dex",
+      "attributes": {
+       "name": "Pump.fun"
+      }
+     }
+    ]
+   },
+   "info": {
+    "data": {
+     "id": "solana_EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+     "type": "token",
+     "attributes": {
+      "address": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+      "gt_score": 86.49350649350649,
+      "gt_verified": true,
+      "mint_authority": "no",
+      "freeze_authority": "no",
+      "is_honeypot": "unknown",
+      "holders": {
+       "count": 264969,
+       "distribution_percentage": {
+        "top_10": "44.8587",
+        "11_20": "11.1023",
+        "21_40": "14.0584",
+        "rest": "29.9806"
+       },
+       "last_updated": "2026-12-07T23:27:11Z"
+      }
+     }
+    }
+   }
+  },
+  "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": {
+   "token": {
+    "data": {
+     "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+     "type": "token",
+     "attributes": {
+      "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "name": "USD Coin",
+      "symbol": "USDC",
+      "decimals": 6,
+      "price_usd": "0.9977682456",
+      "fdv_usd": "8384223204.63979",
+      "market_cap_usd": "69051742437.755",
+      "total_reserve_in_usd": "293595430.7787209",
+      "volume_usd": {
+       "h24": "647722516.814514"
+      },
+      "last_trade_timestamp": null
+     }
+    }
+   },
+   "pools": {
+    "data": [
+     {
+      "id": "solana_6nZfZE76wXYCSnRwmpQs1Dvz9QqyYNEzffDRUccHKvQy",
+      "type": "pool",
+      "attributes": {
+       "address": "6nZfZE76wXYCSnRwmpQs1Dvz9QqyYNEzffDRUccHKvQy",
+       "name": "MONERO / USDC",
+       "reserve_in_usd": "5933763245.6429",
+       "volume_usd": {
+        "h24": "760562.245517164"
+       },
+       "pool_created_at": "2026-12-05T05:48:22Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "raydium-clmm",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_87nZScxSU4ZDrWBpztvv3UaUnJzNxigHzAmFgBUXm5qh",
+      "type": "pool",
+      "attributes": {
+       "address": "87nZScxSU4ZDrWBpztvv3UaUnJzNxigHzAmFgBUXm5qh",
+       "name": "STELLAR / USDC",
+       "reserve_in_usd": "1191766125.4744",
+       "volume_usd": {
+        "h24": "2359927.81963594"
+       },
+       "pool_created_at": "2026-12-07T01:05:59Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "raydium-clmm",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_27d39pGpojuUEVaV25YNdr2uJQymWyBDy1JSy9gs6a2L",
+      "type": "pool",
+      "attributes": {
+       "address": "27d39pGpojuUEVaV25YNdr2uJQymWyBDy1JSy9gs6a2L",
+       "name": "MONERO / USDC",
+       "reserve_in_usd": "797963118.1849",
+       "volume_usd": {
+        "h24": "2736440.786232"
+       },
+       "pool_created_at": "2026-12-07T00:43:47Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "raydium-clmm",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_6XBYZTGMVRbn9F8jAhZUxy4k5PLmB2HTTxgMZXVZZvcn",
+      "type": "pool",
+      "attributes": {
+       "address": "6XBYZTGMVRbn9F8jAhZUxy4k5PLmB2HTTxgMZXVZZvcn",
+       "name": "MONERO / USDC",
+       "reserve_in_usd": "870908914.6338",
+       "volume_usd": {
+        "h24": "2081067.31977412"
+       },
+       "pool_created_at": "2026-12-07T09:43:28Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "raydium-clmm",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_44UqXNMWtCJtuaxt5RyCC4i7SEz8bvWDfNzyYyS5ngnh",
+      "type": "pool",
+      "attributes": {
+       "address": "44UqXNMWtCJtuaxt5RyCC4i7SEz8bvWDfNzyYyS5ngnh",
+       "name": "MINIMAXB / USDC",
+       "reserve_in_usd": "2164134780.8424",
+       "volume_usd": {
+        "h24": "827922.97325987"
+       },
+       "pool_created_at": "2026-12-07T04:34:08Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "raydium-clmm",
+         "type": "dex"
+        }
+       }
+      }
+     }
+    ],
+    "included": [
+     {
+      "id": "raydium-clmm",
+      "type": "dex",
+      "attributes": {
+       "name": "Raydium (CLMM)"
+      }
+     }
+    ]
+   },
+   "info": {
+    "data": {
+     "id": "solana_EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+     "type": "token",
+     "attributes": {
+      "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "gt_score": 79.22077922077922,
+      "gt_verified": true,
+      "mint_authority": "yes",
+      "freeze_authority": "yes",
+      "is_honeypot": "unknown",
+      "holders": {
+       "count": 9684184,
+       "distribution_percentage": {
+        "top_10": "40.5938",
+        "11_20": "5.6689",
+        "21_40": "4.931",
+        "rest": "48.8063"
+       },
+       "last_updated": "2026-12-07T23:15:15Z"
+      }
+     }
+    }
+   }
+  },
+  "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr": {
+   "token": {
+    "data": {
+     "id": "solana_7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+     "type": "token",
+     "attributes": {
+      "address": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+      "name": "POPCAT",
+      "symbol": "POPCAT",
+      "decimals": 9,
+      "price_usd": "0.0238554981",
+      "fdv_usd": "23376729.0469985",
+      "market_cap_usd": "23377879.3016984",
+      "total_reserve_in_usd": "4088310.6093149725",
+      "volume_usd": {
+       "h24": "173536.526817791"
+      },
+      "last_trade_timestamp": null
+     }
+    }
+   },
+   "pools": {
+    "data": [
+     {
+      "id": "solana_FRhB8L7Y9Qq41qZXYLtC2nw8An1RJfLLxRF2x9RwLLMo",
+      "type": "pool",
+      "attributes": {
+       "address": "FRhB8L7Y9Qq41qZXYLtC2nw8An1RJfLLxRF2x9RwLLMo",
+       "name": "POPCAT / SOL",
+       "reserve_in_usd": "1956603.9829",
+       "volume_usd": {
+        "h24": "120800.956538079"
+       },
+       "pool_created_at": "2023-12-12T22:00:11Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "raydium",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_HBS7a3br8GMMWuqVa7VB3SMFa7xVi1tSFdoF5w4ZZ3kS",
+      "type": "pool",
+      "attributes": {
+       "address": "HBS7a3br8GMMWuqVa7VB3SMFa7xVi1tSFdoF5w4ZZ3kS",
+       "name": "POPCAT / USDC",
+       "reserve_in_usd": "433947.7305",
+       "volume_usd": {
+        "h24": "51138.591965224"
+       },
+       "pool_created_at": "2023-12-14T00:01:11Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "raydium",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_3vLdPpJQcCHASNJnp8gJXx3Q6Wx9cUjXadhRSyimk16z",
+      "type": "pool",
+      "attributes": {
+       "address": "3vLdPpJQcCHASNJnp8gJXx3Q6Wx9cUjXadhRSyimk16z",
+       "name": "POPCAT / Coinomi",
+       "reserve_in_usd": "41773.832",
+       "volume_usd": {
+        "h24": "377.3193544665"
+       },
+       "pool_created_at": "2025-11-21T08:25:35Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "orca",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_AHTTzwf3GmVMJdxWM8v2MSxyjZj8rQR6hyAC3g9477Yj",
+      "type": "pool",
+      "attributes": {
+       "address": "AHTTzwf3GmVMJdxWM8v2MSxyjZj8rQR6hyAC3g9477Yj",
+       "name": "POPCAT / SOL",
+       "reserve_in_usd": "8196.2495",
+       "volume_usd": {
+        "h24": "178.3875370768"
+       },
+       "pool_created_at": "2026-05-01T00:03:14Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "orca",
+         "type": "dex"
+        }
+       }
+      }
+     },
+     {
+      "id": "solana_4my19rfJCT6AAL56ai4ZGRtjFocF1nYts5kXmSFLfhvH",
+      "type": "pool",
+      "attributes": {
+       "address": "4my19rfJCT6AAL56ai4ZGRtjFocF1nYts5kXmSFLfhvH",
+       "name": "POPCAT / TOPCAT",
+       "reserve_in_usd": "7333.259",
+       "volume_usd": {
+        "h24": "121.9655167886"
+       },
+       "pool_created_at": "2026-09-18T23:11:51Z"
+      },
+      "relationships": {
+       "dex": {
+        "data": {
+         "id": "raydium",
+         "type": "dex"
+        }
+       }
+      }
+     }
+    ],
+    "included": [
+     {
+      "id": "raydium",
+      "type": "dex",
+      "attributes": {
+       "name": "Raydium"
+      }
+     },
+     {
+      "id": "orca",
+      "type": "dex",
+      "attributes": {
+       "name": "Orca"
+      }
+     }
+    ]
+   },
+   "info": {
+    "data": {
+     "id": "solana_7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+     "type": "token",
+     "attributes": {
+      "address": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
+      "gt_score": 89.1948051948052,
+      "gt_verified": true,
+      "mint_authority": "no",
+      "freeze_authority": "no",
+      "is_honeypot": "unknown",
+      "holders": {
+       "count": 137153,
+       "distribution_percentage": {
+        "top_10": "41.6304",
+        "11_20": "11.8193",
+        "21_40": "12.4365",
+        "rest": "34.1138"
+       },
+       "last_updated": "2026-12-07T23:25:57Z"
+      }
+     }
+    }
+   }
+  }
+ }
+}

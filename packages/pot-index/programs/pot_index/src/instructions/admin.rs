@@ -1,8 +1,8 @@
 use anchor_lang::prelude::*;
 use anchor_lang::system_program::{self, Transfer};
-use anchor_spl::token::Mint;
+use anchor_spl::{token::Mint, token_interface::Mint as AnyMint};
 
-use crate::{constants::*, errors::PotError, oracle, program::PotIndex, state::*};
+use crate::{constants::*, errors::PotError, oracle, program::PotIndex, state::*, token_util};
 
 /// Shared by `init_config` and `set_config` so the bounds cannot drift apart.
 fn validate_price_age(secs: u64) -> Result<()> {
@@ -46,6 +46,8 @@ pub fn handle_init_config(ctx: Context<InitConfig>, treasury: Pubkey, max_price_
     c.pot_count = 0;
     c.bump = ctx.bumps.config;
     c.pending_admin_expiry_slot = 0;
+    c.oracle_authority = Pubkey::default();
+    c.oracle_conf_bps = DEFAULT_ORACLE_CONF_BPS;
     Ok(())
 }
 
@@ -122,30 +124,32 @@ pub fn handle_accept_admin(ctx: Context<AcceptAdmin>) -> Result<()> {
     Ok(())
 }
 
-/// Size of a v1.1 `Config`: everything before `pending_admin_expiry_slot`.
-const CONFIG_LEN_V1_1: usize = 8 + Config::INIT_SPACE - 8;
+/// Sizes of the older `Config` layouts `migrate_config` grows. Every version only appended fields.
+/// v1.1: everything before `pending_admin_expiry_slot`. v1.2: everything before `oracle_authority`.
+const CONFIG_LEN_V1_2: usize = 8 + Config::INIT_SPACE - 32 - 2;
+const CONFIG_LEN_V1_1: usize = CONFIG_LEN_V1_2 - 8;
 
 #[derive(Accounts)]
 pub struct MigrateConfig<'info> {
     #[account(mut)]
     pub admin: Signer<'info>,
-    /// CHECK: a v1.1 `Config`, which `Account<Config>` can no longer deserialize; owner, size,
+    /// CHECK: an older `Config`, which `Account<Config>` can no longer deserialize; owner, size,
     /// discriminator and admin are checked in the handler.
     #[account(mut, seeds = [CONFIG_SEED], bump)]
     pub config: UncheckedAccount<'info>,
     pub system_program: Program<'info, System>,
 }
 
-/// One-off, admin-only: grow a v1.1 `Config` to the current layout by appending
-/// `pending_admin_expiry_slot` (zero, i.e. no transfer pending). Every instruction that loads
-/// `Config` fails between the program upgrade and this call, so run it right after upgrading.
-/// Remove once every deployment has been migrated; fresh deployments never need it.
+/// One-off, admin-only: grow a v1.1 or v1.2 `Config` to the current layout. The appended fields
+/// read zero (no admin transfer pending, no oracle authority), except `oracle_conf_bps`, which gets
+/// its default. Every instruction that loads `Config` fails between the program upgrade and this
+/// call, so run it right after upgrading. Fresh deployments never need it.
 pub fn handle_migrate_config(ctx: Context<MigrateConfig>) -> Result<()> {
     let config = ctx.accounts.config.to_account_info();
     require_keys_eq!(*config.owner, crate::ID, anchor_lang::error::ErrorCode::AccountOwnedByWrongProgram);
     {
         let data = config.try_borrow_data()?;
-        require!(data.len() == CONFIG_LEN_V1_1, PotError::ConfigAlreadyMigrated);
+        require!(data.len() == CONFIG_LEN_V1_1 || data.len() == CONFIG_LEN_V1_2, PotError::ConfigAlreadyMigrated);
         require!(&data[..8] == Config::DISCRIMINATOR, anchor_lang::error::ErrorCode::AccountDiscriminatorMismatch);
         // `admin` is the first field after the discriminator.
         require!(data[8..40] == ctx.accounts.admin.key().to_bytes(), PotError::Unauthorized);
@@ -161,8 +165,10 @@ pub fn handle_migrate_config(ctx: Context<MigrateConfig>) -> Result<()> {
             missing_rent,
         )?;
     }
-    // Zero-extends: the old bytes keep their offsets and the appended field reads 0.
+    // Zero-extends: the old bytes keep their offsets and the appended fields read 0.
     config.resize(new_len)?;
+    // `oracle_conf_bps` is the last field.
+    config.try_borrow_mut_data()?[new_len - 2..].copy_from_slice(&DEFAULT_ORACLE_CONF_BPS.to_le_bytes());
     Ok(())
 }
 
@@ -172,9 +178,10 @@ pub struct RegisterAsset<'info> {
     pub admin: Signer<'info>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump, has_one = admin @ PotError::Unauthorized)]
     pub config: Account<'info, Config>,
-    pub mint: Account<'info, Mint>,
-    /// CHECK: a Pyth `PriceUpdateV2` for `feed_id`; owner, feed id, age and confidence are
-    /// checked by `oracle::read_price` in the handler.
+    /// Classic SPL Token or Token-2022; extensions are vetted in the handler.
+    pub mint: InterfaceAccount<'info, AnyMint>,
+    /// CHECK: a live price for `feed_id`: a Pyth `PriceUpdateV2` or this program's `PriceFeed`;
+    /// owner, feed id, age and confidence are checked by `oracle::read_price` in the handler.
     pub price_update: UncheckedAccount<'info>,
     #[account(
         init,
@@ -191,9 +198,12 @@ pub fn handle_register_asset(ctx: Context<RegisterAsset>, feed_id: [u8; 32]) -> 
     // The cash currency can never be a leg: its vault would be the Pot's cash vault and NAV / exit
     // would count it twice. (Review F5.)
     require_keys_neq!(ctx.accounts.mint.key(), ctx.accounts.config.usdc_mint, PotError::InvalidLeg);
-    // A freeze on any leg vault would block every exit, since exits pay every leg (review F8). v1
-    // lists only assets nobody can freeze; freezable ones need a product whose exit can skip a leg.
-    require!(ctx.accounts.mint.freeze_authority.is_none(), PotError::FreezableMint);
+    // Issuer powers: classic freeze authority, or Token-2022 extensions (tokenized stocks). Only a
+    // vetted set of extensions is accepted (token_util::check_mint_extensions). A freeze or pause
+    // no longer blocks exits: the in-kind exit turns a blocked leg's share into a claim (review F8,
+    // v2), so freezable mints can be listed; their powers are recorded in `flags` for disclosure.
+    let mint_info = ctx.accounts.mint.to_account_info();
+    let flags = token_util::check_mint_extensions(&mint_info)?;
     // The feed must have a live price now. A mistyped or unentitled feed id would otherwise surface
     // only at the first deposit, after a creator has finalized a Pot whose legs cannot change.
     // This proves the feed exists, not that it prices this mint (review F2).
@@ -209,6 +219,8 @@ pub fn handle_register_asset(ctx: Context<RegisterAsset>, feed_id: [u8; 32]) -> 
     a.decimals = ctx.accounts.mint.decimals;
     a.enabled = true;
     a.bump = ctx.bumps.asset;
+    a.token_program = *mint_info.owner;
+    a.flags = flags;
     emit!(AssetRegistered { mint: a.mint, feed_id });
     Ok(())
 }
@@ -220,8 +232,8 @@ pub struct UpdateAsset<'info> {
     pub config: Account<'info, Config>,
     #[account(mut, seeds = [ASSET_SEED, asset.mint.as_ref()], bump = asset.bump)]
     pub asset: Account<'info, AssetConfig>,
-    /// CHECK: needed only when `feed_id` changes: a Pyth `PriceUpdateV2` for the new feed,
-    /// checked by `oracle::read_price` in the handler.
+    /// CHECK: needed only when `feed_id` changes: a Pyth `PriceUpdateV2` or a `PriceFeed` for the
+    /// new feed, checked by `oracle::read_price` in the handler.
     pub price_update: Option<UncheckedAccount<'info>>,
 }
 

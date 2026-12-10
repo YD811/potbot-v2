@@ -2,6 +2,7 @@ use anchor_lang::prelude::*;
 use anchor_spl::{
     associated_token::AssociatedToken,
     token::{Mint, Token, TokenAccount},
+    token_interface::{Mint as AnyMint, TokenAccount as AnyTokenAccount, TokenInterface},
 };
 
 use crate::{constants::*, errors::PotError, state::*};
@@ -97,16 +98,20 @@ pub struct AddLeg<'info> {
     pub pot: Account<'info, Pot>,
     #[account(seeds = [ASSET_SEED, mint.key().as_ref()], bump = asset.bump)]
     pub asset: Account<'info, AssetConfig>,
-    #[account(address = asset.mint)]
-    pub mint: Account<'info, Mint>,
+    #[account(address = asset.mint, mint::token_program = token_program)]
+    pub mint: InterfaceAccount<'info, AnyMint>,
+    /// The vault is the Pot's associated account under the mint's own token program (SPL Token or
+    /// Token-2022).
     #[account(
         init_if_needed,
         payer = creator,
         associated_token::mint = mint,
         associated_token::authority = pot,
+        associated_token::token_program = token_program,
     )]
-    pub vault: Account<'info, TokenAccount>,
-    pub token_program: Program<'info, Token>,
+    pub vault: InterfaceAccount<'info, AnyTokenAccount>,
+    #[account(address = asset.token_program @ crate::errors::PotError::BadTokenProgram)]
+    pub token_program: Interface<'info, TokenInterface>,
     pub associated_token_program: Program<'info, AssociatedToken>,
     pub system_program: Program<'info, System>,
 }
@@ -126,6 +131,7 @@ pub fn handle_add_leg(ctx: Context<AddLeg>, weight_bps: u16) -> Result<()> {
         feed_id: ctx.accounts.asset.feed_id,
         weight_bps,
         decimals: ctx.accounts.asset.decimals,
+        claimed: 0,
     });
     Ok(())
 }

@@ -578,7 +578,7 @@ fn substituted_accounts_are_refused() {
     let foreign = set_ata(&mut w.svm, &w.sol, &w.keeper.pubkey(), 1_000_000_000);
     let mut d = deposit_ix(&w, &k, 100_000_000, 0, false);
     let n = d.accounts.len();
-    d.accounts[n - 4] = AccountMeta::new_readonly(foreign, false);
+    d.accounts[n - 6] = AccountMeta::new_readonly(foreign, false);
     let err = send(&mut w.svm, &[d], &w.user, &[]).unwrap_err();
     assert!(err.contains("VaultMismatch"), "{err}");
 
@@ -725,49 +725,53 @@ fn set_config_rejects_no_ops_and_admin_proposals_expire() {
     assert_eq!((cfg.admin, cfg.pending_admin, cfg.pending_admin_expiry_slot), (creator, Pubkey::default(), 0));
 }
 
-/// `migrate_config` grows a v1.1 Config (no `pending_admin_expiry_slot`) in place, keeps every
-/// field, is admin-only, and runs once.
+/// `migrate_config` grows an older Config in place (v1.1: no `pending_admin_expiry_slot`; v1.2: no
+/// oracle fields), keeps every field, is admin-only, and runs once.
 #[test]
-fn migrate_config_grows_a_v1_1_config() {
-    let mut w = setup();
-    let current = w.svm.get_account(&w.config).unwrap();
-    let before = Config::try_deserialize(&mut &current.data[..]).unwrap();
-    let old_len = 8 + Config::INIT_SPACE - 8;
-    let mut old = current.clone();
-    old.data.truncate(old_len);
-    old.lamports = w.svm.minimum_balance_for_rent_exemption(old_len);
-    w.svm.set_account(w.config, old).unwrap();
+fn migrate_config_grows_older_configs() {
+    for cut in [8 + 32 + 2, 32 + 2] {
+        let mut w = setup();
+        let current = w.svm.get_account(&w.config).unwrap();
+        let before = Config::try_deserialize(&mut &current.data[..]).unwrap();
+        let old_len = 8 + Config::INIT_SPACE - cut;
+        let mut old = current.clone();
+        old.data.truncate(old_len);
+        old.lamports = w.svm.minimum_balance_for_rent_exemption(old_len);
+        w.svm.set_account(w.config, old).unwrap();
 
-    // Until migrated, instructions that load Config fail.
-    let pause = set_config_ix(&w, config_update(Some(true), None));
-    let err = send(&mut w.svm, std::slice::from_ref(&pause), &w.admin, &[]).unwrap_err();
-    assert!(err.contains("AccountDidNotDeserialize"), "{err}");
+        // Until migrated, instructions that load Config fail.
+        let pause = set_config_ix(&w, config_update(Some(true), None));
+        let err = send(&mut w.svm, std::slice::from_ref(&pause), &w.admin, &[]).unwrap_err();
+        assert!(err.contains("AccountDidNotDeserialize"), "{err}");
 
-    let migrate = |signer: Pubkey| {
-        ix(
-            pot_index::instruction::MigrateConfig {},
-            pot_index::accounts::MigrateConfig { admin: signer, config: w.config, system_program: SYSTEM },
-            vec![],
-        )
-    };
-    let err = send(&mut w.svm, &[migrate(w.creator.pubkey())], &w.creator, &[]).unwrap_err();
-    assert!(err.contains("Unauthorized"), "{err}");
-    send(&mut w.svm, &[migrate(w.admin.pubkey())], &w.admin, &[]).unwrap();
+        let migrate = |signer: Pubkey| {
+            ix(
+                pot_index::instruction::MigrateConfig {},
+                pot_index::accounts::MigrateConfig { admin: signer, config: w.config, system_program: SYSTEM },
+                vec![],
+            )
+        };
+        let err = send(&mut w.svm, &[migrate(w.creator.pubkey())], &w.creator, &[]).unwrap_err();
+        assert!(err.contains("Unauthorized"), "{err}");
+        send(&mut w.svm, &[migrate(w.admin.pubkey())], &w.admin, &[]).unwrap();
 
-    let acc = w.svm.get_account(&w.config).unwrap();
-    assert_eq!(acc.data.len(), 8 + Config::INIT_SPACE);
-    assert!(acc.lamports >= w.svm.minimum_balance_for_rent_exemption(acc.data.len()));
-    let after = Config::try_deserialize(&mut &acc.data[..]).unwrap();
-    assert_eq!(
-        (after.admin, after.pending_admin, after.treasury, after.usdc_mint, after.max_price_age_secs, after.paused, after.pot_count, after.bump),
-        (before.admin, before.pending_admin, before.treasury, before.usdc_mint, before.max_price_age_secs, before.paused, before.pot_count, before.bump),
-    );
-    assert_eq!(after.pending_admin_expiry_slot, 0);
+        let acc = w.svm.get_account(&w.config).unwrap();
+        assert_eq!(acc.data.len(), 8 + Config::INIT_SPACE);
+        assert!(acc.lamports >= w.svm.minimum_balance_for_rent_exemption(acc.data.len()));
+        let after = Config::try_deserialize(&mut &acc.data[..]).unwrap();
+        assert_eq!(
+            (after.admin, after.pending_admin, after.treasury, after.usdc_mint, after.max_price_age_secs, after.paused, after.pot_count, after.bump),
+            (before.admin, before.pending_admin, before.treasury, before.usdc_mint, before.max_price_age_secs, before.paused, before.pot_count, before.bump),
+        );
+        assert_eq!(after.pending_admin_expiry_slot, 0);
+        // No oracle authority until the admin names one; the confidence band gets its default.
+        assert_eq!((after.oracle_authority, after.oracle_conf_bps), (Pubkey::default(), 50));
 
-    w.svm.expire_blockhash();
-    let err = send(&mut w.svm, &[migrate(w.admin.pubkey())], &w.admin, &[]).unwrap_err();
-    assert!(err.contains("ConfigAlreadyMigrated"), "{err}");
-    send(&mut w.svm, &[pause], &w.admin, &[]).unwrap();
+        w.svm.expire_blockhash();
+        let err = send(&mut w.svm, &[migrate(w.admin.pubkey())], &w.admin, &[]).unwrap_err();
+        assert!(err.contains("ConfigAlreadyMigrated"), "{err}");
+        send(&mut w.svm, &[pause], &w.admin, &[]).unwrap();
+    }
 }
 
 /// `update_asset` toggles an asset and repoints its feed (with a live price for the new feed);
@@ -836,8 +840,10 @@ fn partially_verified_price_is_refused() {
 
 /// F8: a mint with a freeze authority cannot be listed, since a frozen leg vault would block
 /// every exit.
+/// v2: a freezable mint can be listed (a frozen leg becomes a claim on exit, see token2022.rs);
+/// the issuer's power is recorded in the asset's flags for disclosure.
 #[test]
-fn freezable_mint_cannot_be_registered() {
+fn freezable_mint_is_listed_with_its_flag() {
     let mut w = setup();
     let mint = set_mint(&mut w.svm, 9);
     let mut acc = w.svm.get_account(&mint).unwrap();
@@ -856,6 +862,8 @@ fn freezable_mint_cannot_be_registered() {
         },
         vec![],
     );
-    let err = send(&mut w.svm, &[i], &w.admin, &[]).unwrap_err();
-    assert!(err.contains("FreezableMint"), "{err}");
+    send(&mut w.svm, &[i], &w.admin, &[]).unwrap();
+    let a = read_asset(&w, &mint);
+    assert_eq!(a.token_program, TOKEN);
+    assert_eq!(a.flags, pot_index::constants::ASSET_FLAG_FREEZABLE);
 }

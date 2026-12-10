@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server'
+import { PRICE_ORACLE } from '@/lib/pot-index/coingecko-oracle.server'
 
 /**
  * Same-origin proxy for Pyth Hermes. The public Hermes endpoint does not send CORS headers
  * for browser callers, so the web client talks to /api/pot-index/hermes/... instead and the
  * server forwards to Hermes with the Pyth API key (PYTH_API_KEY env). Read-only GET passthrough.
+ * Only for PRICE_ORACLE=pyth: with the CoinGecko oracle (the default) it answers 410 and never
+ * reaches Hermes.
  */
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -13,6 +16,7 @@ const UPSTREAM = process.env.PYTH_HERMES_UPSTREAM ?? 'https://hermes.pyth.networ
 const API_KEY = process.env.PYTH_API_KEY
 
 export async function GET(req: Request, ctx: { params: Promise<{ path: string[] }> }) {
+  if (PRICE_ORACLE === 'coingecko') return NextResponse.json({ error: 'Hermes is not used with PRICE_ORACLE=coingecko' }, { status: 410 })
   const { path } = await ctx.params
   const url = new URL(req.url)
   const target = `${UPSTREAM}/${path.join('/')}${url.search}`

@@ -21,31 +21,38 @@ use anchor_lang::{
     solana_program::instruction::{get_stack_height, TRANSACTION_LEVEL_STACK_HEIGHT},
     Discriminator,
 };
-use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
+use anchor_spl::{
+    token::{Token, TokenAccount},
+    token_interface::{Mint as AnyMint, TokenAccount as AnyTokenAccount},
+};
 
-use crate::{constants::*, errors::PotError, oracle, state::*};
+use crate::{constants::*, errors::PotError, oracle, state::*, token_util};
 
-/// remaining_accounts: for each leg i: `[vault_i, pyth_price_update_i]` (same as deposit).
+/// remaining_accounts: for each leg i: `[vault_i, pyth_price_update_i, mint_i]` (same as deposit).
 #[derive(Accounts)]
 pub struct RebalanceOpen<'info> {
     #[account(mut)]
     pub keeper: Signer<'info>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
-    pub config: Account<'info, Config>,
+    pub config: Box<Account<'info, Config>>,
     #[account(mut, seeds = [POT_SEED, pot.index_mint.as_ref()], bump = pot.bump)]
-    pub pot: Account<'info, Pot>,
+    pub pot: Box<Account<'info, Pot>>,
     #[account(address = pot.cash_vault)]
-    pub cash_vault: Account<'info, TokenAccount>,
+    pub cash_vault: Box<Account<'info, TokenAccount>>,
     /// Vault of the leg being sold (asset leg or the cash vault).
     #[account(mut)]
-    pub out_vault: Account<'info, TokenAccount>,
-    pub out_mint: Account<'info, Mint>,
+    pub out_vault: Box<InterfaceAccount<'info, AnyTokenAccount>>,
+    pub out_mint: Box<InterfaceAccount<'info, AnyMint>>,
     /// Keeper's token account for the sold asset.
     #[account(mut, token::mint = out_mint, token::authority = keeper)]
-    pub keeper_out_ata: Account<'info, TokenAccount>,
+    pub keeper_out_ata: Box<InterfaceAccount<'info, AnyTokenAccount>>,
     /// Vault of the leg being bought; its balance is snapshotted here and checked at close.
-    pub in_vault: Account<'info, TokenAccount>,
+    pub in_vault: Box<InterfaceAccount<'info, AnyTokenAccount>>,
+    /// SPL Token; also the cash leg's program.
     pub token_program: Program<'info, Token>,
+    /// CHECK: Token-2022, needed in the transaction only when the sold leg is a Token-2022 mint.
+    /// The program actually invoked is the sold mint's owner (token_util::transfer).
+    pub token_2022_program: Option<UncheckedAccount<'info>>,
     /// CHECK: the Instructions sysvar, address-checked.
     #[account(address = anchor_lang::compat::solana_instructions_sysvar::ID)]
     pub instructions: UncheckedAccount<'info>,
@@ -136,8 +143,10 @@ pub fn handle_rebalance_open<'info>(
     } else {
         let leg = pot.leg(leg_out).ok_or(PotError::InvalidLeg)?;
         let snap = legs[leg_out as usize];
+        // Tokens owed to exited holders (claims) are not the Pot's to sell.
+        require!(amount_out <= snap.amount, PotError::InsufficientVaultBalance);
         // Sold asset valued high (price + conf): the Pot asks for more in return.
-        let tv = oracle::token_value_usd(amount_out, snap.decimals, snap.price_hi, snap.expo)?;
+        let tv = snap.value_of(amount_out, snap.price_hi)?;
         (
             leg.vault,
             leg.mint,
@@ -173,22 +182,17 @@ pub fn handle_rebalance_open<'info>(
     // cash is priced at the mid price instead: that trade is permissionless and uncooled, so the
     // keeper's margin on holders' money is the slippage band alone, not slippage plus confidence.
     let in_price = if leg_out == CASH_LEG { in_snap.price } else { in_snap.price_lo };
-    let min_in = oracle::usd_to_token_amount(min_value, in_snap.decimals, in_price, in_snap.expo)?;
+    let min_in = in_snap.amount_for(min_value, in_price)?;
     require!(min_in > 0, PotError::ZeroAmount);
 
     // --- Hand the sold amount to the keeper.
     let seeds = pot.seeds();
-    token::transfer_checked(
-        CpiContext::new_with_signer(
-            ctx.accounts.token_program.key(),
-            TransferChecked {
-                from: ctx.accounts.out_vault.to_account_info(),
-                mint: ctx.accounts.out_mint.to_account_info(),
-                to: ctx.accounts.keeper_out_ata.to_account_info(),
-                authority: pot.to_account_info(),
-            },
-            &[&seeds],
-        ),
+    token_util::transfer(
+        &ctx.accounts.out_mint.to_account_info(),
+        &ctx.accounts.out_vault.to_account_info(),
+        &ctx.accounts.keeper_out_ata.to_account_info(),
+        &pot.to_account_info(),
+        &[&seeds],
         amount_out,
         out_decimals,
     )?;
@@ -222,8 +226,8 @@ pub fn handle_rebalance_open<'info>(
 pub struct RebalanceClose<'info> {
     pub keeper: Signer<'info>,
     #[account(mut, seeds = [POT_SEED, pot.index_mint.as_ref()], bump = pot.bump)]
-    pub pot: Account<'info, Pot>,
-    pub in_vault: Account<'info, TokenAccount>,
+    pub pot: Box<Account<'info, Pot>>,
+    pub in_vault: Box<InterfaceAccount<'info, AnyTokenAccount>>,
 }
 
 pub fn handle_rebalance_close(ctx: Context<RebalanceClose>) -> Result<()> {
@@ -233,7 +237,10 @@ pub fn handle_rebalance_close(ctx: Context<RebalanceClose>) -> Result<()> {
     );
     let pot = &ctx.accounts.pot;
     let st = pot.rebalance;
-    require!(st.open && st.leg_out != EXIT_LEG, PotError::RebalanceNotOpen);
+    require!(
+        st.open && st.leg_out != EXIT_LEG && st.leg_out != EXIT_ASSET_LEG,
+        PotError::RebalanceNotOpen
+    );
     let clock = Clock::get()?;
     require!(st.slot == clock.slot, PotError::RebalanceWrongSlot);
 

@@ -5,33 +5,33 @@ use crate::{constants::*, errors::PotError, oracle, state::*};
 
 /// Deposit USDC, pay the 0.30% entry fee, mint index tokens at NAV.
 ///
-/// remaining_accounts: for each leg i, in order: `[vault_i, pyth_price_update_i]`.
+/// remaining_accounts: for each leg i, in order: `[vault_i, pyth_price_update_i, mint_i]`.
 #[derive(Accounts)]
 pub struct Deposit<'info> {
     #[account(mut)]
     pub user: Signer<'info>,
     #[account(seeds = [CONFIG_SEED], bump = config.bump)]
-    pub config: Account<'info, Config>,
+    pub config: Box<Account<'info, Config>>,
     #[account(mut, seeds = [POT_SEED, pot.index_mint.as_ref()], bump = pot.bump)]
-    pub pot: Account<'info, Pot>,
+    pub pot: Box<Account<'info, Pot>>,
     #[account(mut, address = pot.index_mint)]
-    pub index_mint: Account<'info, Mint>,
+    pub index_mint: Box<Account<'info, Mint>>,
     #[account(mut, token::mint = index_mint, token::authority = user)]
-    pub user_index_ata: Account<'info, TokenAccount>,
+    pub user_index_ata: Box<Account<'info, TokenAccount>>,
     #[account(address = config.usdc_mint)]
-    pub usdc_mint: Account<'info, Mint>,
+    pub usdc_mint: Box<Account<'info, Mint>>,
     #[account(mut, token::mint = usdc_mint, token::authority = user)]
-    pub user_usdc: Account<'info, TokenAccount>,
+    pub user_usdc: Box<Account<'info, TokenAccount>>,
     #[account(mut, address = pot.cash_vault)]
-    pub cash_vault: Account<'info, TokenAccount>,
+    pub cash_vault: Box<Account<'info, TokenAccount>>,
     /// `dup`: may legitimately equal `user_usdc` (creator depositing into their own Pot) or `protocol_usdc`.
     #[account(mut, dup, token::mint = usdc_mint, token::authority = pot.creator)]
-    pub creator_usdc: Account<'info, TokenAccount>,
+    pub creator_usdc: Box<Account<'info, TokenAccount>>,
     #[account(mut, dup, token::mint = usdc_mint, token::authority = config.treasury)]
-    pub protocol_usdc: Account<'info, TokenAccount>,
+    pub protocol_usdc: Box<Account<'info, TokenAccount>>,
     /// Optional referrer USDC account. If absent, the referrer share goes to the creator.
     #[account(mut, dup, token::mint = usdc_mint)]
-    pub referrer_usdc: Option<Account<'info, TokenAccount>>,
+    pub referrer_usdc: Option<Box<Account<'info, TokenAccount>>>,
     pub token_program: Program<'info, Token>,
 }
 

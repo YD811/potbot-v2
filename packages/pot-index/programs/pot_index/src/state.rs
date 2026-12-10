@@ -21,6 +21,12 @@ pub struct Config {
     /// Last slot at which `pending_admin` may accept. Appended after `bump` so `migrate_config`
     /// can grow a v1.1 account in place: the old bytes stay where they are, the new field reads 0.
     pub pending_admin_expiry_slot: u64,
+    /// The only key `update_price` accepts as signer. The default key (nobody) until the admin
+    /// sets one with `set_oracle`. Appended with `oracle_conf_bps` for the same in-place growth.
+    pub oracle_authority: Pubkey,
+    /// Confidence band written with every `update_price`, in bps of the price: the market data
+    /// behind a `PriceFeed` publishes none.
+    pub oracle_conf_bps: u16,
 }
 
 /// Allowlisted asset. PDA: ["asset", mint].
@@ -33,6 +39,11 @@ pub struct AssetConfig {
     pub decimals: u8,
     pub enabled: bool,
     pub bump: u8,
+    /// Token program that owns the mint: classic SPL Token or Token-2022.
+    pub token_program: Pubkey,
+    /// What the mint's issuer can do, read from its Token-2022 extensions at registration
+    /// (`ASSET_FLAG_*`). Disclosure for clients; the program re-reads the mint where it matters.
+    pub flags: u8,
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, InitSpace, Debug, PartialEq, Eq)]
@@ -43,6 +54,10 @@ pub struct Leg {
     pub feed_id: [u8; 32],
     pub weight_bps: u16,
     pub decimals: u8,
+    /// Tokens of this leg still in the vault but owed to holders who exited while the leg could not
+    /// be moved (issuer pause or freeze). They belong to those holders: NAV and every later exit
+    /// count `vault.amount - claimed` only. Paid out by `claim_leg`.
+    pub claimed: u64,
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, InitSpace, Debug, Default, PartialEq, Eq)]
@@ -96,4 +111,37 @@ impl Pot {
     pub fn leg(&self, idx: u8) -> Option<&Leg> {
         self.legs.get(idx as usize)
     }
+}
+
+/// What one holder is owed of one leg after exiting while that leg could not be moved.
+/// PDA: ["claim", pot, owner, mint].
+#[account]
+#[derive(InitSpace)]
+pub struct LegClaim {
+    pub pot: Pubkey,
+    pub owner: Pubkey,
+    pub mint: Pubkey,
+    pub amount: u64,
+    pub bump: u8,
+}
+
+/// A price written by `Config.oracle_authority` from market data (CoinGecko), so pricing does not
+/// depend on a paid Pyth key. `oracle::read_price` reads it with the same feed, age, posting-slot
+/// and confidence checks as a Pyth update. The mainnet build never accepts it
+/// (`PRICE_FEED_ENABLED`). PDA: ["price", feed_id].
+#[account]
+#[derive(InitSpace)]
+pub struct PriceFeed {
+    /// The same 32-byte id `AssetConfig` and `Leg` carry: the asset's Pyth feed id where it has
+    /// one, else sha256("coingecko:" + CoinGecko id or Solana mint).
+    pub feed_id: [u8; 32],
+    /// Same encoding as Pyth: value = price * 10^expo.
+    pub price: i64,
+    pub conf: u64,
+    pub expo: i32,
+    pub publish_time: i64,
+    pub posted_slot: u64,
+    /// `PRICE_SOURCE_*`: where the writer took the price from.
+    pub source: u8,
+    pub bump: u8,
 }

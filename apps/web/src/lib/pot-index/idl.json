@@ -1,5 +1,5 @@
 {
-  "address": "7bULMGNu443EVE48Cmfp42rvAaW2CJbKLv8fsPZBSRsV",
+  "address": "GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK",
   "metadata": {
     "name": "pot_index",
     "version": "0.1.0",
@@ -114,6 +114,10 @@
         },
         {
           "name": "vault",
+          "docs": [
+            "The vault is the Pot's associated account under the mint's own token program (SPL Token or",
+            "Token-2022)."
+          ],
           "writable": true,
           "pda": {
             "seeds": [
@@ -122,41 +126,8 @@
                 "path": "pot"
               },
               {
-                "kind": "const",
-                "value": [
-                  6,
-                  221,
-                  246,
-                  225,
-                  215,
-                  101,
-                  161,
-                  147,
-                  217,
-                  203,
-                  225,
-                  70,
-                  206,
-                  235,
-                  121,
-                  172,
-                  28,
-                  180,
-                  133,
-                  237,
-                  95,
-                  91,
-                  55,
-                  145,
-                  58,
-                  140,
-                  245,
-                  133,
-                  126,
-                  255,
-                  0,
-                  169
-                ]
+                "kind": "account",
+                "path": "token_program"
               },
               {
                 "kind": "account",
@@ -203,8 +174,7 @@
           }
         },
         {
-          "name": "token_program",
-          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+          "name": "token_program"
         },
         {
           "name": "associated_token_program",
@@ -221,6 +191,96 @@
           "type": "u16"
         }
       ]
+    },
+    {
+      "name": "claim_leg",
+      "docs": [
+        "Pay out what an earlier in-kind exit recorded as a claim on a blocked leg (issuer pause or",
+        "freeze), once that leg can move again."
+      ],
+      "discriminator": [
+        165,
+        105,
+        83,
+        173,
+        38,
+        49,
+        175,
+        250
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pot",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pot.index_mint",
+                "account": "Pot"
+              }
+            ]
+          }
+        },
+        {
+          "name": "claim",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  108,
+                  97,
+                  105,
+                  109
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pot"
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "user_ata",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
     },
     {
       "name": "create_pot",
@@ -576,6 +636,20 @@
         {
           "name": "token_program",
           "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "token_2022_program",
+          "docs": [
+            "program invoked for a leg is always its mint's owner (token_util::transfer)."
+          ],
+          "optional": true
+        },
+        {
+          "name": "system_program",
+          "docs": [
+            "Pays for claim accounts; only used when a leg is blocked."
+          ],
+          "address": "11111111111111111111111111111111"
         }
       ],
       "args": [
@@ -585,6 +659,236 @@
         },
         {
           "name": "min_usdc_out",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "exit_asset_close",
+      "discriminator": [
+        126,
+        134,
+        53,
+        228,
+        141,
+        37,
+        152,
+        19
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pot",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pot.index_mint",
+                "account": "Pot"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payout_mint",
+          "docs": [
+            "Bound to the mint recorded by `exit_asset_open` through transaction introspection."
+          ]
+        },
+        {
+          "name": "user_payout",
+          "docs": [
+            "`dup`: the treasury may redeem its own position, in which case this is also `protocol_payout`."
+          ],
+          "writable": true
+        },
+        {
+          "name": "protocol_payout",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "exit_asset_open",
+      "docs": [
+        "Exit straight into one allowlisted asset (SOL via wSOL): burn, receive legs and cash in kind,",
+        "sell them in the same transaction; `exit_asset_close` enforces the Pyth-priced minimum in the",
+        "payout asset and takes the conversion fee in it."
+      ],
+      "discriminator": [
+        48,
+        243,
+        10,
+        76,
+        149,
+        20,
+        87,
+        29
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pot",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pot.index_mint",
+                "account": "Pot"
+              }
+            ]
+          }
+        },
+        {
+          "name": "index_mint",
+          "writable": true
+        },
+        {
+          "name": "user_index_ata",
+          "writable": true
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "cash_vault",
+          "writable": true
+        },
+        {
+          "name": "user_usdc",
+          "writable": true
+        },
+        {
+          "name": "payout_asset",
+          "docs": [
+            "The payout asset must be on the allowlist and enabled; USDC can never be registered, so",
+            "this path cannot be used to dodge `exit_usdc`."
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  115,
+                  115,
+                  101,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "payout_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payout_mint"
+        },
+        {
+          "name": "payout_price_update",
+          "docs": [
+            "checked in `oracle::read_price`."
+          ]
+        },
+        {
+          "name": "user_payout",
+          "docs": [
+            "`mut`: a leg that is the payout asset may be paid into this same account."
+          ],
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "token_2022_program",
+          "docs": [
+            "program invoked for a leg is always its mint's owner (token_util::transfer)."
+          ],
+          "optional": true
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "shares",
+          "type": "u64"
+        },
+        {
+          "name": "min_out",
           "type": "u64"
         }
       ]
@@ -752,6 +1056,13 @@
           "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
         },
         {
+          "name": "token_2022_program",
+          "docs": [
+            "program invoked for a leg is always its mint's owner (token_util::transfer)."
+          ],
+          "optional": true
+        },
+        {
           "name": "instructions",
           "address": "Sysvar1nstructions1111111111111111111111111"
         }
@@ -854,7 +1165,7 @@
         },
         {
           "name": "program",
-          "address": "7bULMGNu443EVE48Cmfp42rvAaW2CJbKLv8fsPZBSRsV"
+          "address": "GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK"
         },
         {
           "name": "program_data"
@@ -878,7 +1189,7 @@
     {
       "name": "migrate_config",
       "docs": [
-        "One-off: grow a v1.1 `Config` to the current layout. Run right after upgrading."
+        "One-off: grow an older `Config` to the current layout. Run right after upgrading."
       ],
       "discriminator": [
         92,
@@ -1054,7 +1365,17 @@
         },
         {
           "name": "token_program",
+          "docs": [
+            "SPL Token; also the cash leg's program."
+          ],
           "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "token_2022_program",
+          "docs": [
+            "The program actually invoked is the sold mint's owner (token_util::transfer)."
+          ],
+          "optional": true
         },
         {
           "name": "instructions",
@@ -1116,12 +1437,15 @@
           }
         },
         {
-          "name": "mint"
+          "name": "mint",
+          "docs": [
+            "Classic SPL Token or Token-2022; extensions are vetted in the handler."
+          ]
         },
         {
           "name": "price_update",
           "docs": [
-            "checked by `oracle::read_price` in the handler."
+            "owner, feed id, age and confidence are checked by `oracle::read_price` in the handler."
           ]
         },
         {
@@ -1289,6 +1613,60 @@
       ]
     },
     {
+      "name": "set_oracle",
+      "docs": [
+        "Admin names the key that writes `PriceFeed` accounts and the confidence band it writes."
+      ],
+      "discriminator": [
+        186,
+        128,
+        81,
+        104,
+        74,
+        79,
+        18,
+        224
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "oracle_authority",
+          "type": "pubkey"
+        },
+        {
+          "name": "oracle_conf_bps",
+          "type": "u16"
+        }
+      ]
+    },
+    {
       "name": "set_pot_params",
       "discriminator": [
         175,
@@ -1408,7 +1786,7 @@
         {
           "name": "price_update",
           "docs": [
-            "checked by `oracle::read_price` in the handler."
+            "new feed, checked by `oracle::read_price` in the handler."
           ],
           "optional": true
         }
@@ -1485,6 +1863,96 @@
           "type": "string"
         }
       ]
+    },
+    {
+      "name": "update_price",
+      "docs": [
+        "The oracle authority writes a price for `feed_id` (creates the account on first use)."
+      ],
+      "discriminator": [
+        61,
+        34,
+        117,
+        155,
+        75,
+        34,
+        123,
+        208
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "price_feed",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  105,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "feed_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "feed_id",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "price",
+          "type": "i64"
+        },
+        {
+          "name": "expo",
+          "type": "i32"
+        },
+        {
+          "name": "publish_time",
+          "type": "i64"
+        }
+      ]
     }
   ],
   "accounts": [
@@ -1515,6 +1983,19 @@
       ]
     },
     {
+      "name": "LegClaim",
+      "discriminator": [
+        100,
+        197,
+        126,
+        49,
+        71,
+        228,
+        229,
+        122
+      ]
+    },
+    {
       "name": "Pot",
       "discriminator": [
         238,
@@ -1525,6 +2006,19 @@
         191,
         59,
         58
+      ]
+    },
+    {
+      "name": "PriceFeed",
+      "discriminator": [
+        189,
+        103,
+        252,
+        23,
+        152,
+        35,
+        243,
+        156
       ]
     }
   ],
@@ -1595,6 +2089,32 @@
       ]
     },
     {
+      "name": "ExitAssetClosed",
+      "discriminator": [
+        43,
+        53,
+        61,
+        222,
+        75,
+        65,
+        31,
+        64
+      ]
+    },
+    {
+      "name": "ExitAssetOpened",
+      "discriminator": [
+        101,
+        35,
+        2,
+        189,
+        115,
+        245,
+        30,
+        138
+      ]
+    },
+    {
       "name": "ExitUsdcClosed",
       "discriminator": [
         99,
@@ -1631,6 +2151,71 @@
         48,
         50,
         243
+      ]
+    },
+    {
+      "name": "LegClaimPaid",
+      "discriminator": [
+        139,
+        172,
+        84,
+        109,
+        49,
+        131,
+        124,
+        74
+      ]
+    },
+    {
+      "name": "LegClaimed",
+      "discriminator": [
+        69,
+        35,
+        17,
+        68,
+        116,
+        247,
+        235,
+        185
+      ]
+    },
+    {
+      "name": "OracleUpdated",
+      "discriminator": [
+        138,
+        9,
+        51,
+        219,
+        228,
+        198,
+        11,
+        147
+      ]
+    },
+    {
+      "name": "PriceMoveRejected",
+      "discriminator": [
+        164,
+        56,
+        147,
+        119,
+        169,
+        12,
+        254,
+        244
+      ]
+    },
+    {
+      "name": "PriceUpdated",
+      "discriminator": [
+        154,
+        72,
+        87,
+        150,
+        246,
+        230,
+        23,
+        217
       ]
     },
     {
@@ -1919,12 +2504,72 @@
     {
       "code": 6051,
       "name": "FreezableMint",
-      "msg": "Mint has a freeze authority; v1 does not list freezable assets"
+      "msg": "Unused since v2: freezable mints are listed and a frozen leg becomes a claim on exit"
     },
     {
       "code": 6052,
       "name": "InsufficientVaultBalance",
       "msg": "Amount exceeds the vault balance"
+    },
+    {
+      "code": 6053,
+      "name": "UnsupportedExtension",
+      "msg": "Mint uses a Token-2022 extension the Pot cannot hold safely"
+    },
+    {
+      "code": 6054,
+      "name": "LegBlocked",
+      "msg": "A leg cannot move right now (issuer pause, freeze or transfer hook); exit in kind, its share becomes a claim"
+    },
+    {
+      "code": 6055,
+      "name": "MissingClaimAccount",
+      "msg": "A blocked leg needs its claim account, in leg order, after the leg accounts"
+    },
+    {
+      "code": 6056,
+      "name": "ClaimMismatch",
+      "msg": "Claim account does not match this Pot, holder and leg"
+    },
+    {
+      "code": 6057,
+      "name": "BadTokenProgram",
+      "msg": "Account is not owned by the SPL Token or Token-2022 program"
+    },
+    {
+      "code": 6058,
+      "name": "BadMultiplier",
+      "msg": "Issuer multiplier is not a positive finite number"
+    },
+    {
+      "code": 6059,
+      "name": "PriceFeedDisabled",
+      "msg": "Program-owned price feeds do not exist in this build"
+    },
+    {
+      "code": 6060,
+      "name": "FeedMismatch",
+      "msg": "Price account is for a different feed"
+    },
+    {
+      "code": 6061,
+      "name": "OracleMoveTooLarge",
+      "msg": "Price moved more than the oracle allows in one update"
+    },
+    {
+      "code": 6062,
+      "name": "OracleConfOutOfRange",
+      "msg": "Oracle confidence must be between 1 bps and the 2% the program accepts"
+    },
+    {
+      "code": 6063,
+      "name": "BadOracleExpo",
+      "msg": "Price exponent is outside the supported range or differs from the feed's"
+    },
+    {
+      "code": 6064,
+      "name": "BadPublishTime",
+      "msg": "Publish time is in the future or older than the price being replaced"
     }
   ],
   "types": [
@@ -1978,6 +2623,21 @@
           },
           {
             "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "token_program",
+            "docs": [
+              "Token program that owns the mint: classic SPL Token or Token-2022."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "flags",
+            "docs": [
+              "What the mint's issuer can do, read from its Token-2022 extensions at registration",
+              "(`ASSET_FLAG_*`). Disclosure for clients; the program re-reads the mint where it matters."
+            ],
             "type": "u8"
           }
         ]
@@ -2113,6 +2773,22 @@
               "can grow a v1.1 account in place: the old bytes stay where they are, the new field reads 0."
             ],
             "type": "u64"
+          },
+          {
+            "name": "oracle_authority",
+            "docs": [
+              "The only key `update_price` accepts as signer. The default key (nobody) until the admin",
+              "sets one with `set_oracle`. Appended with `oracle_conf_bps` for the same in-place growth."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "oracle_conf_bps",
+            "docs": [
+              "Confidence band written with every `update_price`, in bps of the price: the market data",
+              "behind a `PriceFeed` publishes none."
+            ],
+            "type": "u16"
           }
         ]
       }
@@ -2245,6 +2921,78 @@
       }
     },
     {
+      "name": "ExitAssetClosed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pot",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "payout_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "received",
+            "type": "u64"
+          },
+          {
+            "name": "conversion_fee",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ExitAssetOpened",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pot",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "payout_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          },
+          {
+            "name": "cash_out",
+            "type": "u64"
+          },
+          {
+            "name": "payout_in_kind",
+            "type": "u64"
+          },
+          {
+            "name": "value_to_convert_usd",
+            "type": "u64"
+          },
+          {
+            "name": "min_from_sale",
+            "type": "u64"
+          },
+          {
+            "name": "conversion_fee",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
       "name": "ExitUsdcClosed",
       "type": {
         "kind": "struct",
@@ -2360,6 +3108,115 @@
           {
             "name": "decimals",
             "type": "u8"
+          },
+          {
+            "name": "claimed",
+            "docs": [
+              "Tokens of this leg still in the vault but owed to holders who exited while the leg could not",
+              "be moved (issuer pause or freeze). They belong to those holders: NAV and every later exit",
+              "count `vault.amount - claimed` only. Paid out by `claim_leg`."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LegClaim",
+      "docs": [
+        "What one holder is owed of one leg after exiting while that leg could not be moved.",
+        "PDA: [\"claim\", pot, owner, mint]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pot",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LegClaimPaid",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pot",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LegClaimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pot",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "OracleUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "oracle_authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "oracle_conf_bps",
+            "type": "u16"
           }
         ]
       }
@@ -2491,6 +3348,133 @@
       }
     },
     {
+      "name": "PriceFeed",
+      "docs": [
+        "A price written by `Config.oracle_authority` from market data (CoinGecko), so pricing does not",
+        "depend on a paid Pyth key. `oracle::read_price` reads it with the same feed, age, posting-slot",
+        "and confidence checks as a Pyth update. The mainnet build never accepts it",
+        "(`PRICE_FEED_ENABLED`). PDA: [\"price\", feed_id]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "feed_id",
+            "docs": [
+              "The same 32-byte id `AssetConfig` and `Leg` carry: the asset's Pyth feed id where it has",
+              "one, else sha256(\"coingecko:\" + CoinGecko id or Solana mint)."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "price",
+            "docs": [
+              "Same encoding as Pyth: value = price * 10^expo."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "conf",
+            "type": "u64"
+          },
+          {
+            "name": "expo",
+            "type": "i32"
+          },
+          {
+            "name": "publish_time",
+            "type": "i64"
+          },
+          {
+            "name": "posted_slot",
+            "type": "u64"
+          },
+          {
+            "name": "source",
+            "docs": [
+              "`PRICE_SOURCE_*`: where the writer took the price from."
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PriceMoveRejected",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "feed_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "previous_price",
+            "type": "i64"
+          },
+          {
+            "name": "price",
+            "type": "i64"
+          },
+          {
+            "name": "expo",
+            "type": "i32"
+          },
+          {
+            "name": "publish_time",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PriceUpdated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "feed_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "price",
+            "type": "i64"
+          },
+          {
+            "name": "conf",
+            "type": "u64"
+          },
+          {
+            "name": "expo",
+            "type": "i32"
+          },
+          {
+            "name": "publish_time",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
       "name": "RebalanceClosed",
       "type": {
         "kind": "struct",
@@ -2586,6 +3570,11 @@
       "value": "[97, 115, 115, 101, 116]"
     },
     {
+      "name": "CLAIM_SEED",
+      "type": "bytes",
+      "value": "[99, 108, 97, 105, 109]"
+    },
+    {
       "name": "CONFIG_SEED",
       "type": "bytes",
       "value": "[99, 111, 110, 102, 105, 103]"
@@ -2594,6 +3583,14 @@
       "name": "POT_SEED",
       "type": "bytes",
       "value": "[112, 111, 116]"
+    },
+    {
+      "name": "PRICE_SEED",
+      "docs": [
+        "Program-owned price account. PDA: [\"price\", feed_id]."
+      ],
+      "type": "bytes",
+      "value": "[112, 114, 105, 99, 101]"
     }
   ]
 }

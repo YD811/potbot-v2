@@ -14,6 +14,7 @@ pub mod errors;
 pub mod instructions;
 pub mod oracle;
 pub mod state;
+pub mod token_util;
 
 use anchor_lang::prelude::*;
 
@@ -22,7 +23,7 @@ pub use errors::*;
 pub use instructions::*;
 pub use state::*;
 
-declare_id!("7bULMGNu443EVE48Cmfp42rvAaW2CJbKLv8fsPZBSRsV");
+declare_id!("GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK");
 
 #[program]
 pub mod pot_index {
@@ -38,7 +39,7 @@ pub mod pot_index {
     pub fn accept_admin(ctx: Context<AcceptAdmin>) -> Result<()> {
         instructions::admin::handle_accept_admin(ctx)
     }
-    /// One-off: grow a v1.1 `Config` to the current layout. Run right after upgrading.
+    /// One-off: grow an older `Config` to the current layout. Run right after upgrading.
     pub fn migrate_config(ctx: Context<MigrateConfig>) -> Result<()> {
         instructions::admin::handle_migrate_config(ctx)
     }
@@ -48,6 +49,16 @@ pub mod pot_index {
     /// Enable / disable an asset for new legs, or repoint its Pyth feed.
     pub fn update_asset(ctx: Context<UpdateAsset>, update: AssetUpdate) -> Result<()> {
         instructions::admin::handle_update_asset(ctx, update)
+    }
+
+    // ---- price feeds (not in the mainnet build)
+    /// Admin names the key that writes `PriceFeed` accounts and the confidence band it writes.
+    pub fn set_oracle(ctx: Context<AdminOnly>, oracle_authority: Pubkey, oracle_conf_bps: u16) -> Result<()> {
+        instructions::price_feed::handle_set_oracle(ctx, oracle_authority, oracle_conf_bps)
+    }
+    /// The oracle authority writes a price for `feed_id` (creates the account on first use).
+    pub fn update_price(ctx: Context<UpdatePrice>, feed_id: [u8; 32], price: i64, expo: i32, publish_time: i64) -> Result<()> {
+        instructions::price_feed::handle_update_price(ctx, feed_id, price, expo, publish_time)
     }
 
     // ---- pot lifecycle (creator)
@@ -101,6 +112,26 @@ pub mod pot_index {
     }
     pub fn exit_usdc_close(ctx: Context<ExitUsdcClose>) -> Result<()> {
         instructions::exit_usdc::handle_exit_usdc_close(ctx)
+    }
+
+    /// Exit straight into one allowlisted asset (SOL via wSOL): burn, receive legs and cash in kind,
+    /// sell them in the same transaction; `exit_asset_close` enforces the Pyth-priced minimum in the
+    /// payout asset and takes the conversion fee in it.
+    pub fn exit_asset_open<'info>(
+        ctx: Context<'info, ExitAssetOpen<'info>>,
+        shares: u64,
+        min_out: u64,
+    ) -> Result<()> {
+        instructions::exit_asset::handle_exit_asset_open(ctx, shares, min_out)
+    }
+    pub fn exit_asset_close(ctx: Context<ExitAssetClose>) -> Result<()> {
+        instructions::exit_asset::handle_exit_asset_close(ctx)
+    }
+
+    /// Pay out what an earlier in-kind exit recorded as a claim on a blocked leg (issuer pause or
+    /// freeze), once that leg can move again.
+    pub fn claim_leg(ctx: Context<ClaimLeg>) -> Result<()> {
+        instructions::claim::handle_claim_leg(ctx)
     }
 
     // ---- keepers (anyone)
