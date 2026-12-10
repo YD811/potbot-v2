@@ -15,6 +15,10 @@
       "schedule": "*/5 * * * *"
     },
     {
+      "path": "/api/cron/autopilot",
+      "schedule": "*/5 * * * *"
+    },
+    {
       "path": "/api/cron/potfolio-nav",
       "schedule": "*/15 * * * *"
     }

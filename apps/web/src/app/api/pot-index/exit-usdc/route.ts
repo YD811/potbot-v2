@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server'
+import { PRICE_ORACLE } from '@/lib/pot-index/coingecko-oracle.server'
 import { getRpcUrl } from '@/lib/rpc'
 import { AnchorProvider, Program, type Idl, type Wallet } from '@coral-xyz/anchor'
 import { Connection, Keypair, PublicKey, TransactionMessage, VersionedTransaction, type TransactionInstruction } from '@solana/web3.js'
 import { createAssociatedTokenAccountIdempotentInstruction, createMintToInstruction, createTransferCheckedInstruction, getAssociatedTokenAddressSync } from '@solana/spl-token'
 import idl from '@/lib/pot-index/idl.json'
 import registry from '@/lib/pot-index/assets.devnet.json'
-import { buildExitUsdcPair, fetchPot, fetchPotBalances, EXIT_FEE_BPS } from '@/lib/pot-index/client'
+import { buildExitUsdcPair, fetchPot, fetchPotBalances, legAta, EXIT_FEE_BPS } from '@/lib/pot-index/client'
 import { fetchHermesPrices } from '@/lib/pot-index/pyth-post'
 import { postPricesAs } from '@/lib/pot-index/pyth-server'
 
@@ -30,6 +31,8 @@ function readOnlyWallet(publicKey: PublicKey): Wallet {
 }
 
 export async function POST(req: Request) {
+  // Legacy Hermes-backed route: with the CoinGecko oracle nothing may call Hermes.
+  if (PRICE_ORACLE === 'coingecko') return NextResponse.json({ error: 'not used with PRICE_ORACLE=coingecko: go through /api/pot-index/tx/prepare and /tx/submit' }, { status: 410 })
   const network = (process.env.NEXT_PUBLIC_SOLANA_NETWORK ?? 'devnet').toLowerCase()
   if (network.startsWith('mainnet')) return NextResponse.json({ error: 'devnet market maker only' }, { status: 403 })
   const secret = process.env.POT_INDEX_FAUCET_KEYPAIR
@@ -81,14 +84,14 @@ export async function POST(req: Request) {
     // holder signs ONE transaction: open → sell legs → get paid → close. Their wallet simulates it
     // cleanly because the price accounts already exist. The exit must be one transaction anyway
     // (open … close is checked on-chain).
-    const mmAtas = pot.legs.filter((_, i) => legOut[i] > 0n).map((l) => ({ mint: l.mint, ata: getAssociatedTokenAddressSync(l.mint, mm.publicKey) }))
+    const mmAtas = pot.legs.filter((_, i) => legOut[i] > 0n).map((l) => ({ mint: l.mint, ata: legAta(mm.publicKey, l), program: l.tokenProgram }))
     const missing = (await connection.getMultipleAccountsInfo(mmAtas.map((a) => a.ata))).map((info, i) => (info ? null : mmAtas[i])).filter((a) => a !== null)
     const [posted] = await Promise.all([
       postPricesAs(connection, mm, feedIds),
       missing.length
         ? (async () => {
             const { blockhash: bh } = await connection.getLatestBlockhash('confirmed')
-            const ixs = missing.map((a) => createAssociatedTokenAccountIdempotentInstruction(mm.publicKey, a.ata, mm.publicKey, a.mint))
+            const ixs = missing.map((a) => createAssociatedTokenAccountIdempotentInstruction(mm.publicKey, a.ata, mm.publicKey, a.mint, a.program))
             const v = new VersionedTransaction(new TransactionMessage({ payerKey: mm.publicKey, recentBlockhash: bh, instructions: ixs }).compileToV0Message())
             v.sign([mm])
             const sig = await connection.sendRawTransaction(v.serialize(), { maxRetries: 5 })
@@ -109,8 +112,7 @@ export async function POST(req: Request) {
     const sale: TransactionInstruction[] = []
     pot.legs.forEach((l, i) => {
       if (legOut[i] === 0n) return
-      const mmAta = getAssociatedTokenAddressSync(l.mint, mm.publicKey)
-      sale.push(createTransferCheckedInstruction(getAssociatedTokenAddressSync(l.mint, wallet), l.mint, mmAta, wallet, legOut[i], l.decimals))
+      sale.push(createTransferCheckedInstruction(legAta(wallet, l), l.mint, legAta(mm.publicKey, l), wallet, legOut[i], l.decimals, [], l.tokenProgram))
     })
     const pay = payUsdc > 0n ? [createMintToInstruction(usdcMint, userUsdc, mm.publicKey, payUsdc)] : []
     // The holder's browser sends the blockhash its own RPC just returned, so the node that will

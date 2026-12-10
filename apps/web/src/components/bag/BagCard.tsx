@@ -27,7 +27,7 @@ const SHOW_JOINS_FROM = 25
 const SHOW_VOLUME_FROM_USD = 10_000
 const LIVE_SINCE = '18 Nov'
 
-/** A BAG as a catalog card, sized like a POTFolio card. */
+/** A BAG as a catalog card, sized like a POTfolio card. */
 export function BagCard({ bag }: { bag: BagRow }) {
   return (
     <Link href={`/bag/${bag.slug}`} className="card flex h-full flex-col gap-4 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-pot-green">

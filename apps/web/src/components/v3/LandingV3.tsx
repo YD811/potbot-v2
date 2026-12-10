@@ -24,7 +24,7 @@ function H2({ children, className = '' }: { children: React.ReactNode; className
 const NEEDS = [
   { t: 'External audit', b: 'One full audit of the final program before real money.' },
   { t: 'Engineers', b: 'A founding Solana engineer to own the program. See careers.' },
-  { t: 'Launch liquidity', b: 'Seed for the first flagship POTFolio and its pool.' },
+  { t: 'Launch liquidity', b: 'Seed for the first flagship POTfolio and its pool.' },
   { t: 'Partners', b: 'Wallets, bots and creators who launch the first baskets.' },
 ]
 
@@ -60,8 +60,8 @@ export function LandingV3() {
             Tokens, stocks and real-world assets in one basket. One token to hold, trade or cash out whenever you want.
           </p>
           <div className="v3-rise mt-8 flex flex-wrap gap-3" style={{ animationDelay: '320ms' }}>
-            <Link href="/bag" className="btn-primary px-7 py-3 text-base">Buy the BAG</Link>
-            <Link href="/bag#build" className="btn-secondary px-7 py-3 text-base">Build your own</Link>
+            <Link href="/portfolios" className="btn-primary px-7 py-3 text-base">Explore POTfolios</Link>
+            <Link href="/portfolios/new" className="btn-secondary px-7 py-3 text-base">Build your own</Link>
           </div>
         </div>
         <div className="pt-10 lg:pt-0">
@@ -86,7 +86,7 @@ export function LandingV3() {
         <Reveal className="mb-8 text-center">
           <H2>How it works</H2>
         </Reveal>
-        <Reveal delay={80}><HowAPotWorks compact product="bag" /></Reveal>
+        <Reveal delay={80}><HowAPotWorks compact /></Reveal>
       </section>
 
       {/* Live now */}
@@ -94,7 +94,7 @@ export function LandingV3() {
         <Reveal className="mb-7 flex flex-wrap items-end justify-between gap-4">
           <div>
             <H2>Examples.</H2>
-            <p className="mt-2 max-w-[36em] text-sm text-pot-muted">BAGs are live on mainnet. POTFolios are the one-token version, shown here as a devnet demo.</p>
+            <p className="mt-2 max-w-[36em] text-sm text-pot-muted">BAGs are live on mainnet. POTfolios are the one-token version, shown here as a devnet demo.</p>
           </div>
           <Link href="/portfolios" className="btn-secondary px-5 py-2 text-sm">See all baskets</Link>
         </Reveal>
@@ -120,15 +120,15 @@ export function LandingV3() {
       <section className="grid gap-4 pb-20 lg:grid-cols-2">
         <Reveal className="rounded-[28px] bg-pot-accent p-8 text-[#1A120C] sm:p-10">
           <p className="font-mono text-xs uppercase tracking-[0.14em] opacity-80">For creators</p>
-          <h3 className="mt-3 font-display text-3xl font-semibold leading-tight">Turn your thesis into a BAG.</h3>
-          <p className="mt-3 max-w-[30em] text-base opacity-90">Pick the assets, set the weights, share the link. Every buy through your link earns you BAG Points. You never hold anyone&apos;s money.</p>
-          <Link href="/bag#build" className="mt-6 inline-flex rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:bg-[#1A120C]/10">Build your BAG</Link>
+          <h3 className="mt-3 font-display text-3xl font-semibold leading-tight">Turn your thesis into a token.</h3>
+          <p className="mt-3 max-w-[30em] text-base opacity-90">Pick the assets, set the weights, share the link. Earn on every deposit. You never hold anyone&apos;s money.</p>
+          <Link href="/portfolios/new" className="mt-6 inline-flex rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:bg-[#1A120C]/10">Build a POTfolio</Link>
         </Reveal>
         <Reveal delay={80} className="rounded-[28px] p-8 sm:p-10" style={{ background: 'var(--pot-ink)', color: 'var(--pot-bg)' }}>
           <p className="font-mono text-xs uppercase tracking-[0.14em] opacity-70">For holders</p>
           <h3 className="mt-3 font-display text-3xl font-semibold leading-tight">Back an idea. Not copy trading.</h3>
           <p className="mt-3 max-w-[30em] text-base opacity-80">Nobody copies anyone&apos;s trades. Everyone pools into the same basket and holds the same token at the same price.</p>
-          <Link href="/portfolios" className="mt-6 inline-flex rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:opacity-80">See all baskets</Link>
+          <Link href="/portfolios" className="mt-6 inline-flex rounded-full border border-current px-5 py-2.5 text-sm font-semibold transition hover:opacity-80">Explore POTfolios</Link>
         </Reveal>
       </section>
 
@@ -172,7 +172,7 @@ export function LandingV3() {
               <a href="mailto:yd@potbot.fun?subject=PotBot%20pre-seed" className="btn-primary px-5 py-2.5 text-sm">Investors: yd@potbot.fun</a>
               <a href="https://x.com/PotBot_sol" target="_blank" rel="noopener noreferrer" className="btn-secondary px-5 py-2.5 text-sm">DM us on X</a>
               <Link href="/careers" className="btn-secondary px-5 py-2.5 text-sm">Join the team</Link>
-              <Link href="/roadmap#need" className="px-2 py-2.5 text-sm font-semibold text-white underline-offset-4 hover:underline">Full roadmap</Link>
+              <Link href="/docs#need" className="px-2 py-2.5 text-sm font-semibold text-white underline-offset-4 hover:underline">Full roadmap</Link>
             </Reveal>
           </div>
         </div>
@@ -184,8 +184,8 @@ export function LandingV3() {
           Tokens, stocks and real-world assets, <i className="italic text-pot-accent">in one token.</i> Anything that gets tokenized fits in a Pot.
         </h2>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/bag" className="btn-primary px-7 py-3 text-base">Buy the BAG</Link>
-          <Link href="/signup" className="btn-secondary px-7 py-3 text-base">POTFolio waitlist</Link>
+          <Link href="/portfolios" className="btn-primary px-7 py-3 text-base">Explore POTfolios</Link>
+          <Link href="/signup" className="btn-secondary px-7 py-3 text-base">POTfolio waitlist</Link>
         </div>
       </Reveal>
     </div>

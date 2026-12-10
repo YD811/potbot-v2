@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { RegionBlocked } from '@/components/bag/RegionBlocked'
 import { headers } from 'next/headers'
 import { PageHeader } from '@/components/PageHeader'
+import { PortfolioTabs } from '@/components/pot-index/PortfolioTabs'
 import { BagArt } from '@/components/bag/BagArt'
 import { WeightBar } from '@/components/bag/WeightBar'
 import { CLASSIC_WEIGHTS, OFFICIAL_SLUG } from '@/lib/bag/recipes'
@@ -36,7 +37,7 @@ const RULES: [string, string][] = [
 
 const FAQ: [string, string][] = [
   ['What is a BAG?', 'A mix of three assets with your own percentages: Bitcoin (cbBTC), Anthropic stock (tokenized ANT) and gold. You set the weights, name it and share the link.'],
-  ['How is a BAG different from a POTFolio?', 'A BAG puts the assets themselves in your wallet and works today on mainnet. A POTFolio wraps a basket into one index token and is a devnet demo until its audit. See Learn for the full comparison.'],
+  ['How is a BAG different from a POTfolio?', 'A BAG puts the assets themselves in your wallet and works today on mainnet. A POTfolio wraps a basket into one index token and is a devnet demo until its audit. See Learn for the full comparison.'],
   ['What is the PotBot BAG?', 'The official BAG: Bitcoin, Anthropic and gold in equal parts. It is the default choice if you do not want to pick weights yourself.'],
   ['How do invites work?', 'Connect a wallet on any BAG page and copy your invite link. A wallet that joins through it is linked to you for good. Points come from what those wallets buy and hold once buying is open, so invites earn nothing until then.'],
   ['What happens when I save a BAG?', 'Your wallet signs a message that proves the BAG is yours. It is not a transaction and no funds move. The BAG gets its own page and a place in the community list.'],
@@ -55,7 +56,8 @@ export default async function BagPage() {
   const blocked = country !== '' && blockedCountries().has(country)
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+      <PortfolioTabs active="bag" />
       <PageHeader
         eyebrow="Live beta · Solana mainnet · Season 0"
         title={<>Build your <span className="text-pot-green">BAG</span></>}

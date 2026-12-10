@@ -68,3 +68,6 @@ logs/*.json
 # create-frontier-demo-pot.ts persisted state — env-specific
 scripts/.demo-pot.json
 supabase/.temp/
+
+# local progress of scripts/pot-index-devnet-init.ts
+apps/web/scripts/.pot-index-init-progress.json

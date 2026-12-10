@@ -107,7 +107,7 @@ export function ActivityFeed({ pot }: { pot: PotView }) {
                   </ul>
                 </details>
               )}
-              {e.kind === 'created' && <span className="font-semibold text-white">POTFolio created</span>}
+              {e.kind === 'created' && <span className="font-semibold text-white">POTfolio created</span>}
             </div>
             <a className={`shrink-0 font-mono text-xs tabular-nums text-pot-muted ${LINK}`} href={explorerTx(e.sig)} target="_blank" rel="noreferrer">
               {ago(e.time)}

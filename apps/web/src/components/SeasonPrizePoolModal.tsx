@@ -59,11 +59,11 @@ export function SeasonPrizePoolModal({ onClose }: { onClose: () => void }) {
 
         <div className="space-y-4 text-[15px] leading-relaxed text-pot-muted">
           <p>
-            Every POTFolio is a plant. Deposits water it, exits dry it out, and its level is read from the chain, so it cannot be faked.
+            Every POTfolio is a plant. Deposits water it, exits dry it out, and its level is read from the chain, so it cannot be faked.
           </p>
           <p>
             Season 1 starts with mainnet. Holders and creators earn points for growing their garden: depositing, holding, inviting
-            others and launching POTFolios that people hold. Points turn into rewards from a prize pool funded by protocol fees.
+            others and launching POTfolios that people hold. Points turn into rewards from a prize pool funded by protocol fees.
           </p>
           <p>
             The rules, the point formula and the pool size are published before the season opens. Until then: grow your garden on devnet.

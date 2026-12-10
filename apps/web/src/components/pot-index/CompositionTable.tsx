@@ -9,7 +9,7 @@ import { TokenHover } from './TokenHover'
 const CATEGORY: Record<string, string> = { solana: 'Solana', crypto: 'Crypto', stock: 'Stock', meme: 'Meme', rwa: 'Real-world', gold: 'Gold' }
 
 /**
- * What is inside a POTFolio: one wide bar of target weights, then a row per asset with
+ * What is inside a POTfolio: one wide bar of target weights, then a row per asset with
  * target vs actual weight, the value held (linked to the leg's account on Explorer) and the amount.
  */
 export function CompositionTable({ pot, actualUsd, cashUsd, legAmounts }: { pot: PotView; actualUsd?: number[]; cashUsd?: number; legAmounts?: number[] }) {

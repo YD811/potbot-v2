@@ -16,9 +16,14 @@ import {
 } from '@solana/web3.js'
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
+  TOKEN_2022_PROGRAM_ID,
   TOKEN_PROGRAM_ID,
   createAssociatedTokenAccountIdempotentInstruction,
   getAssociatedTokenAddressSync,
+  getPausableConfig,
+  getTransferHook,
+  unpackAccount,
+  unpackMint,
 } from '@solana/spl-token'
 import idl from './idl.json'
 import { grindKeypair, INDEX_MINT_PREFIX } from './vanity'
@@ -30,10 +35,11 @@ export const POT_INDEX_PROGRAM_ID = new PublicKey(
 export const CONFIG_SEED = Buffer.from('config')
 export const ASSET_SEED = Buffer.from('asset')
 export const POT_SEED = Buffer.from('pot')
+export const CLAIM_SEED = Buffer.from('claim')
 export const CASH_LEG = 255
 
-export const ENTRY_FEE_BPS = 30
-export const EXIT_FEE_BPS = 50
+import { ENTRY_FEE_BPS, EXIT_FEE_BPS } from './fees'
+export { ENTRY_FEE_BPS, EXIT_FEE_BPS }
 /** Conversion fee on exit-to-USDC sales, to the protocol treasury. */
 export const CONVERSION_FEE_BPS = 10
 export const INDEX_DECIMALS = 6
@@ -47,7 +53,7 @@ export interface AssetInfo {
   decimals: number
   feedId: string // 0x-prefixed Pyth feed id
   logo?: string
-  category?: 'crypto' | 'solana' | 'stock' | 'meme'
+  category?: 'crypto' | 'solana' | 'stock' | 'meme' | 'garden'
 }
 
 export interface LegView {
@@ -56,6 +62,10 @@ export interface LegView {
   feedId: string
   weightBps: number
   decimals: number
+  /** SPL Token or Token-2022 (tokenized stocks). Filled by fetchPot / fetchAllPots from the mint's owner. */
+  tokenProgram: PublicKey
+  /** Tokens still in the vault but owed to holders through claims (issuer pause / freeze). */
+  claimed: number
 }
 
 export interface PotView {
@@ -86,6 +96,20 @@ export function potPda(indexMint: PublicKey): PublicKey {
 }
 export function ata(owner: PublicKey, mint: PublicKey): PublicKey {
   return getAssociatedTokenAddressSync(mint, owner, true)
+}
+/** Associated account for a leg, under the leg's own token program. */
+export function legAta(owner: PublicKey, leg: Pick<LegView, 'mint' | 'tokenProgram'>): PublicKey {
+  return getAssociatedTokenAddressSync(leg.mint, owner, true, leg.tokenProgram)
+}
+export function createLegAtaIx(payer: PublicKey, owner: PublicKey, leg: Pick<LegView, 'mint' | 'tokenProgram'>) {
+  return createAssociatedTokenAccountIdempotentInstruction(payer, legAta(owner, leg), owner, leg.mint, leg.tokenProgram)
+}
+export function claimPda(pot: PublicKey, owner: PublicKey, mint: PublicKey): PublicKey {
+  return PublicKey.findProgramAddressSync([CLAIM_SEED, pot.toBuffer(), owner.toBuffer(), mint.toBuffer()], POT_INDEX_PROGRAM_ID)[0]
+}
+/** Token-2022 must be in a transaction that moves any Token-2022 leg; null otherwise. */
+export function token2022For(pot: PotView): PublicKey | null {
+  return pot.legs.some((l) => l.tokenProgram.equals(TOKEN_2022_PROGRAM_ID)) ? TOKEN_2022_PROGRAM_ID : null
 }
 
 export function feedIdToBytes(hex: string): number[] {
@@ -128,6 +152,8 @@ function toPotView(address: PublicKey, a: any): PotView {
       feedId: bytesToFeedId(l.feedId),
       weightBps: l.weightBps,
       decimals: l.decimals,
+      tokenProgram: TOKEN_PROGRAM_ID,
+      claimed: Number(l.claimed ?? 0),
     })),
     finalized: a.finalized,
     paused: a.paused,
@@ -144,7 +170,47 @@ export async function fetchPot(connection: Connection, indexMint: PublicKey): Pr
   const address = potPda(indexMint)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const acc = await (program.account as any).pot.fetchNullable(address)
-  return acc ? toPotView(address, acc) : null
+  if (!acc) return null
+  const [pot] = await withLegPrograms(connection, [toPotView(address, acc)])
+  return pot
+}
+
+/** Fill every leg's token program from its mint's owner (one RPC call for all Pots). */
+export async function withLegPrograms(connection: Connection, pots: PotView[]): Promise<PotView[]> {
+  const mints = Array.from(new Set(pots.flatMap((p) => p.legs.map((l) => l.mint.toBase58()))))
+  if (!mints.length) return pots
+  const infos: (import('@solana/web3.js').AccountInfo<Buffer> | null)[] = []
+  for (let i = 0; i < mints.length; i += 100) {
+    infos.push(...(await connection.getMultipleAccountsInfo(mints.slice(i, i + 100).map((m) => new PublicKey(m)))))
+  }
+  const owner = new Map(mints.map((m, i) => [m, infos[i]?.owner ?? TOKEN_PROGRAM_ID]))
+  for (const p of pots) for (const l of p.legs) l.tokenProgram = owner.get(l.mint.toBase58()) ?? TOKEN_PROGRAM_ID
+  return pots
+}
+
+/**
+ * Claim accounts an in-kind exit needs right now, in leg order: one for every leg the issuer has
+ * made immovable (Token-2022 pause, a switched-on transfer hook, a frozen vault or holder account).
+ * The program turns that leg's share into a claim; `buildClaimLeg` pays it once the leg moves.
+ */
+export async function blockedLegClaims(connection: Connection, pot: PotView, user: PublicKey): Promise<PublicKey[]> {
+  const keys = pot.legs.flatMap((l) => [l.mint, l.vault, legAta(user, l)])
+  const infos = await connection.getMultipleAccountsInfo(keys)
+  const claims: PublicKey[] = []
+  pot.legs.forEach((l, i) => {
+    const [mintInfo, vaultInfo, userInfo] = [infos[i * 3], infos[i * 3 + 1], infos[i * 3 + 2]]
+    let blocked = false
+    if (vaultInfo && unpackAccount(l.vault, vaultInfo, l.tokenProgram).isFrozen) blocked = true
+    if (userInfo && userInfo.owner.equals(l.tokenProgram) && unpackAccount(legAta(user, l), userInfo, l.tokenProgram).isFrozen) blocked = true
+    if (mintInfo && l.tokenProgram.equals(TOKEN_2022_PROGRAM_ID)) {
+      const mint = unpackMint(l.mint, mintInfo, TOKEN_2022_PROGRAM_ID)
+      if (getPausableConfig(mint)?.paused) blocked = true
+      const hook = getTransferHook(mint)
+      if (hook && !hook.programId.equals(PublicKey.default)) blocked = true
+    }
+    if (blocked) claims.push(claimPda(pot.address, user, l.mint))
+  })
+  return claims
 }
 
 export async function fetchAllPots(connection: Connection): Promise<PotView[]> {
@@ -154,16 +220,35 @@ export async function fetchAllPots(connection: Connection): Promise<PotView[]> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   // Finalized, non-paused Pots. Paused (retired) Pots stay reachable by direct link so holders can still exit.
   // getProgramAccounts returns accounts in no particular order; sort so every refetch yields the same list.
-  return all
+  const pots: PotView[] = all
     .map((x: any) => toPotView(x.publicKey, x.account))
     .filter((p: PotView) => p.finalized && !p.paused)
     .sort((a: PotView, b: PotView) => b.createdAt - a.createdAt || a.address.toBase58().localeCompare(b.address.toBase58()))
+  return withLegPrograms(connection, pots)
 }
 
 export async function fetchConfig(connection: Connection) {
   const program = readonlyProgram(connection)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return (program.account as any).config.fetchNullable(configPda())
+}
+
+/** Balances of many Pots with one `getMultipleAccounts` call per 100 accounts, keyed by Pot address. */
+export async function fetchPotsBalances(connection: Connection, pots: PotView[]) {
+  const keys = pots.flatMap((p) => [p.cashVault, ...p.legs.map((l) => l.vault), p.indexMint])
+  const infos: Awaited<ReturnType<Connection['getMultipleAccountsInfo']>> = []
+  for (let i = 0; i < keys.length; i += 100) infos.push(...(await connection.getMultipleAccountsInfo(keys.slice(i, i + 100))))
+  const tokenAmount = (data: Buffer | null) => (data ? Number(data.readBigUInt64LE(64)) : 0)
+  const out: Record<string, { cash: number; legs: number[]; supply: number }> = {}
+  let at = 0
+  for (const p of pots) {
+    const cash = tokenAmount(infos[at]?.data ?? null)
+    const legs = p.legs.map((_, i) => tokenAmount(infos[at + 1 + i]?.data ?? null))
+    const mintData = infos[at + 1 + p.legs.length]?.data
+    out[p.address.toBase58()] = { cash, legs, supply: mintData ? Number(mintData.readBigUInt64LE(36)) : 0 }
+    at += p.legs.length + 2
+  }
+  return out
 }
 
 /** Balances of every leg + cash + index supply, in base units. */
@@ -215,7 +300,7 @@ export async function buildCreatePot(
   args: CreatePotArgs,
   opts: { indexMint?: Keypair; onGrind?: (tries: number) => void } = {},
 ): Promise<{ indexMint: Keypair; instructions: TransactionInstruction[] }> {
-  // Vanity mint: every POTFolio token address starts with "Pot".
+  // Vanity mint: every POTfolio token address starts with "Pot".
   const indexMint = opts.indexMint ?? (await grindKeypair(INDEX_MINT_PREFIX, { onProgress: opts.onGrind }))
   const pot = potPda(indexMint.publicKey)
   const sum = args.legs.reduce((s, l) => s + l.weightBps, 0)
@@ -242,8 +327,9 @@ export async function buildCreatePot(
     })
     .instruction()
 
+  const mintInfos = await program.provider.connection.getMultipleAccountsInfo(args.legs.map((l) => l.mint))
   const legs = await Promise.all(
-    args.legs.map((l) =>
+    args.legs.map((l, i) =>
       program.methods
         .addLeg(l.weightBps)
         .accounts({
@@ -251,8 +337,8 @@ export async function buildCreatePot(
           pot,
           asset: assetPda(l.mint),
           mint: l.mint,
-          vault: ata(pot, l.mint),
-          tokenProgram: TOKEN_PROGRAM_ID,
+          vault: legAta(pot, { mint: l.mint, tokenProgram: mintInfos[i]?.owner ?? TOKEN_PROGRAM_ID }),
+          tokenProgram: mintInfos[i]?.owner ?? TOKEN_PROGRAM_ID,
           associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
           systemProgram: SystemProgram.programId,
         })
@@ -325,6 +411,7 @@ export async function buildDeposit(program: Program, a: DepositArgs): Promise<Tr
   const remaining = pot.legs.flatMap((l, i) => [
     { pubkey: l.vault, isWritable: false, isSigner: false },
     { pubkey: a.priceUpdates[i], isWritable: false, isSigner: false },
+    { pubkey: l.mint, isWritable: false, isSigner: false },
   ])
   const ix = await program.methods
     .deposit(new BN(Math.round(a.amountUsdc * 1e6)), new BN(a.minSharesOut ?? 0))
@@ -353,17 +440,19 @@ export interface ExitArgs {
   usdcMint: PublicKey
   shares: number // base units
   minUsdcOut?: number
+  /** From `blockedLegClaims`: one claim account per blocked leg, in leg order. */
+  claims?: PublicKey[]
 }
 
 export async function buildExit(program: Program, a: ExitArgs): Promise<TransactionInstruction[]> {
   const { pot, user, usdcMint } = a
   const pre: TransactionInstruction[] = [
     createAssociatedTokenAccountIdempotentInstruction(user, ata(user, usdcMint), user, usdcMint),
-    ...pot.legs.map((l) => createAssociatedTokenAccountIdempotentInstruction(user, ata(user, l.mint), user, l.mint)),
+    ...pot.legs.map((l) => createLegAtaIx(user, user, l)),
   ]
   const remaining = pot.legs.flatMap((l) => [
     { pubkey: l.vault, isWritable: true, isSigner: false },
-    { pubkey: ata(user, l.mint), isWritable: true, isSigner: false },
+    { pubkey: legAta(user, l), isWritable: true, isSigner: false },
     { pubkey: l.mint, isWritable: false, isSigner: false },
   ])
   const ix = await program.methods
@@ -377,10 +466,33 @@ export async function buildExit(program: Program, a: ExitArgs): Promise<Transact
       cashVault: pot.cashVault,
       userUsdc: ata(user, usdcMint),
       tokenProgram: TOKEN_PROGRAM_ID,
-    })
-    .remainingAccounts(remaining)
+      token2022Program: token2022For(pot),
+      systemProgram: SystemProgram.programId,
+    } as never)
+    .remainingAccounts([...remaining, ...(a.claims ?? []).map((c) => ({ pubkey: c, isWritable: true, isSigner: false }))])
     .instruction()
   return [...pre, ix]
+}
+
+/** Pay out a claim on a leg once the issuer has unpaused / unfrozen it. */
+export async function buildClaimLeg(program: Program, pot: PotView, user: PublicKey, mint: PublicKey) {
+  const leg = pot.legs.find((l) => l.mint.equals(mint))
+  if (!leg) throw new Error('not a leg of this Pot')
+  return [
+    createLegAtaIx(user, user, leg),
+    await program.methods
+      .claimLeg()
+      .accounts({
+        user,
+        pot: pot.address,
+        claim: claimPda(pot.address, user, mint),
+        mint,
+        vault: leg.vault,
+        userAta: legAta(user, leg),
+        tokenProgram: leg.tokenProgram,
+      } as never)
+      .instruction(),
+  ]
 }
 
 export interface ExitUsdcArgs {
@@ -404,12 +516,12 @@ export async function buildExitUsdcPair(program: Program, a: ExitUsdcArgs) {
   const pre: TransactionInstruction[] = [
     createAssociatedTokenAccountIdempotentInstruction(user, ata(user, usdcMint), user, usdcMint),
     createAssociatedTokenAccountIdempotentInstruction(user, ata(a.treasury, usdcMint), a.treasury, usdcMint),
-    ...pot.legs.map((l) => createAssociatedTokenAccountIdempotentInstruction(user, ata(user, l.mint), user, l.mint)),
+    ...pot.legs.map((l) => createLegAtaIx(user, user, l)),
   ]
   const remaining = pot.legs.flatMap((l, i) => [
     { pubkey: l.vault, isWritable: true, isSigner: false },
     { pubkey: a.priceUpdates[i], isWritable: false, isSigner: false },
-    { pubkey: ata(user, l.mint), isWritable: true, isSigner: false },
+    { pubkey: legAta(user, l), isWritable: true, isSigner: false },
     { pubkey: l.mint, isWritable: false, isSigner: false },
   ])
   const open = await program.methods
@@ -424,8 +536,9 @@ export async function buildExitUsdcPair(program: Program, a: ExitUsdcArgs) {
       cashVault: pot.cashVault,
       userUsdc: ata(user, usdcMint),
       tokenProgram: TOKEN_PROGRAM_ID,
+      token2022Program: token2022For(pot),
       instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
-    })
+    } as never)
     .remainingAccounts(remaining)
     .instruction()
   const close = await program.methods
@@ -437,6 +550,80 @@ export async function buildExitUsdcPair(program: Program, a: ExitUsdcArgs) {
       usdcMint,
       userUsdc: ata(user, usdcMint),
       protocolUsdc: ata(a.treasury, usdcMint),
+      tokenProgram: TOKEN_PROGRAM_ID,
+    })
+    .instruction()
+  return { pre, open, close }
+}
+
+export interface ExitAssetArgs {
+  pot: PotView
+  user: PublicKey
+  usdcMint: PublicKey
+  treasury: PublicKey
+  /** Allowlisted payout asset: wSOL (native mint) on mainnet, the test SOL mint on devnet. */
+  payoutMint: PublicKey
+  /** Pyth price account for the payout asset's feed. */
+  payoutPriceUpdate: PublicKey
+  shares: number // base units (6 dec)
+  minOut?: number // payout base units the holder wants in total, net of fees
+  priceUpdates: PublicKey[]
+}
+
+/**
+ * Exit straight into one asset (SOL): like `buildExitUsdcPair`, but `close` checks the payout
+ * account and takes the 0.10% fee in the payout asset. The caller inserts the sale of the cash
+ * share and of every leg that is not the payout asset between `open` and `close`. A leg that is the
+ * payout asset is paid in kind into the payout account and is not sold. On mainnet with wSOL, add
+ * a `closeAccount` on the holder's wSOL account after `close` to unwrap to native SOL.
+ */
+export async function buildExitAssetPair(program: Program, a: ExitAssetArgs) {
+  const { pot, user, usdcMint, payoutMint } = a
+  const userPayout = ata(user, payoutMint)
+  const pre: TransactionInstruction[] = [
+    createAssociatedTokenAccountIdempotentInstruction(user, ata(user, usdcMint), user, usdcMint),
+    createAssociatedTokenAccountIdempotentInstruction(user, userPayout, user, payoutMint),
+    createAssociatedTokenAccountIdempotentInstruction(user, ata(a.treasury, payoutMint), a.treasury, payoutMint),
+    ...pot.legs
+      .filter((l) => !l.mint.equals(payoutMint))
+      .map((l) => createLegAtaIx(user, user, l)),
+  ]
+  const remaining = pot.legs.flatMap((l, i) => [
+    { pubkey: l.vault, isWritable: true, isSigner: false },
+    { pubkey: a.priceUpdates[i], isWritable: false, isSigner: false },
+    { pubkey: legAta(user, l), isWritable: true, isSigner: false },
+    { pubkey: l.mint, isWritable: false, isSigner: false },
+  ])
+  const open = await program.methods
+    .exitAssetOpen(new BN(a.shares), new BN(a.minOut ?? 0))
+    .accounts({
+      user,
+      config: configPda(),
+      pot: pot.address,
+      indexMint: pot.indexMint,
+      userIndexAta: ata(user, pot.indexMint),
+      usdcMint,
+      cashVault: pot.cashVault,
+      userUsdc: ata(user, usdcMint),
+      payoutAsset: assetPda(payoutMint),
+      payoutMint,
+      payoutPriceUpdate: a.payoutPriceUpdate,
+      userPayout,
+      tokenProgram: TOKEN_PROGRAM_ID,
+      token2022Program: token2022For(pot),
+      instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
+    } as never)
+    .remainingAccounts(remaining)
+    .instruction()
+  const close = await program.methods
+    .exitAssetClose()
+    .accounts({
+      user,
+      config: configPda(),
+      pot: pot.address,
+      payoutMint,
+      userPayout,
+      protocolPayout: ata(a.treasury, payoutMint),
       tokenProgram: TOKEN_PROGRAM_ID,
     })
     .instruction()
@@ -456,12 +643,14 @@ export interface RebalanceArgs {
 /** open + close pair; the caller inserts the swap instruction(s) between them. */
 export async function buildRebalancePair(program: Program, a: RebalanceArgs) {
   const { pot, keeper, usdcMint } = a
-  const outMint = a.legOut === CASH_LEG ? usdcMint : pot.legs[a.legOut].mint
+  const outLeg = a.legOut === CASH_LEG ? { mint: usdcMint, tokenProgram: TOKEN_PROGRAM_ID } : pot.legs[a.legOut]
+  const outMint = outLeg.mint
   const outVault = a.legOut === CASH_LEG ? pot.cashVault : pot.legs[a.legOut].vault
   const inVault = pot.legs[a.legIn].vault
   const remaining = pot.legs.flatMap((l, i) => [
     { pubkey: l.vault, isWritable: false, isSigner: false },
     { pubkey: a.priceUpdates[i], isWritable: false, isSigner: false },
+    { pubkey: l.mint, isWritable: false, isSigner: false },
   ])
   const open = await program.methods
     .rebalanceOpen(a.legOut, a.legIn, new BN(a.amountOut))
@@ -472,11 +661,12 @@ export async function buildRebalancePair(program: Program, a: RebalanceArgs) {
       cashVault: pot.cashVault,
       outVault,
       outMint,
-      keeperOutAta: ata(keeper, outMint),
+      keeperOutAta: legAta(keeper, outLeg),
       inVault,
       tokenProgram: TOKEN_PROGRAM_ID,
+      token2022Program: outLeg.tokenProgram.equals(TOKEN_2022_PROGRAM_ID) ? TOKEN_2022_PROGRAM_ID : null,
       instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
-    })
+    } as never)
     .remainingAccounts(remaining)
     .instruction()
   const close = await program.methods

@@ -9,7 +9,7 @@ const PATH: Record<Audience, { title: string; steps: { title: string; body: stri
   holders: {
     title: 'You hold the token',
     steps: [
-      { title: 'Pick a POTFolio', body: 'A basket someone put together: tokens, stocks, RWA, memes.' },
+      { title: 'Pick a POTfolio', body: 'A basket someone put together: tokens, stocks, RWA, memes.' },
       { title: 'Deposit USDC, get the token', body: 'You invest in the portfolio and receive a token that mirrors everything inside it.' },
       { title: 'Hold it, stay liquid', body: 'It is never locked. Keep it in your wallet, send it, use it anywhere a token works. The value follows the basket.' },
       { title: 'Leave any time', body: 'Redeem the token and choose: every asset of the basket, or plain USDC.' },
@@ -20,12 +20,12 @@ const PATH: Record<Audience, { title: string; steps: { title: string; body: stri
     ],
   },
   creators: {
-    title: 'You create the POTFolio',
+    title: 'You create the POTfolio',
     steps: [
       { title: 'Build the basket', body: 'Pick the assets and their weights. Name it, give it a ticker.' },
       { title: 'Publish it', body: 'Your portfolio becomes a token.' },
       { title: 'Share your idea', body: 'People see what you believe in and back it by holding your token.' },
-      { title: 'Earn every time', body: 'Every deposit into your POTFolio pays you, instantly and on-chain. Those who bring new holders earn too.' },
+      { title: 'Earn every time', body: 'Every deposit into your POTfolio pays you, instantly and on-chain. Those who bring new holders earn too.' },
     ],
     benefits: [
       'Your track record is public and on-chain.',
@@ -35,32 +35,9 @@ const PATH: Record<Audience, { title: string; steps: { title: string; body: stri
   },
 }
 
-const BAG_PATH: typeof PATH = {
-  holders: {
-    title: 'You buy the BAG',
-    steps: [
-      { title: 'Pick a BAG', body: 'Start with the PotBot BAG: Bitcoin, Anthropic and gold. Or set your own mix.' },
-      { title: 'Pay in USDC', body: 'One approval. Jupiter swaps it into each asset at the price you see.' },
-      { title: 'It lands in your wallet', body: 'Every asset is yours, in your own wallet. PotBot never holds it.' },
-      { title: 'Sell any time', body: 'Back to USDC in one tap, or move the tokens anywhere.' },
-    ],
-    benefits: [],
-  },
-  creators: {
-    title: 'You build a BAG',
-    steps: [
-      { title: 'Set your mix', body: 'Pick the assets and the percentages. Building is free.' },
-      { title: 'Name it', body: 'Your BAG gets its own page and link.' },
-      { title: 'Share the link', body: 'People buy your mix in one go, straight into their own wallets.' },
-      { title: 'Earn BAG Points', body: 'Every buy through your BAG or your invite link earns you points.' },
-    ],
-    benefits: [],
-  },
-}
-
-export function HowAPotWorks({ compact = false, product = 'potfolio' }: { compact?: boolean; product?: 'potfolio' | 'bag' }) {
+export function HowAPotWorks({ compact = false }: { compact?: boolean }) {
   const [who, setWho] = useState<Audience>('holders')
-  const p = (product === 'bag' ? BAG_PATH : PATH)[who]
+  const p = PATH[who]
   return (
     <section className={compact ? '' : 'mx-auto max-w-6xl px-4 py-16'}>
       {!compact && (
@@ -100,19 +77,13 @@ export function HowAPotWorks({ compact = false, product = 'potfolio' }: { compac
         ))}
       </ol>
 
-      {product === 'bag' && (
-        <p className="mt-6 text-center text-sm text-pot-muted">
-          <span className="font-semibold text-white">Next: one token.</span> POTFolio turns the whole basket into a single token. On devnet now, mainnet after the audit.{' '}
-          <Link href="/portfolios" className="font-semibold text-white underline-offset-4 hover:underline">See the demo</Link>
-        </p>
-      )}
 
       {!compact && (
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href={who === 'holders' ? '/portfolios' : '/portfolios/new'} className="btn-primary">
-            {who === 'holders' ? 'See live POTFolios' : 'Create a POTFolio'}
+            {who === 'holders' ? 'See live POTfolios' : 'Create a POTfolio'}
           </Link>
-          <Link href="/learn" className="btn-secondary">Learn more</Link>
+          <Link href="/docs" className="btn-secondary">Learn more</Link>
         </div>
       )}
     </section>
