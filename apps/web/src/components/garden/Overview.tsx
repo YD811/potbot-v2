@@ -11,7 +11,7 @@ import { SeasonChip } from './Climate'
 const signed = (v: number | null | undefined) => (v === null || v === undefined ? 'n/a' : `${v >= 0 ? '+' : ''}${(v * 100).toFixed(1)}%`)
 
 const STATE: Record<Condition, { label: string; dot: string }> = {
-  rising: { label: 'Blooming', dot: '#5E8F3A' },
+  rising: { label: 'Blooming', dot: '#1F9D63' },
   healthy: { label: 'Healthy', dot: '#9A8F7E' },
   frozen: { label: 'Frozen', dot: '#4C8FC4' },
   wilting: { label: 'Wilting', dot: '#D2603A' },

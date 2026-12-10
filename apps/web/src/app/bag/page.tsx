@@ -67,7 +67,7 @@ export default async function BagPage() {
         <div className="card p-6 text-pot-muted">BAG is not available in your region.</div>
       ) : (
         <div className="space-y-10">
-          <section className="v3-rise card flex flex-col items-center gap-6 border-pot-accent/60 p-5 sm:flex-row sm:p-6" style={{ backgroundImage: 'radial-gradient(circle at 12% 40%, rgba(224,122,79,0.10), transparent 55%)' }}>
+          <section className="v3-rise card flex flex-col items-center gap-6 border-pot-accent/60 p-5 sm:flex-row sm:p-6" style={{ backgroundImage: 'radial-gradient(circle at 12% 40%, rgba(142, 162, 255,0.10), transparent 55%)' }}>
             <BagArt className="h-36 w-auto shrink-0 animate-float" />
             <div className="min-w-0 flex-1">
               <p className="font-mono text-xs uppercase tracking-[0.14em] text-pot-accent">The official BAG</p>

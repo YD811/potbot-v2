@@ -98,7 +98,7 @@ function Spark({ values }: { values: number[] }) {
   const up = values[values.length - 1] >= values[0]
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="h-7 w-24" aria-hidden>
-      <path d={d} fill="none" stroke={up ? 'var(--c-brand-green, #9CCB6E)' : 'var(--c-accent, #E07A4F)'} strokeWidth={1.5} />
+      <path d={d} fill="none" stroke={up ? 'var(--c-brand-green, #6EE7A8)' : 'var(--c-accent, #8EA2FF)'} strokeWidth={1.5} />
     </svg>
   )
 }
@@ -161,7 +161,7 @@ export function PotAnalytics({ pot, stats }: { pot: PotView; stats?: PotLiveStat
     if (!data || !live) return []
     const from = Math.floor(Date.now() / 1000) - span
     return [
-      { pts: rebase(data.basket, from), color: 'var(--c-brand-green, #9CCB6E)', label: `$${pot.symbol} basket` },
+      { pts: rebase(data.basket, from), color: 'var(--c-brand-green, #6EE7A8)', label: `$${pot.symbol} basket` },
       { pts: rebase(data.sol.history, from), color: '#A78BFA', label: 'SOL' },
     ]
   }, [data, live, span, pot.symbol])

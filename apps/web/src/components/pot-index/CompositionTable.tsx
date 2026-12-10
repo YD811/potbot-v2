@@ -42,7 +42,7 @@ export function CompositionTable({ pot, actualUsd, cashUsd, legAmounts }: { pot:
           return (
             <li key={l.mint.toBase58()} className="grid grid-cols-2 items-center gap-3 px-1 py-3.5 sm:grid-cols-[1.4fr_1fr_.8fr_.9fr]">
               <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-mono text-[10px] font-medium text-[#1A120C]" style={{ background: legColor(i) }}>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-mono text-[10px] font-medium text-[#0C1220]" style={{ background: legColor(i) }}>
                   {(a?.symbol ?? '?').slice(0, 4)}
                 </span>
                 <div className="min-w-0">

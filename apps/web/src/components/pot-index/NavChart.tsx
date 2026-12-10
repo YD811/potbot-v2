@@ -35,15 +35,15 @@ export function Sparkline({ points, width = 600, height = 160, stroke, fill = tr
   }, [points, width, height, entry])
   if (!d) return null
   const up = points[points.length - 1].price >= points[0].price
-  const color = stroke ?? (up ? 'var(--c-brand-green, #9CCB6E)' : 'var(--c-muted, #C9C0B0)')
+  const color = stroke ?? (up ? 'var(--c-brand-green, #6EE7A8)' : 'var(--c-muted, #C9C0B0)')
   return (
     <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" className={className} aria-hidden>
       {fill && [0.25, 0.5, 0.75].map((f) => (
-        <line key={f} x1={0} x2={width} y1={height * f} y2={height * f} stroke="var(--c-border, #2E2A23)" vectorEffect="non-scaling-stroke" />
+        <line key={f} x1={0} x2={width} y1={height * f} y2={height * f} stroke="var(--c-border, #233049)" vectorEffect="non-scaling-stroke" />
       ))}
       {fill && <path d={d.area} fill={color} opacity={0.12} />}
       <path d={d.line} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-      {d.entryY != null && <line x1={0} x2={width} y1={d.entryY} y2={d.entryY} stroke="var(--c-text, #F2ECE0)" strokeOpacity={0.55} strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />}
+      {d.entryY != null && <line x1={0} x2={width} y1={d.entryY} y2={d.entryY} stroke="var(--c-text, #EAF0FA)" strokeOpacity={0.55} strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />}
     </svg>
   )
 }
@@ -65,7 +65,7 @@ function InteractiveChart({ points, entry }: { points: NavPoint[]; entry: number
     return { sx, sy, line, area, entryY }
   }, [points, entry])
   const up = points[points.length - 1].price >= points[0].price
-  const color = up ? '#9CCB6E' : '#E07A4F'
+  const color = up ? '#6EE7A8' : '#8EA2FF'
   const hp = hover != null ? points[hover] : null
   const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
@@ -83,10 +83,10 @@ function InteractiveChart({ points, entry }: { points: NavPoint[]; entry: number
             <stop offset="100%" stopColor={color} stopOpacity="0" />
           </linearGradient>
         </defs>
-        {[0.25, 0.5, 0.75].map((f) => <line key={f} x1={0} x2={W} y1={H * f} y2={H * f} stroke="var(--c-border, #2E2A23)" strokeDasharray="2 6" vectorEffect="non-scaling-stroke" />)}
+        {[0.25, 0.5, 0.75].map((f) => <line key={f} x1={0} x2={W} y1={H * f} y2={H * f} stroke="var(--c-border, #233049)" strokeDasharray="2 6" vectorEffect="non-scaling-stroke" />)}
         <path d={g.area} fill="url(#navfill)" />
         <path d={g.line} fill="none" stroke={color} strokeWidth={2.25} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-        {g.entryY != null && <line x1={0} x2={W} y1={g.entryY} y2={g.entryY} stroke="var(--c-text, #F2ECE0)" strokeOpacity={0.5} strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />}
+        {g.entryY != null && <line x1={0} x2={W} y1={g.entryY} y2={g.entryY} stroke="var(--c-text, #EAF0FA)" strokeOpacity={0.5} strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />}
         {hp && <line x1={g.sx(hp.t)} x2={g.sx(hp.t)} y1={0} y2={H} stroke="var(--c-muted, #C9C0B0)" strokeOpacity={0.5} vectorEffect="non-scaling-stroke" />}
       </svg>
       {hp && (
