@@ -22,7 +22,7 @@ export function PotCard({ pot, list }: { pot: PotView; prices: Record<string, nu
   const perfCls = perf === undefined ? 'text-white/70' : perf >= 0 ? 'text-pot-green' : 'text-red-400'
   const mint = pot.indexMint.toBase58()
   return (
-    <Link href={`/portfolios/${mint}`} className="card block rounded-3xl p-5 transition duration-200 ease-pot hover:-translate-y-0.5 hover:border-pot-muted/60 hover:shadow-[0_24px_40px_-32px_rgba(0,0,0,.6)]">
+    <Link href={`/portfolios/${mint}`} className="card relative block rounded-3xl p-5 hover:z-20 focus-within:z-20 transition duration-200 ease-pot hover:-translate-y-0.5 hover:border-pot-muted/60 hover:shadow-[0_24px_40px_-32px_rgba(0,0,0,.6)]">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <PlantBadge pot={pot} navUsd={stats.data?.navUsd} />

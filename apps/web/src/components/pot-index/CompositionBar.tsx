@@ -28,9 +28,9 @@ export function CompositionBar({ pot, actualUsd, cashUsd, legAmounts }: { pot: P
           return (
             <li key={l.mint.toBase58()} className="flex items-center gap-2">
               <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: legColor(i) }} />
-              <TokenHover symbol={a?.symbol ?? ''}><span className="font-semibold text-white">{a?.symbol ?? l.mint.toBase58().slice(0, 4)}</span></TokenHover>
+              <TokenHover symbol={a?.symbol ?? ''} align={i % 2 === 1 ? 'right' : 'left'}><span className="font-semibold text-white">{a?.symbol ?? l.mint.toBase58().slice(0, 4)}</span></TokenHover>
               <span
-                className="cursor-help text-pot-muted"
+                className="text-pot-muted"
                 title={
                   actualPct !== null
                     ? `Target ${l.weightBps / 100}% · now ${actualPct.toFixed(1)}%` +
@@ -58,7 +58,7 @@ export function CompositionBar({ pot, actualUsd, cashUsd, legAmounts }: { pot: P
           <li className="flex items-center gap-2">
             <span className="inline-block h-2.5 w-2.5 rounded-full bg-pot-muted" />
             <span className="font-semibold text-white">USDC</span>
-            <span className="cursor-help text-pot-muted" title={`$${cashUsd.toFixed(2)} USDC waiting to be bought into the basket`}>{((cashUsd / total) * 100).toFixed(1)}%</span>
+            <span className="text-pot-muted" title={`$${cashUsd.toFixed(2)} USDC waiting to be bought into the basket`}>{((cashUsd / total) * 100).toFixed(1)}%</span>
           </li>
         )}
       </ul>

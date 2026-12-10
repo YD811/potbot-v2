@@ -11,6 +11,7 @@ import { potAssetType, isPersonalPot, matchesAssetFilter } from '@/lib/pot-index
 import type { PotView } from '@/lib/pot-index/client'
 import { PageHeader } from '@/components/PageHeader'
 import { PortfolioTabs } from '@/components/pot-index/PortfolioTabs'
+import { WeatherStrip } from '@/components/garden/WeatherStrip'
 import { BagCard, useBagRecipes } from '@/components/bag/BagCard'
 
 // One filter: what the basket holds. The views (All, Garden, BAG) are the tabs above.
@@ -64,6 +65,7 @@ export default function PortfoliosPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <PortfolioTabs active="all" />
+      <WeatherStrip />
       <PageHeader
         title="POTfolios"
         lede={<>A basket of assets as one token. POTfolios run on devnet until the audit; BAG is live on mainnet. <Link href="/docs#bag-vs-potfolio" className="underline">What is the difference?</Link></>}
