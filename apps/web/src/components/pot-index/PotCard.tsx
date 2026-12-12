@@ -9,6 +9,7 @@ import type { PotView } from '@/lib/pot-index/client'
 import { CompositionBar } from './CompositionBar'
 import { PlantBadge } from './PlantBadge'
 import { potAssetType } from '@/lib/pot-index/garden'
+import { PotWeatherBadge } from './PotWeather'
 
 const TYPE_LABEL = { crypto: 'Crypto', stock: 'Stocks', mixed: 'Stocks + crypto' } as const
 
@@ -39,6 +40,7 @@ export function PotCard({ pot, list }: { pot: PotView; prices: Record<string, nu
           <p className={`text-xs ${perfCls}`}>{perf === undefined ? '' : `${perf >= 0 ? '+' : ''}${(perf * 100).toFixed(2)}% since launch`}</p>
         </div>
       </div>
+      <PotWeatherBadge mint={mint} className="mt-3" />
       <div className="mt-4">
         <CompositionBar pot={pot} />
       </div>

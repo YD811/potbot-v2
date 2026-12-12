@@ -13,6 +13,7 @@ import type { PotView } from '@/lib/pot-index/client'
 import { PageHeader } from '@/components/PageHeader'
 import { PortfolioTabs } from '@/components/pot-index/PortfolioTabs'
 import { WeatherStrip } from '@/components/garden/WeatherStrip'
+import { PotSizeGuide } from '@/components/pot-index/PotSizeGuide'
 import { BagCard, useBagRecipes } from '@/components/bag/BagCard'
 
 // One filter: what the basket holds. The views (All, Garden, BAG) are the tabs above.
@@ -134,6 +135,10 @@ export default function PortfoliosPage() {
         {!community && bagRows.map((b) => <BagCard key={`bag-${b.slug}`} bag={b} />)}
         {pots.isLoading && <PotCardSkeletonGrid count={6} />}
         {shown.map((p) => <PotCard key={p.address.toBase58()} pot={p} prices={prices.data ?? {}} list={stats.data?.[p.address.toBase58()]} />)}
+      </div>
+
+      <div className="mt-10">
+        <PotSizeGuide />
       </div>
 
       <section className="mt-14 rounded-[28px] bg-pot-accent p-8 text-[#1A120C]">

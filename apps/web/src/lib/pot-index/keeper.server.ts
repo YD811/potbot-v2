@@ -72,7 +72,9 @@ export async function runKeeper(opts: { mints?: string[]; maxPots?: number } = {
  */
 export async function seedPot(mintStr: string, amountUsdc: number): Promise<{ deposit: string; trades: string[]; errors: string[] }> {
   assertDevnet()
-  if (!(amountUsdc >= 1 && amountUsdc <= 500)) throw new Error('seed amount must be 1..500 USDC')
+  // Up to 5,000 per call on previews, so example POTfolios can show different sizes (levels); 500 in production.
+  const max = process.env.VERCEL_ENV === 'production' ? 500 : 5000
+  if (!(amountUsdc >= 1 && amountUsdc <= max)) throw new Error(`seed amount must be 1..${max} USDC`)
   const op = operatorKeypair()
   const connection = operatorConnection()
   const pot = await fetchPot(connection, new PublicKey(mintStr))

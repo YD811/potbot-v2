@@ -234,7 +234,7 @@ export function PotDetail({ pot, potfolioHref = null, makeHref, climate = null, 
           <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
             <div><dt className="text-sm text-pot-muted">7 days</dt><dd className={stat}>{signed(pot.change7d)}</dd>{solana7d !== null ? <dd className="text-sm text-pot-muted">Solana {signed(solana7d)}</dd> : null}</div>
             <div><dt className="text-sm text-pot-muted">30 days</dt><dd className={stat}>{signed(climate?.trend30d ?? null)}</dd><dd className="text-sm text-pot-muted">14d {signed(pot.change14d)}</dd></div>
-            <div><dt className="text-sm text-pot-muted">Market cap</dt><dd className={stat}>{usdCompact(pot.marketCapUsd)}</dd><dd className="text-sm text-pot-muted">{pot.stageName} · size {pot.stage}/6</dd></div>
+            <div><dt className="text-sm text-pot-muted">Market cap</dt><dd className={stat}>{usdCompact(pot.marketCapUsd)}</dd><dd className="text-sm text-pot-muted">{pot.stageName} · sector size {pot.stage}/6, by market cap</dd></div>
             <div><dt className="text-sm text-pot-muted">Traded, 24h</dt><dd className={stat}>{usdCompact(vol24h)}</dd>{insight.turnover24h !== null ? <dd className="text-sm text-pot-muted">{(insight.turnover24h * 100).toFixed(1)}% of market cap</dd> : null}</div>
           </dl>
           {flags.length ? (

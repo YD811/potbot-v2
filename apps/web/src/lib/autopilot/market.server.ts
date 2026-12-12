@@ -12,6 +12,9 @@ import { Connection, PublicKey } from '@solana/web3.js'
 import { bytesToFeedId, type PotView } from '@/lib/pot-index/client'
 import { feedSource, priceFeedPda } from '@/lib/pot-index/coingecko-oracle.server'
 import type { LegMarket } from './checks'
+import { COINGECKO_ID_BY_SYMBOL } from '@/lib/pot-analytics/coingecko-ids'
+import { GARDEN_DEVNET_ASSETS } from '@/lib/garden/devnet-pots'
+import { HYBRID_DEVNET_ASSETS } from '@/lib/garden/hybrid-devnet'
 
 /** CoinGecko ids of the assets the pot legs track (devnet test mints mirror these). */
 export const COINGECKO_IDS: Record<string, string> = {
@@ -30,6 +33,11 @@ export const COINGECKO_IDS: Record<string, string> = {
   BONK: 'bonk',
   WIF: 'dogwifcoin',
 }
+
+/** Garden and Hybrid legs carry the real mainnet mint of the token they track. */
+const GARDEN_MINTS: Record<string, string> = Object.fromEntries(
+  [...GARDEN_DEVNET_ASSETS, ...HYBRID_DEVNET_ASSETS].map((a) => [a.symbol.toUpperCase(), a.mint]),
+)
 
 /** Mainnet mints for the Jupiter cross-check (only tokens that track the same asset 1:1). */
 const JUPITER_MINTS: Record<string, string> = {
@@ -112,7 +120,12 @@ export async function potMarket(connection: Connection, pot: PotView, blockedMin
     const src = feedSource(l.feedId)
     const symbol = src?.symbol ?? ''
     // The oracle's own coin id first; else ours by symbol (covers tokens the oracle prices by mint).
-    return { leg: l, symbol, id: src?.coingeckoId ?? COINGECKO_IDS[symbol], jupMint: src?.jupiterMint ?? JUPITER_MINTS[symbol] }
+    return {
+      leg: l,
+      symbol,
+      id: src?.coingeckoId ?? COINGECKO_IDS[symbol] ?? COINGECKO_ID_BY_SYMBOL[symbol.toUpperCase()],
+      jupMint: src?.jupiterMint ?? JUPITER_MINTS[symbol] ?? GARDEN_MINTS[symbol.toUpperCase()],
+    }
   })
   // No coin id: no market data for the checks. Reported, never priced from a guess.
   const missing = legInfo.filter((x) => !x.id).map((x) => x.symbol || x.leg.mint.toBase58())

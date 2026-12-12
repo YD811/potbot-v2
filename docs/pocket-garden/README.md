@@ -16,6 +16,7 @@ PotBot existed before the hackathon (POTfolio baskets, a group "pot pet" from Se
 | Plant model: growth stages from watering days, conditions from the market, rest instead of death, watering limits | `apps/web/src/lib/pocket-garden/model.ts` (+ tests) |
 | Plant history read from on-chain program events (waterings, harvests, cost basis) | `apps/web/src/lib/pocket-garden/chain.ts` |
 | CoinGecko market layer: basket move, top mover, 7d sparkline, plain-English line | `apps/web/src/lib/pocket-garden/market.ts`, `coingecko.server.ts`, `app/api/grow/market` |
+| Seed draw: verifiable random flower species and pot (glaze, pattern, rim, rarity) per wallet + pot | `apps/web/src/lib/pocket-garden/seed.ts` (+ tests) |
 | The app: garden, seed packets, plant panel, water, harvest, care settings, demo garden | `apps/web/src/app/grow`, `apps/web/src/components/pocket-garden/` |
 
 It does not reuse the Season 1 pot pet (`lib/tamagotchi`, activity points for group pots) or the sector Solana Garden (Analytics track). It reuses the POTfolio program for money movement and the plant art set.
@@ -24,12 +25,17 @@ It does not reuse the Season 1 pot pet (`lib/tamagotchi`, activity points for gr
 
 | | Rule |
 |---|---|
-| **Seed** | A POTfolio basket (on-chain index pot). Your plant is your own position in it. Planting is free. |
+| **Seed** | A POTfolio basket. Plant it as **your own pot** (a personal copy of the basket created with your wallet as creator, only your money in it) or join the public pot. |
 | **Water** | A USDC deposit into the basket. One watering per UTC day counts; a second one is refused. You set the can size (1–100 USDC) and your own weekly limit (rolling 7 days, up to 500 USDC). |
 | **Grow** | Stage by days watered: Planted 1, Rooted 3, Leafy 7, Budding 14, Flowering 30, Evergreen 60 (its own scale: Solana Garden stages measure market cap, these measure your habit). Amount never matters. |
 | **Condition** | Thriving when the basket is worth ≥15% above what you put in, Wilting when ≥10% below ("this is the market, not your care"), Resting (frost) after two missed watering windows, otherwise Healthy. |
 | **Missing days** | Costs nothing. Plants never die and never shrink. The next watering wakes a resting plant. |
 | **Harvest** | Exit 25%, 50% or everything to USDC at today's prices, any time. The plant stays in your garden. |
+
+### Seed packets
+Every plant gets its own look from a hash anyone can recompute: `sha256("potbot-seed|E1|<wallet>|<pot>")`. It picks the rarity (Common 60%, Uncommon 25%, Rare 12%, Legendary 3%), the pot glaze, pattern and rim, and the flower species (usually the pot theme's own species, 15% a cross from another garden). One result per wallet and pot, so there is nothing to re-roll, and looks never depend on how much is put in. The pot is drawn in code over the art; a soulbound cNFT of the same traits is the planned next step.
+
+![Seed](screens/seed-panel.png)
 
 Designed to keep pressure off: no streak counter to lose, no countdowns, no "buy more to grow faster", limits set by the user, risks stated on the page. No yield or return is promised.
 
@@ -49,6 +55,7 @@ Designed to keep pressure off: no streak counter to lose, no countdowns, no "buy
 - **Watering** = the POTfolio program's `deposit` instruction: USDC in, basket index tokens minted to the user.
 - **Harvest** = the program's `exit_usdc_open/close`: index tokens burned, USDC back to the user.
 - **The plant's whole life is read back from chain**: the app parses the program's `Deposited` / `Exited*` events on the user's index-token account to rebuild waterings, harvests and cost basis. Nothing about the plant is stored off-chain except the nickname and care settings (browser storage), so a plant cannot be faked.
+- **Own pot** = the program's `create_pot` + `add_leg` + `finalize_pot` with the same assets and weights as the chosen basket (no program change). Named `Garden · <plant>` and kept out of public seed lists.
 - Program: POTfolio (`pot_index`, Anchor), non-custodial, no withdraw instruction.
 
 ## Run it
@@ -68,7 +75,7 @@ Environment (no real keys in the repo):
 | `LONG_TAIL_API_ENABLED=true` | switch from the recorded snapshot to live data |
 | `NEXT_PUBLIC_SOLANA_RPC_URL` / existing POTfolio env | live devnet waterings and harvests (see `apps/web/.env.example`) |
 
-Tests: `npx tsx --test apps/web/src/lib/pocket-garden/model.test.ts`
+Tests: `npx tsx --test apps/web/src/lib/pocket-garden/*.test.ts`
 
 ## Demo (3 minutes)
 
