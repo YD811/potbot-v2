@@ -12,14 +12,25 @@
 import crypto from 'node:crypto'
 import { Keypair } from '@solana/web3.js'
 
+const isDevnet = () => !(process.env.NEXT_PUBLIC_SOLANA_NETWORK ?? 'devnet').toLowerCase().startsWith('mainnet')
+
+/**
+ * The master agent. AUTOPILOT_AGENT_KEYPAIR when set. On devnet only, without it, a key derived
+ * from the devnet operator key (its own address, it only pays fees), so the agent runs on every
+ * deployment that has the operator. Mainnet always needs its own AUTOPILOT_AGENT_KEYPAIR.
+ */
 export function masterAgent(): Keypair {
   const secret = process.env.AUTOPILOT_AGENT_KEYPAIR
-  if (!secret) throw new Error('AUTOPILOT_AGENT_KEYPAIR is not set')
-  return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(secret)))
+  if (secret) return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(secret)))
+  const op = process.env.POT_INDEX_FAUCET_KEYPAIR
+  if (op && isDevnet()) {
+    return Keypair.fromSeed(crypto.createHash('sha256').update(Buffer.from(JSON.parse(op) as number[])).update('potbot-autopilot-master-devnet').digest())
+  }
+  throw new Error('AUTOPILOT_AGENT_KEYPAIR is not set')
 }
 
 export function hasAgent(): boolean {
-  return !!process.env.AUTOPILOT_AGENT_KEYPAIR
+  return !!process.env.AUTOPILOT_AGENT_KEYPAIR || (!!process.env.POT_INDEX_FAUCET_KEYPAIR && isDevnet())
 }
 
 export function strategyAgent(master: Keypair, strategyId: string): Keypair {

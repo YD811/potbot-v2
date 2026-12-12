@@ -79,11 +79,18 @@ export default function AutopilotPage() {
   const owner = pubkey?.toBase58() ?? null
 
   // PotBot's own POTfolios only: test Pots made while building stay out of the picker.
-  const live = useMemo(() => (pots.data ?? []).filter((p) => p.finalized && !p.paused && isCuratedPot(p)), [pots.data])
+  // ?pot=<index mint> (from the Dashboard's "Auto-water") preselects that POTfolio, even one the wallet built itself.
+  const [wanted, setWanted] = useState<string | null>(null)
+  useEffect(() => {
+    setWanted(new URLSearchParams(window.location.search).get('pot'))
+  }, [])
+  const live = useMemo(() => (pots.data ?? []).filter((p) => p.finalized && !p.paused && (isCuratedPot(p) || p.indexMint.toBase58() === wanted)), [pots.data, wanted])
   const [potMint, setPotMint] = useState<string>('')
   useEffect(() => {
-    if (!potMint && live.length) setPotMint(POT_INDEX_SETTINGS.flagship && live.some((p) => p.indexMint.toBase58() === POT_INDEX_SETTINGS.flagship) ? POT_INDEX_SETTINGS.flagship : live[0].indexMint.toBase58())
-  }, [live, potMint])
+    if (potMint || !live.length) return
+    const pick = [wanted, POT_INDEX_SETTINGS.flagship].find((m) => m && live.some((p) => p.indexMint.toBase58() === m))
+    setPotMint(pick ?? live[0].indexMint.toBase58())
+  }, [live, potMint, wanted])
   const pot = live.find((p) => p.indexMint.toBase58() === potMint)
 
   const [text, setText] = useState(EXAMPLES[0])
@@ -424,6 +431,37 @@ export default function AutopilotPage() {
           </p>
         </aside>
       </div>
+      <AgentLog pots={pots.data ?? []} />
     </div>
+  )
+}
+
+/** Public agent log: every run the agent made, with what it decided and the transaction. */
+function AgentLog({ pots }: { pots: { indexMint: { toBase58(): string }; symbol: string }[] }) {
+  const [runs, setRuns] = useState<{ at: string; status: string; amountUsdc: number; summary: string | null; signature: string | null; potMint: string; owner: string }[] | null>(null)
+  useEffect(() => {
+    fetch('/api/autopilot/runs').then((r) => r.json()).then((j) => setRuns(j.runs ?? [])).catch(() => setRuns([]))
+  }, [])
+  if (!runs || runs.length === 0) return null
+  const sym = (m: string) => pots.find((p) => p.indexMint.toBase58() === m)?.symbol ?? m.slice(0, 4)
+  return (
+    <section className="card mt-6 p-5">
+      <h2 className="font-display text-lg font-semibold text-white">Agent log</h2>
+      <p className="mt-1 text-sm text-pot-muted">Every run the agent made, for every wallet: what it checked, what it did, and the Solana transaction. Each transaction carries a memo with the rule&apos;s hash.</p>
+      <ul className="mt-4 divide-y divide-pot-border text-sm">
+        {runs.map((r, i) => (
+          <li key={`${r.at}-${i}`} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2.5">
+            <span className="font-mono text-xs tabular-nums text-pot-muted">{new Date(r.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+            <span className={`rounded-full border px-2 py-0.5 text-xs ${r.status === 'executed' ? 'border-pot-green/50 text-pot-green' : r.status === 'skipped' ? 'border-pot-border text-pot-muted' : 'border-red-500/40 text-red-300'}`}>{r.status}</span>
+            <span className="text-white">{r.status === 'executed' ? `${r.amountUsdc} USDC into $${sym(r.potMint)}` : `$${sym(r.potMint)}`}</span>
+            <span className="font-mono text-xs text-pot-muted">for {r.owner}</span>
+            {r.signature && (
+              <a className="ml-auto text-xs text-white underline underline-offset-4" href={`https://explorer.solana.com/tx/${r.signature}?cluster=devnet`} target="_blank" rel="noreferrer">tx</a>
+            )}
+            {r.summary && <span className="basis-full text-xs text-pot-muted">{r.summary}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

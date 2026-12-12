@@ -7,7 +7,8 @@ import { PotCard } from '@/components/pot-index/PotCard'
 import { PotCardSkeletonGrid } from '@/components/pot-index/PotCardSkeleton'
 import { HowAPotWorks } from '@/components/pot-index/HowAPotWorks'
 import { Reveal } from './Reveal'
-import { TryNowCard } from './TryNowCard'
+import { PotSizeGuide } from '@/components/pot-index/PotSizeGuide'
+import { FlagshipHeroCard } from './FlagshipHeroCard'
 import { BagCard, useBagRecipes } from '@/components/bag/BagCard'
 import { PotAnimation } from './PotAnimation'
 
@@ -64,7 +65,7 @@ export function LandingV3() {
           </div>
         </div>
         <div className="pt-10 lg:pt-0">
-          <TryNowCard />
+          <FlagshipHeroCard />
         </div>
       </section>
 
@@ -72,10 +73,10 @@ export function LandingV3() {
       <section className="grid items-center gap-10 pb-20 lg:grid-cols-[.8fr_1.2fr]">
         <Reveal><PotAnimation /></Reveal>
         <Reveal delay={100}>
-          <Eyebrow>What a Pot is</Eyebrow>
+          <Eyebrow>What a POTfolio is</Eyebrow>
           <H2 className="mt-3">Assets in. <i className="italic text-pot-accent">One token out.</i></H2>
           <p className="mt-5 max-w-[36em] text-lg text-pot-muted">
-            A Pot is an onchain treasury. Tokens, tokenized stocks and real-world assets go in. What comes out is one token that mirrors the whole basket. Hold it, send it, redeem it for the assets or for USDC.
+            A POTfolio is a basket that lives onchain. You put in USDC, it buys the assets and keeps them inside. You get one token that mirrors the whole basket. Hold it, send it, or cash it out for USDC or for the assets.
           </p>
         </Reveal>
       </section>
@@ -108,6 +109,10 @@ export function LandingV3() {
             </Reveal>
           ))}
         </div>
+      </section>
+
+      <section className="pb-20">
+        <Reveal><PotSizeGuide /></Reveal>
       </section>
 
       {/* Creators / Holders */}
@@ -175,7 +180,7 @@ export function LandingV3() {
       {/* Vision */}
       <Reveal as="section" className="pb-24 pt-4 text-center">
         <h2 className="mx-auto max-w-[22em] font-display text-[28px] font-semibold leading-tight tracking-[-0.02em] text-white sm:text-4xl">
-          Tokens, stocks and real-world assets, <i className="italic text-pot-accent">in one token.</i> Anything that gets tokenized fits in a Pot.
+          Tokens, stocks and real-world assets, <i className="italic text-pot-accent">in one token.</i> Anything that gets tokenized fits in a POTfolio.
         </h2>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href="/portfolios" className="btn-primary px-7 py-3 text-base">Explore POTfolios</Link>

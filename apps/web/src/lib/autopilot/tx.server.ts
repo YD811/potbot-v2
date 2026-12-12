@@ -104,24 +104,35 @@ export interface RunTxResult {
   sweepSignature: string | null
 }
 
-function runInstructions(i: RunTxInput, depositIxs: TransactionInstruction[], sharesOut: bigint): TransactionInstruction[] {
+const ATA_PROGRAM = new PublicKey('ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL')
+
+/**
+ * Every token account the run touches, created (idempotent) in a separate prep transaction paid by
+ * the master. Keeping them out of the atomic run keeps it under the 1232-byte limit for 4-leg pots.
+ */
+function prepInstructions(i: RunTxInput, depositIxs: TransactionInstruction[]): TransactionInstruction[] {
   const mint = usdcMint()
   const agent = i.agent.publicKey
   const payer = i.master.publicKey
-  const amount = BigInt(Math.round(i.amountUsdc * 1e6))
-  // buildDeposit's ATA creations name the depositor as payer; the master pays here instead.
-  const deposit = depositIxs.map((ix) =>
-    ix.programId.equals(new PublicKey('ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL'))
-      ? new TransactionInstruction({ ...ix, keys: ix.keys.map((k, j) => (j === 0 ? { ...k, pubkey: payer } : k)) })
-      : ix,
-  )
-  const ixs = [
-    ComputeBudgetProgram.setComputeUnitLimit({ units: 600_000 }),
-    ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 50_000 }),
+  const fromDeposit = depositIxs
+    .filter((ix) => ix.programId.equals(ATA_PROGRAM))
+    .map((ix) => new TransactionInstruction({ ...ix, keys: ix.keys.map((k, j) => (j === 0 ? { ...k, pubkey: payer } : k)) }))
+  return [
     createAssociatedTokenAccountIdempotentInstruction(payer, getAssociatedTokenAddressSync(mint, agent), agent, mint),
     createAssociatedTokenAccountIdempotentInstruction(payer, ata(i.owner, i.pot.indexMint), i.owner, i.pot.indexMint),
+    ...fromDeposit,
+  ]
+}
+
+/** The atomic run: pull USDC under the allowance, deposit as the agent, hand the shares over, memo. */
+export function runInstructions(i: RunTxInput, depositIxs: TransactionInstruction[], sharesOut: bigint): TransactionInstruction[] {
+  const mint = usdcMint()
+  const agent = i.agent.publicKey
+  const amount = BigInt(Math.round(i.amountUsdc * 1e6))
+  const ixs = [
+    ComputeBudgetProgram.setComputeUnitLimit({ units: 600_000 }),
     createTransferCheckedInstruction(ata(i.owner, mint), mint, getAssociatedTokenAddressSync(mint, agent), agent, amount, USDC_DECIMALS),
-    ...deposit,
+    ...depositIxs.filter((ix) => !ix.programId.equals(ATA_PROGRAM)),
   ]
   if (sharesOut > 0n) {
     ixs.push(createTransferCheckedInstruction(ata(agent, i.pot.indexMint), i.pot.indexMint, ata(i.owner, i.pot.indexMint), agent, sharesOut, INDEX_DECIMALS, [], TOKEN_PROGRAM_ID))
@@ -137,8 +148,13 @@ export async function executeRun(i: RunTxInput): Promise<RunTxResult> {
   const priceUpdates = await refreshPrices(connection, i.operator, pot.legs.map((l) => l.feedId))
   const depositArgs = { pot, user: i.agent.publicKey, usdcMint: usdcMint(), treasury: new PublicKey(registry.treasury), amountUsdc: i.amountUsdc, priceUpdates }
 
+  // 0. Token accounts first (idempotent, no funds move).
+  const prepDeposit = await buildDeposit(program, { ...depositArgs, minSharesOut: 0 })
+  const prep = await compile(connection, i.master, [], prepInstructions(i, prepDeposit))
+  await sendAndConfirm(connection, prep.tx, prep.bh)
+
   // 1. Simulate without the share transfer to learn the exact shares the program mints now.
-  const sim = await compile(connection, i.master, [i.agent], runInstructions(i, await buildDeposit(program, { ...depositArgs, minSharesOut: 0 }), 0n))
+  const sim = await compile(connection, i.master, [i.agent], runInstructions(i, prepDeposit, 0n))
   const agentIndex = ata(i.agent.publicKey, pot.indexMint)
   const before = await connection.getTokenAccountBalance(agentIndex, 'confirmed').then((b) => BigInt(b.value.amount)).catch(() => 0n)
   const res = await connection.simulateTransaction(sim.tx, { sigVerify: false, commitment: 'confirmed', accounts: { encoding: 'base64', addresses: [agentIndex.toBase58()] } })

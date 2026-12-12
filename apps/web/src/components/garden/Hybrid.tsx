@@ -187,7 +187,7 @@ export function HybridDetail({ pot, devnetHref = null }: { pot: HybridPot; devne
             <div><dt className="text-pot-muted">Whole Pot, 7 days</dt><dd className="font-mono text-2xl font-medium tabular-nums text-pot-ink">{signed(pot.change7d)}</dd></div>
             <div><dt className="text-pot-muted">14 days</dt><dd className="font-mono text-2xl font-medium tabular-nums text-pot-ink">{signed(pot.change14d)}</dd></div>
             <div><dt className="text-pot-muted">Liquidity on Solana</dt><dd className="font-mono text-2xl font-medium tabular-nums text-pot-ink">{usdCompact(pot.reserveUsd)}</dd></div>
-            <div><dt className="text-pot-muted">Stage</dt><dd className="font-mono text-2xl font-medium tabular-nums text-pot-ink">{pot.stage}<span className="text-pot-muted">/6</span></dd></div>
+            <div><dt className="text-pot-muted">Theme size</dt><dd className="font-mono text-2xl font-medium tabular-nums text-pot-ink">{pot.stage}<span className="text-pot-muted">/6</span></dd><dd className="text-xs text-pot-muted">by market cap of the assets</dd></div>
           </dl>
           <Lines stock={pot.history.stock} crypto={pot.history.crypto} />
           {devnetHref ? (

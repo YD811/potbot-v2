@@ -1,4 +1,53 @@
+'use client'
+
+import { useEffect, useId, useState } from 'react'
 import { plantArt, type Condition, type GrowthStage } from '@/lib/pocket-garden/model'
+import type { SeedTraits } from '@/lib/pocket-garden/seed'
+
+/** Art for a species. Violet is the v1 set; other species load from garden-v2 and fall back to v1 if missing. */
+function speciesArt(v1: string, seed?: SeedTraits): string {
+  if (!seed || seed.species === 'violet' || !v1.includes('/stage-')) return v1
+  return v1.replace('/garden-v1/', `/garden-v2/${seed.species}/`)
+}
+
+// Pot geometry in a 100x150 box (the art is 2:3; measured from the v1 set, same pot in every image).
+const RIM = '26,100.6 74,100.6 73.8,104.2 26.2,104.2'
+const BODY = '26.6,104.2 73.4,104.2 66.8,139 64.6,143.6 60,145.6 40,145.6 35.4,143.6 33.2,139'
+
+function PotGlaze({ seed }: { seed: SeedTraits }) {
+  const id = useId().replace(/:/g, '')
+  const ink = seed.rarity === 'legendary' ? '#E9C46A' : '#FFF3E2'
+  return (
+    <>
+      {seed.glaze.color ? (
+        <svg viewBox="0 0 100 150" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" style={{ mixBlendMode: 'color' }} aria-hidden>
+          <polygon points={BODY} fill={seed.glaze.color} />
+          <polygon points={RIM} fill={seed.glaze.color} />
+        </svg>
+      ) : null}
+      {seed.pattern !== 'plain' || seed.rim ? (
+        <svg viewBox="0 0 100 150" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
+          <defs>
+            <clipPath id={`b${id}`}><polygon points={BODY} /></clipPath>
+            <pattern id={`p${id}`} width="8" height="8" patternUnits="userSpaceOnUse">
+              {seed.pattern === 'stripes' ? <rect x="0" y="0" width="8" height="1.6" fill={ink} /> : null}
+              {seed.pattern === 'dots' ? <circle cx="4" cy="4" r="1.1" fill={ink} /> : null}
+              {seed.pattern === 'waves' ? <path d="M0 5 Q2 3 4 5 T8 5" fill="none" stroke={ink} strokeWidth="0.8" /> : null}
+              {seed.pattern === 'stars' ? <path d="M4 1.6L4.7 3.3L6.4 4L4.7 4.7L4 6.4L3.3 4.7L1.6 4L3.3 3.3Z" fill={ink} /> : null}
+            </pattern>
+          </defs>
+          {seed.pattern !== 'plain' ? (
+            <g clipPath={`url(#b${id})`} opacity={seed.rarity === 'legendary' ? 0.75 : 0.38}>
+              <rect x="0" y="104" width="100" height="10" fill={`url(#p${id})`} />
+              <rect x="0" y="133" width="100" height="14" fill={`url(#p${id})`} />
+            </g>
+          ) : null}
+          {seed.rim ? <polygon points={RIM} fill={seed.rim} opacity="0.85" /> : null}
+        </svg>
+      ) : null}
+    </>
+  )
+}
 
 /** One plant in its pot, with the holder's own name for it painted on the pot. */
 export function PocketPlant({
@@ -7,24 +56,32 @@ export function PocketPlant({
   name,
   size = 'md',
   pulse = false,
+  seed,
 }: {
   stage: GrowthStage | 0
   condition: Condition
   name: string
   size?: 'sm' | 'md' | 'lg'
   pulse?: boolean
+  seed?: SeedTraits
 }) {
+  const base = plantArt({ stage, condition })
+  const wanted = speciesArt(base, seed)
+  const [src, setSrc] = useState(wanted)
+  useEffect(() => setSrc(wanted), [wanted])
   const w = size === 'lg' ? 'w-64 sm:w-72' : size === 'sm' ? 'w-24' : 'w-40'
   const label = name.slice(0, 14)
   return (
     <div className={`relative ${w} aspect-[2/3] select-none [container-type:inline-size]`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={plantArt({ stage, condition })}
+        src={src}
+        onError={() => { if (src !== base) setSrc(base) }}
         alt={`${name}: ${stage === 0 ? 'seed' : `stage ${stage}`}, ${condition}`}
         className={`absolute inset-0 h-full w-full object-contain transition-transform duration-500 ${pulse ? 'scale-105' : ''}`}
         draggable={false}
       />
+      {seed ? <PotGlaze seed={seed} /> : null}
       <span
         className="pointer-events-none absolute left-1/2 top-[83%] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap font-display font-semibold uppercase leading-none"
         style={{
