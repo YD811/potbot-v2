@@ -103,3 +103,15 @@ export async function finishRun(id: string, r: Partial<RunRow>): Promise<void> {
   const { error } = await db().from('autopilot_runs').update(r).eq('id', id)
   if (error) throw new Error(error.message)
 }
+
+/** Latest finished runs across every strategy, newest first: the public agent log on /autopilot. */
+export async function listRecentRuns(limit = 12): Promise<Array<RunRow & { pot_mint: string; owner: string }>> {
+  const { data, error } = await db()
+    .from('autopilot_runs')
+    .select('*, autopilot_strategies!inner(pot_mint, owner)')
+    .neq('status', 'pending')
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  if (error) throw new Error(error.message)
+  return ((data ?? []) as Array<RunRow & { autopilot_strategies: { pot_mint: string; owner: string } }>).map(({ autopilot_strategies: s, ...r }) => ({ ...r, pot_mint: s.pot_mint, owner: s.owner }))
+}
