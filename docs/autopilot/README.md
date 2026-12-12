@@ -133,4 +133,4 @@ key with a little devnet SOL), `POT_INDEX_FAUCET_KEYPAIR` (devnet operator, writ
 
 ## Screenshots
 
-_(added with the demo video)_
+The public agent log on [/autopilot](https://potbot.fun/autopilot) lists every run (executed or skipped) with its Explorer link and the rule-hash memo.

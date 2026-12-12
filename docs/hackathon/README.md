@@ -1,3 +1,5 @@
+> **Archived.** This is the Solana Frontier 2026 submission (pot_vault era). For the current product and the CoinGecko × Superteam Long Tail entries see the [main README](../../README.md) and [docs/long-tail](../long-tail/README.md).
+
 # POTBOT — Solana Frontier 2026 submission
 
 > Tokenize any internet community.
