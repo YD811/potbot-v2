@@ -31,11 +31,11 @@ export function FlagshipHeroCard() {
       <p className="font-mono text-xs uppercase tracking-[0.14em] text-pot-muted">Example POTfolio</p>
       <div className="mt-2 flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <h2 className="truncate font-display text-3xl font-semibold leading-tight text-white">{p?.name ?? 'All-Weather on Solana'}</h2>
+          <h2 className="font-display text-2xl sm:truncate sm:text-3xl font-semibold leading-tight text-white">{p?.name ?? 'All-Weather on Solana'}</h2>
           <p className="mt-1 font-mono text-sm text-pot-muted">${p?.symbol ?? 'HALL'} · stocks, gold and crypto</p>
         </div>
-        <div className="text-right">
-          <p className="font-mono text-2xl tabular-nums text-white">{price != null ? `$${price.toFixed(4)}` : '—'}</p>
+        <div className="shrink-0 text-right">
+          <p className="font-mono text-xl tabular-nums text-white sm:text-2xl">{price != null ? `$${price.toFixed(4)}` : '—'}</p>
           <p className="text-xs text-pot-muted">per token</p>
         </div>
       </div>

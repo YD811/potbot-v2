@@ -50,7 +50,7 @@ export function LandingV3() {
   return (
     <div className="-mt-6 sm:-mt-8">
       {/* Hero */}
-      <section className="grid items-center gap-14 pb-16 pt-10 sm:pt-16 lg:grid-cols-[1.1fr_.9fr] lg:gap-12 lg:pb-20">
+      <section className="grid grid-cols-[minmax(0,1fr)] items-center gap-14 pb-16 pt-10 sm:pt-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,.9fr)] lg:gap-12 lg:pb-20">
         <div>
           <h1 className="font-display text-[44px] font-semibold leading-[1.02] tracking-[-0.03em] text-white sm:text-6xl lg:text-7xl">
             <span className="v3-line"><span>Your portfolio.</span></span>
@@ -70,7 +70,7 @@ export function LandingV3() {
       </section>
 
       {/* What a Pot is */}
-      <section className="grid items-center gap-10 pb-20 lg:grid-cols-[.8fr_1.2fr]">
+      <section className="grid grid-cols-[minmax(0,1fr)] items-center gap-10 pb-20 lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)]">
         <Reveal><PotAnimation /></Reveal>
         <Reveal delay={100}>
           <Eyebrow>What a POTfolio is</Eyebrow>
@@ -116,7 +116,7 @@ export function LandingV3() {
       </section>
 
       {/* Creators / Holders */}
-      <section className="grid gap-4 pb-20 lg:grid-cols-2">
+      <section className="grid grid-cols-[minmax(0,1fr)] gap-4 pb-20 lg:grid-cols-2">
         <Reveal className="rounded-[28px] bg-pot-accent p-8 text-[#1A120C] sm:p-10">
           <p className="font-mono text-xs uppercase tracking-[0.14em] opacity-80">For creators</p>
           <h3 className="mt-3 font-display text-3xl font-semibold leading-tight">Turn your thesis into a token.</h3>
@@ -133,7 +133,7 @@ export function LandingV3() {
 
       {/* Where we are / what we need */}
       <section className="mb-20 overflow-hidden rounded-[32px] border border-pot-border bg-pot-card">
-        <div className="grid gap-10 p-8 sm:p-10 lg:grid-cols-[.9fr_1.1fr]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-10 p-6 sm:p-10 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]">
           <Reveal>
             <Eyebrow>Where we are</Eyebrow>
             <H2 className="mt-3">Built. Now we go <i className="italic text-pot-accent">to mainnet.</i></H2>
