@@ -38,7 +38,7 @@ export default function WorldsFairPage() {
           <dd className="text-pot-muted">Devnet since Oct 8, five POTfolios, one signature per action, exit to assets or USDC, P&amp;L per wallet.</dd>
         </dl>
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
-          <Link href="/portfolios/Pot6gaQTW8NeMckGDWg4MRGvMaq5QNYimj1xRwQKVka" className="btn-primary text-center">Try it (2 minutes)</Link>
+          <Link href="/portfolios/G6dcFEh8iiEffxh5YsbA6HhQEcf6JzC8N9dMbFSVChFx" className="btn-primary text-center">Try it (2 minutes)</Link>
           <a href="https://github.com/YD811/potbot-v2/blob/main/HACKATHON.md" target="_blank" rel="noreferrer" className="btn-secondary text-center">What we built</a>
           <a href={explorer} target="_blank" rel="noreferrer" className="btn-secondary text-center">Program on Explorer</a>
         </div>
@@ -60,7 +60,7 @@ export default function WorldsFairPage() {
 
       <Section title="Try it in two minutes" summary="Real devnet transactions, test money." open>
         <ol className="list-decimal space-y-2 pl-5">
-          <li>Open <Link href="/portfolios/Pot6gaQTW8NeMckGDWg4MRGvMaq5QNYimj1xRwQKVka" className="text-pot-green underline">Solana Blue Chips</Link>. Connect a devnet wallet or sign in with email.</li>
+          <li>Open <Link href="/portfolios/G6dcFEh8iiEffxh5YsbA6HhQEcf6JzC8N9dMbFSVChFx" className="text-pot-green underline">Solana Blue Chips</Link>. Connect a devnet wallet or sign in with email.</li>
           <li><b className="text-white">Get test USDC.</b> 1,000 tUSDC and a little SOL for fees.</li>
           <li><b className="text-white">Deposit 100.</b> One signature. Tokens minted at NAV, then the basket is bought.</li>
           <li><b className="text-white">Redeem</b> for the assets or for USDC. One signature again.</li>

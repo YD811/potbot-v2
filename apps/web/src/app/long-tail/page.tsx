@@ -33,7 +33,9 @@ const CALLS: { endpoint: string; drives: string }[] = [
   { endpoint: '/coins/list?include_platform=true', drives: 'Keeps only Solana-native tokens: CoinGecko must list Solana as the primary platform.' },
   { endpoint: '/companies/public_treasury/solana', drives: 'The Treasury Pot: SOL held by public companies.' },
   { endpoint: '/global and /global/market_cap_chart (31 days)', drives: 'Climate: Fear & Greed and the season of the whole crypto market. Seasons of Solana and of each sector come from the 30d and 7d change of the market rows above.' },
-  { endpoint: 'Onchain: /networks/solana/tokens/{mint}, /pools, /info', drives: 'Portfolio Lab: pools, liquidity flags, mint and freeze authority, holders.' },
+  { endpoint: '/simple/price and Onchain /simple/networks/solana/token_price/{mints}', drives: 'The PotBot price oracle: every POTfolio deposit, exit and rebalance is priced from CoinGecko, written onchain in the same transaction.' },
+  { endpoint: '/coins/markets?ids=<legs> (7d, 30d change) and /coins/{id}/market_chart', drives: 'Weather and analytics on every POTfolio, Autopilot checks before each run, Pocket Garden growth.' },
+  { endpoint: 'Onchain /networks/solana/tokens/multi/{mints}', drives: 'Hybrid Pots: a tokenized stock joins only with real Solana DEX liquidity and volume.' },
 ]
 
 type Demo = { id: string; title: string; what: string; href: string; cta: string }
@@ -231,7 +233,8 @@ export default async function LongTailPage() {
         <ul className="list-disc space-y-2 pl-5">
           <li>Every Pot is built from Solana-native tokens, selected by CoinGecko&apos;s Solana ecosystem category and primary-platform data.</li>
           <li>The Treasury Pot tracks SOL held on public company balance sheets.</li>
-          <li>Portfolio Lab reads Solana onchain data by mint address: DEX pools, liquidity flags, mint and freeze authority, holders, and a read-only Jupiter route check.</li>
+          <li>Every deposit, exit and rebalance is priced by the PotBot oracle: CoinGecko prices written to an onchain account in the same transaction, checked against Jupiter.</li>
+          <li>Pot Autopilot deposits through the program as a capped SPL delegate, one atomic transaction with a memo that carries the rule&apos;s hash.</li>
           <li>PotBot itself is a Solana program: a Pot (POTfolio) holds a basket of tokens and mints one index token for it.</li>
         </ul>
       </Section>
@@ -241,11 +244,11 @@ export default async function LongTailPage() {
         <ul className="mt-2 list-disc space-y-1 pl-5">
           <li>Solana Garden (<Link href="/portfolios/garden" className="underline">/portfolios/garden</Link>): narrative Pots, the size and condition engine, 24 new plant images, weekly note, Treasury Pot.</li>
           <li>CoinGecko PriceFeed oracle: an on-chain price account per token, written from CoinGecko, and seven narrative POTfolios on devnet that use it.</li>
-          <li>Portfolio Lab (<Link href="/lab" className="underline">/lab</Link>): onchain token checks and basket sizing on CoinGecko onchain data.</li>
-          <li>Pot analytics (<Link href="/portfolios/Pot6gaQTW8NeMckGDWg4MRGvMaq5QNYimj1xRwQKVka#analytics" className="underline">example</Link>): each POTfolio&apos;s legs priced on CoinGecko market data, with weights, recent moves and price history.</li>
+          <li>Pot analytics (<Link href="/portfolios/Pot5Pibzjb8D87GJxvHVS3ASymb2CwbBkBySo4YuzTg#analytics" className="underline">example</Link>): each POTfolio&apos;s legs priced on CoinGecko market data, with weights, recent moves and price history.</li>
           <li>Hybrid POTfolios on devnet (HAI, HBTC, HRAILS, HALL): tokenized stocks and tokens in one index token, priced by the same oracle.</li>
           <li>Pot Autopilot + Copilot (<Link href="/autopilot" className="underline">/autopilot</Link>) and Pocket Garden (<Link href="/grow" className="underline">/grow</Link>), see below.</li>
           <li>A devnet keeper that buys the basket a few minutes after every deposit.</li>
+          <li>Weather on every POTfolio (Rising, Healthy, Frozen, Wilting and a season) and a Dashboard where you water your POTfolios by hand or with Autopilot.</li>
           <li>This page, the API at <span className="font-mono text-xs">/api/garden</span> and the tests behind both.</li>
         </ul>
         <p className="mt-3">Already existed before December: PotBot&apos;s Solana program, POTfolios and BAG. The old Garden mode of potbot.fun is a separate, earlier feature; Solana Garden reuses only its visual style. What changed in the POTfolio program itself, v1.2 next to v2: <Link href="/changelog" className="underline">/changelog</Link>.</p>
