@@ -51,9 +51,12 @@ export async function GET(req: NextRequest) {
     // 1. Fees and test USDC for the demo wallet (operator is the devnet USDC mint authority).
     const mint = usdcMint()
     const ownerUsdc = getAssociatedTokenAddressSync(mint, owner.publicKey)
-    const lamports = await connection.getBalance(owner.publicKey)
+    const master = masterAgent()
+    const [lamports, masterLamports] = await Promise.all([connection.getBalance(owner.publicKey), connection.getBalance(master.publicKey)])
     const fund = [
       ...(lamports < 0.02 * LAMPORTS_PER_SOL ? [SystemProgram.transfer({ fromPubkey: op.publicKey, toPubkey: owner.publicKey, lamports: 0.05 * LAMPORTS_PER_SOL })] : []),
+      // The master agent pays fees and rent for every run.
+      ...(masterLamports < 0.1 * LAMPORTS_PER_SOL ? [SystemProgram.transfer({ fromPubkey: op.publicKey, toPubkey: master.publicKey, lamports: 0.3 * LAMPORTS_PER_SOL })] : []),
       createAssociatedTokenAccountIdempotentInstruction(op.publicKey, ownerUsdc, owner.publicKey, mint),
       createMintToInstruction(mint, ownerUsdc, op.publicKey, BigInt(Math.round(amount * 2 * 1e6))),
     ]
@@ -67,7 +70,7 @@ export async function GET(req: NextRequest) {
       const v = validateRule(rule)
       if (!v.ok) return NextResponse.json({ error: 'invalid rule', details: v.errors }, { status: 400 })
       const id = crypto.randomUUID()
-      const agent = strategyAgent(masterAgent(), id).publicKey
+      const agent = strategyAgent(master, id).publicKey
       const hash = ruleHash(rule)
       await insertStrategy({ id, owner: owner.publicKey.toBase58(), pot_mint: potMint, rule, rule_hash: hash, agent: agent.toBase58(), source_text: `Demo: put ${amount} USDC into $${pot.symbol} every Monday, skip a week when it is up 25% or more.` })
       approveSig = await send(connection, owner, approveInstructions(owner.publicKey, agent, rule.totalCapUsdc, `potbot-autopilot|approve|${id.slice(0, 8)}|${hash.slice(0, 16)}`), [])
@@ -78,7 +81,7 @@ export async function GET(req: NextRequest) {
 
     // 3. One run through the same code path as the cron (checks, deposit as agent, memo).
     const outcome = await runStrategy(s, new Date(), { manual: true })
-    return NextResponse.json({ ok: true, demoOwner: owner.publicKey.toBase58(), strategyId: s.id, fundSig, approveSig, outcome })
+    return NextResponse.json({ ok: true, demoOwner: owner.publicKey.toBase58(), masterAgent: master.publicKey.toBase58(), strategyId: s.id, fundSig, approveSig, outcome })
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 500 })
   }
