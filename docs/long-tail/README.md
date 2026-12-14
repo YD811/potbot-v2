@@ -45,7 +45,33 @@ PotBot existed before the hackathon (BAG beta on mainnet, the POTfolio index-tok
 
 ## Screenshots
 
-See `docs/long-tail/screens/` (garden overview, a bed, a hybrid bed, a POTfolio with weather).
+![Garden overview](screens/garden-overview.png)
+
+![AI bed: members, weights and what moved it](screens/garden-bed-ai.png)
+
+![Hybrid bed All-Weather: stocks next to tokens, Narrative Gap](screens/garden-hybrid-allweather.png)
+
+![Mobile](screens/garden-mobile.png)
+
+## How CoinGecko API is used
+
+All calls run on the server (key in `COINGECKO_PRO_API_KEY`, never sent to the browser). About 18 calls rebuild the whole Garden; the result is cached for 30 minutes. Full table in [garden.md](garden.md#4-coingecko-calls-about-16-per-rebuild-cached-30-min-coin-list-cached-24-h).
+
+| Endpoint | What it does in the Garden |
+|---|---|
+| `/coins/categories/list` | resolves the CoinGecko category of each narrative |
+| `/coins/markets?category=solana-ecosystem&sparkline=true&price_change_percentage=7d,14d,30d` | market cap, volume, 7d/14d/30d change and daily series: plant size, condition and season |
+| `/coins/markets?category=<narrative>` | Pot membership per narrative |
+| `/coins/markets?category=stablecoins` | excludes stablecoins |
+| `/coins/list?include_platform=true` | keeps Solana-native tokens only (Solana is the primary platform); Solana mints of tokenized stocks |
+| `/companies/public_treasury/solana` | Treasury Pot (SOL held by public companies) |
+| `/global` | Fear & Greed and total market cap for the market weather |
+| `/global/market_cap_chart` | the market's 30d trend against 7d momentum (season) |
+| `/onchain/networks/solana/tokens/multi/{addresses}` | liquidity gate for tokenized stocks in Hybrid beds (real Solana DEX pools and volume) |
+| `/coins/{id}/market_chart` | 90-day history of each Hybrid leg; POTfolio analytics |
+| `/simple/price` + onchain token price | the PotBot PriceFeed oracle that prices the narrative POTfolios on devnet |
+
+Every data screen and share card says "Data provided by CoinGecko" and shows its data time.
 
 ## How Solana is used
 

@@ -89,5 +89,5 @@ Tests: `npx tsx --test apps/web/src/lib/pocket-garden/*.test.ts`
 ## Status and limits
 
 - Devnet only, test tokens. Mainnet POTfolio follows an external audit.
-- Live waterings need the POTfolio v2 devnet pots initialised; until then `/grow` shows the labelled demo garden.
+- Live waterings and harvests run on the POTfolio v2 devnet pots (program `GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK`). Without a wallet, `/grow?demo=1` shows the demo garden.
 - Nickname and care settings live in the browser; money and history live on-chain.
