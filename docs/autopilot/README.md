@@ -120,8 +120,9 @@ cd apps/web && npx next dev --webpack
 # open http://localhost:3000/autopilot  (devnet wallet; test USDC from the faucet on any POTFolio page)
 ```
 
-Env (see `apps/web/.env.example`): `COINGECKO_PRO_API_KEY`, `AUTOPILOT_AGENT_KEYPAIR` (fresh devnet
-key with a little devnet SOL), `POT_INDEX_FAUCET_KEYPAIR` (devnet operator, writes oracle prices),
+Env (see `apps/web/.env.example`): `COINGECKO_PRO_API_KEY`, `POT_INDEX_FAUCET_KEYPAIR` (devnet operator,
+writes oracle prices), `AUTOPILOT_AGENT_KEYPAIR` (optional on devnet: without it the agent key is derived
+from the operator key; mainnet always needs its own key),
 `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`, optional `ANTHROPIC_API_KEY`.
 
 ## Limits (honest list)
@@ -138,4 +139,5 @@ The public agent log on [/autopilot](https://potbot.fun/autopilot) lists every r
 Recorded devnet runs (All-Weather $HALL, demo wallet `2QkB…1yo2`, 12 Dec 2026):
 
 - Executed: all 17 checks passed (fresh prices, CoinGecko vs Jupiter within 2%, 24h liquidity floors, the user's "skip if pot is up 25% in 7d" rule), 5 USDC deposited and the $HALL shares sent to the owner in one transaction: [2HWjn8…hGneZSe5d](https://explorer.solana.com/tx/2HWjn8SeCHzpEvq2tNWYaCMtHzszzFynUJfXsWrDMzTscQuTN8ZehMVwfDbF6ukno4jDFPecsig6hXynGneZSe5d?cluster=devnet)
+- Executed again by the scheduled cron on 14 Dec 2026, 14:00 UTC (5 USDC, all 17 checks passed): [7bqwPV…zwqnoLy](https://explorer.solana.com/tx/7bqwPVZcMWmBXV6gYdk1cJs9HeQGk7rGBe8JTQHhRiPGc2Gs5Zj354v8pRscPHaQXNPtC1UfuBJ6XSZjzwqnoLy?cluster=devnet)
 - Skipped: CoinGecko had no data for three legs, so the agent refused to act and nothing moved (no transaction, by design).
