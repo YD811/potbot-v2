@@ -79,6 +79,8 @@ Every data screen and share card says "Data provided by CoinGecko" and shows its
 - The Treasury Pot tracks SOL held by public companies.
 - Each narrative is a POTfolio on the `pot_index` program (devnet `GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK`): assets in PDA vaults, one index token minted per deposit. Prices come from the PotBot oracle account, written from CoinGecko in the same transaction.
 
+**Data by CoinGecko API** ([coingecko.com/api](https://www.coingecko.com/en/api)).
+
 ## Data modes
 
 | Mode | When | Label in UI |

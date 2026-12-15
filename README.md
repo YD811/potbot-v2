@@ -32,6 +32,8 @@ Every Solana narrative (AI, DePIN, RWA, Memes, Gaming, Payments, LST, DeFi) is a
 
 **Data hygiene and limits.** One token counts in one narrative only; bridged tokens and stablecoins are excluded; no token above 40% of a Pot's move; if CoinGecko is unreachable the page says so and shows a labelled recorded snapshot. Conditions describe past prices only: not a forecast, not advice. Devnet only; mainnet after an external audit.
 
+**Data by CoinGecko API** ([coingecko.com/api](https://www.coingecko.com/en/api)).
+
 ### Also explored during the hackathon
 
 Two sub-products on the same POTfolio program and CoinGecko data. They run on potbot.fun but are not the main entry:
