@@ -9,6 +9,7 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { ConnectButton } from '@/components/ConnectButton'
 import { useHumanText } from '@/hooks/useHumanText'
 import { BrandWordmark } from '@/components/Brand'
+import { appUrl } from '@/lib/hosts'
 
 function LivePriceTicker() {
   const { price: solPrice } = useSolPrice()
@@ -28,7 +29,7 @@ function LivePriceTicker() {
         {/* Current season: BAG Points on mainnet */}
         <div className="hidden sm:flex items-center gap-1.5 text-xs">
           <span className="w-px h-3 bg-pot-border" />
-          <Link href="/bag#rules" className="text-pot-muted hover:text-white hover:underline underline-offset-2 transition">
+          <Link href={appUrl('/bag#rules')} className="text-pot-muted hover:text-white hover:underline underline-offset-2 transition">
             Season 0 Genesis: BAG Points are live
           </Link>
         </div>
@@ -42,7 +43,7 @@ function LivePriceTicker() {
 // Home ⇄ Vaults is handled by the pill toggle below. Leaderboard now lives
 // as a tab inside /pots. FAQ lives in the footer only.
 const NAV_LINKS: { href: string; emoji: string; term: string; hot?: boolean; tag?: string }[] = [
-  { href: '/portfolios',  emoji: '',     term: 'POTfolios' },
+  { href: appUrl('/portfolios'),  emoji: '',     term: 'POTfolios' },
   { href: '/long-tail',   emoji: '',     term: 'Long Tail' },
   { href: '/docs',        emoji: '',     term: 'Docs' },
 ]
@@ -55,8 +56,10 @@ export function Navbar() {
   const navLabel = (l: { emoji: string; term: string }) =>
     l.emoji ? `${l.emoji} ${t(l.term)}` : t(l.term)
 
-  const isActive = (href: string) =>
-    href === '/' ? pathname === '/' : pathname.startsWith(href) || (href === '/portfolios' && pathname.startsWith('/bag'))
+  const isActive = (rawHref: string) => {
+    const href = rawHref.replace(/^https?:\/\/[^/]+/, '') || '/'
+    return href === '/' ? pathname === '/' : pathname.startsWith(href) || (href === '/portfolios' && pathname.startsWith('/bag'))
+  }
 
   // Only pages where a wallet is actually used get the login button. On
   // content pages (home, learn, faq, roadmap, careers...) the first click
@@ -90,7 +93,7 @@ export function Navbar() {
           {needsWallet ? (
             <ConnectButton />
           ) : (
-            <Link href="/portfolios" className="btn-primary inline-flex items-center px-4 py-1.5 text-sm whitespace-nowrap">
+            <Link href={appUrl('/portfolios')} className="btn-primary inline-flex items-center px-4 py-1.5 text-sm whitespace-nowrap">
               Launch app
             </Link>
           )}
