@@ -1,3 +1,4 @@
+import { absoluteUrl } from '@/lib/hosts'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PageHeader } from '@/components/PageHeader'
@@ -9,7 +10,7 @@ import type { GardenSnapshot } from '@/lib/garden/types'
 export const metadata: Metadata = {
   title: 'Solana Garden',
   description: 'Every Solana narrative is a Pot, drawn as a plant. Size shows its market cap, condition shows its momentum. Built on CoinGecko data.',
-  alternates: { canonical: '/portfolios/garden' },
+  alternates: { canonical: absoluteUrl('/portfolios/garden') },
 }
 
 export const revalidate = 900

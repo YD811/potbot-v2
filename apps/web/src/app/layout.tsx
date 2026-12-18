@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     icon: [{ url: '/icon-192.png', sizes: '192x192', type: 'image/png' }, { url: '/icon-512.png', sizes: '512x512', type: 'image/png' }],
     apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
   },
-  alternates: { canonical: '/' },
+  // No site-wide canonical: a root canonical '/' cascades and marks every page a duplicate of home.
   openGraph: {
     title: 'PotBot POTfolio: any basket of Solana assets as one liquid token',
     description: 'Any basket of tokenized assets as one token. Hold it, trade it, redeem for what is inside any time.',

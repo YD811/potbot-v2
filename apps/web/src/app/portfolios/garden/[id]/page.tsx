@@ -1,3 +1,4 @@
+import { absoluteUrl } from '@/lib/hosts'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${def.name} Pot · Solana Garden`,
     description: `How the ${def.name} narrative on Solana is doing this week, drawn as a plant. Built on CoinGecko data.`,
-    alternates: { canonical: `/portfolios/garden/${id}` },
+    alternates: { canonical: absoluteUrl(`/portfolios/garden/${id}`) },
   }
 }
 

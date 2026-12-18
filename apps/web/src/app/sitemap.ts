@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { HYBRID_POTS, POTS } from '@/lib/garden/config'
+import { absoluteUrl } from '@/lib/hosts'
 
 const PAGES: [string, number, 'daily' | 'weekly' | 'monthly'][] = [
   ['', 1, 'daily'],
@@ -22,5 +23,5 @@ const PAGES: [string, number, 'daily' | 'weekly' | 'monthly'][] = [
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date()
-  return PAGES.map(([path, priority, changeFrequency]) => ({ url: `https://potbot.fun${path}`, lastModified, changeFrequency, priority }))
+  return PAGES.map(([path, priority, changeFrequency]) => ({ url: absoluteUrl(path || '/'), lastModified, changeFrequency, priority }))
 }
