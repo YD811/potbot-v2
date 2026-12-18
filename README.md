@@ -6,7 +6,7 @@
 
 Tokens, tokenized stocks and gold in one basket. Holders deposit USDC and get one SPL token that mirrors the whole basket. They can hold it, send it, and redeem it any time for every asset inside or for USDC. No one, not the creator and not PotBot, can take the assets: the program has no instruction for it.
 
-[potbot.fun](https://potbot.fun) · [POTfolios](https://potbot.fun/portfolios) · [Solana Garden](https://potbot.fun/portfolios/garden) · [Autopilot](https://potbot.fun/autopilot) · [Pocket Garden](https://potbot.fun/grow) · [Judges page](https://potbot.fun/long-tail) · [Docs](docs/potfolio)
+[potbot.fun](https://potbot.fun) · [POTfolios](https://potbot.fun/portfolios) · [Solana Garden](https://potbot.fun/portfolios/garden) · [Judges page](https://potbot.fun/long-tail) · [Docs](docs/potfolio)
 
 [![CI](https://github.com/YD811/potbot-v2/actions/workflows/ci.yml/badge.svg)](https://github.com/YD811/potbot-v2/actions/workflows/ci.yml)
 [![Solana](https://img.shields.io/badge/Solana-devnet-9945FF?style=flat-square)](https://explorer.solana.com/address/GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK?cluster=devnet)
@@ -18,19 +18,28 @@ Tokens, tokenized stocks and gold in one basket. Holders deposit USDC and get on
 
 ---
 
-## CoinGecko × Superteam Long Tail (Dec 2026)
+## CoinGecko × Superteam Long Tail (Dec 2026): Solana Garden
 
-Three entries, each a separate feature built since Dec 1 on top of the POTfolio program. Every screen with market data says "Data provided by CoinGecko". Start at the judges page: **[potbot.fun/long-tail](https://potbot.fun/long-tail)**.
+**Entry: Solana Garden · track Analytics, Data & Media · live at [potbot.fun/portfolios/garden](https://potbot.fun/portfolios/garden) · docs: [docs/long-tail](docs/long-tail/README.md)**
 
-| Entry | Track | Try it | What to look at | Docs |
-|---|---|---|---|---|
-| **Solana Garden** | Analytics, Data & Media | [/portfolios/garden](https://potbot.fun/portfolios/garden) | Every Solana narrative as a plant. Size = market cap (6 stages), condition = last 7 to 14 days (wilting, rising, frozen, healthy). Hybrid beds put tokenized stocks next to tokens. Each narrative is also a POTfolio you can buy. | [docs/long-tail](docs/long-tail/README.md) |
-| **Pot Autopilot + Copilot** | AI Agents | [/autopilot](https://potbot.fun/autopilot) | Write a rule in plain words ("25 USDC every Monday, skip if up 20% in 7 days"). The AI turns it into a strict rule, you approve one spending limit, an agent wallet runs it on schedule against CoinGecko data and logs every buy or skip with an Explorer link. Copilot explains, never advises. | [docs/autopilot](docs/autopilot/README.md) |
-| **Pocket Garden** | Consumer | [/grow](https://potbot.fun/grow) | Plant a POTfolio, water it with small USDC buys, it grows with the days you show up (Planted → Evergreen), not the amount. Missed days cost nothing. Harvest = exit to USDC. | [docs/pocket-garden](docs/pocket-garden/README.md) |
+Every Solana narrative (AI, DePIN, RWA, Memes, Gaming, Payments, LST, DeFi) is a Pot of its top Solana-native tokens from CoinGecko, drawn as a plant. **Size** = the Pot's market cap (6 stages). **Condition** = the last 7 to 14 days: wilting (−10% or worse in 7d), rising (+15% or better in 7d), frozen (within ±5% for 14d) or healthy. Click a plant for the why: every token with its CoinGecko numbers and its effect on the Pot. **Market weather** shows CoinGecko's Fear & Greed and the season of each sector. **Hybrid beds** put tokenized stocks next to tokens of the same theme and show the Narrative Gap. **Weather on every POTfolio**: the same condition and season for each basket on [/portfolios](https://potbot.fun/portfolios). Each narrative is also a POTfolio you can buy as one SPL token on devnet. Every data screen says "Data provided by CoinGecko" and shows its data time.
 
-**How CoinGecko is used.** `/coins/markets` (by category and ids) for narratives, Garden stages and Pocket Garden market moves; `/coins/list?include_platform=true` to keep Solana-native tokens; `/companies/public_treasury/solana` for the Treasury Pot; `/global` and Fear & Greed for the climate; `/onchain/simple/networks/solana/token_price` and `/onchain/networks/solana/tokens/{mint}` for long-tail prices; `/coins/{id}/market_chart` for POTfolio analytics. The same prices are written on-chain by the program's own **CoinGecko PriceFeed** oracle (checked against Jupiter, refused above 3% apart) and price every deposit, exit and keeper trade.
+![Solana Garden](docs/long-tail/screens/garden-overview.png)
 
-**How Solana is used.** The `pot_index` Anchor program (devnet `GZFp…VAK`) holds every basket in PDA vaults and mints the index token. Deposits, exits, keeper trades and Autopilot buys are real devnet transactions you can open on Explorer. Autopilot uses an SPL delegate allowance (revocable in one click) and one atomic transaction per buy with a Memo of the rule hash.
+**How CoinGecko is used.** `/coins/markets` by category builds each narrative and gives market cap and 7/14/30-day change (size, condition, season); `/coins/list?include_platform=true` keeps Solana-native tokens only; `/companies/public_treasury/solana` sizes the Treasury Pot; `/global` and the market cap chart give Fear & Greed and the market season; `/onchain/networks/solana/tokens/multi` checks that tokenized stocks really trade on Solana; `/coins/{id}/market_chart` draws hybrid-bed history and POTfolio analytics. About 18 calls rebuild the garden, cached 30 minutes, key on the server only. The same prices are written on-chain by the program's own CoinGecko PriceFeed oracle (checked against Jupiter, refused above 3% apart). Full list: [docs/long-tail](docs/long-tail/README.md#how-coingecko-api-is-used).
+
+**How Solana is used.** Pots hold only tokens whose primary platform is Solana. Each narrative is a POTfolio on the `pot_index` Anchor program (devnet `GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK`): assets in PDA vaults, one SPL index token per deposit, priced by the on-chain CoinGecko PriceFeed. Deposits and exits are real devnet transactions you can open on Explorer.
+
+**Data hygiene and limits.** One token counts in one narrative only; bridged tokens and stablecoins are excluded; no token above 40% of a Pot's move; if CoinGecko is unreachable the page says so and shows a labelled recorded snapshot. Conditions describe past prices only: not a forecast, not advice. Devnet only; mainnet after an external audit.
+
+**Data by CoinGecko API** ([coingecko.com/api](https://www.coingecko.com/en/api)).
+
+### Also explored during the hackathon
+
+Two sub-products on the same POTfolio program and CoinGecko data. They run on potbot.fun but are not the main entry:
+
+- **Pot Autopilot + Copilot** ([/autopilot](https://potbot.fun/autopilot), [docs](docs/autopilot/README.md)): a recurring deposit rule in plain words, run by an agent wallet inside an SPL spending limit, with every buy or skip logged on devnet.
+- **Pocket Garden** ([/grow](https://potbot.fun/grow), [docs](docs/pocket-garden/README.md)): a personal basket that grows with the days you water it (small USDC deposits), not the amount.
 
 **Setup to run it yourself:** see [Build, test, run](#build-test-run) and [`apps/web/.env.example`](apps/web/.env.example). Without a CoinGecko key every data screen falls back to a labelled recorded snapshot.
 

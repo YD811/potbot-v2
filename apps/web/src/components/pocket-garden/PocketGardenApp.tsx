@@ -426,7 +426,7 @@ function PlantPanel({ vm, onClose, onUpdate, onRemove }: { vm: PlantVM; onClose:
                 ))}
                 <button
                   disabled={!check.ok || !!busy || lowBalance}
-                  onClick={() => run('water', () => vm.water(amount), `Watered with ${amount} USDC. The basket was bought on-chain.`)}
+                  onClick={() => run('water', () => vm.water(amount), vm.demo ? `Watered with ${amount} USDC (demo: nothing is bought).` : `Watered with ${amount} USDC. The basket was bought on-chain.`)}
                   className="ml-auto rounded-full bg-pot-green px-5 py-2 font-semibold text-[#14120F] disabled:opacity-40"
                 >
                   {busy === 'water' ? 'Watering…' : `Water ${amount} USDC`}
@@ -463,7 +463,7 @@ function PlantPanel({ vm, onClose, onUpdate, onRemove }: { vm: PlantVM; onClose:
               {confirmHarvest ? (
                 <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-pot-amber/50 p-3 text-sm">
                   <span className="text-white">Take out about {usd(state.valueUsd * confirmHarvest * (1 - EXIT_FEE_BPS / 10_000))}?</span>
-                  <button onClick={() => run('harvest', () => vm.harvest(confirmHarvest), 'Harvested. USDC is back in your wallet.')} className="rounded-full bg-pot-amber px-4 py-1.5 font-semibold text-[#14120F]">
+                  <button onClick={() => run('harvest', () => vm.harvest(confirmHarvest), vm.demo ? 'Harvested (demo: no USDC moves).' : 'Harvested. USDC is back in your wallet.')} className="rounded-full bg-pot-amber px-4 py-1.5 font-semibold text-[#14120F]">
                     {busy === 'harvest' ? 'Harvesting…' : 'Yes, harvest'}
                   </button>
                   <button onClick={() => setConfirmHarvest(null)} className="text-pot-muted hover:text-white">Cancel</button>

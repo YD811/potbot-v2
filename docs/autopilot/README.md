@@ -70,7 +70,7 @@ shows market data carries "Data by CoinGecko".
   the pot program's own PriceFeed account.
 
 Why the delegate pattern: `pot_index::deposit` requires the signer to own both the USDC and the
-index-token accounts. Building around it keeps the audited program unchanged.
+index-token accounts. Building around it keeps the program unchanged (external audit comes before mainnet).
 
 ## Guardrails (no financial advice)
 
