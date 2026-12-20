@@ -10,6 +10,10 @@
 export const SITE_ORIGIN = 'https://potbot.fun'
 export const SITE_HOSTS = ['potbot.fun', 'www.potbot.fun']
 
+/** docs.potbot.fun has no site of its own: every path lands on potbot.fun/docs. Always on, split or not. */
+export const DOCS_HOST = 'docs.potbot.fun'
+export const DOCS_URL = `${SITE_ORIGIN}/docs`
+
 export const APP_ORIGIN = (process.env.NEXT_PUBLIC_APP_ORIGIN ?? '').replace(/\/+$/, '')
 export const HOST_SPLIT = APP_ORIGIN.startsWith('https://')
 export const APP_HOST = HOST_SPLIT ? new URL(APP_ORIGIN).host : ''
