@@ -3,32 +3,26 @@
 Read this first, every session. This is the operating context for Claude Code on this repo.
 Source of truth is the code + `docs/`; if this file and the code disagree, trust the code and update this file.
 
-## What this is (updated 20 Dec 2026)
-PotBot — the index layer for tokenized assets on Solana. **POTfolio** (`packages/pot-index`, program
-`pot_index`, Anchor 1.2) holds a basket of up to 5 assets (crypto, gold, tokenized stocks via Token-2022)
-in program-owned vaults and mints one SPL index token. **BAG** (`apps/web/src/lib/bag`) is a one-click
-basket bought through Jupiter into the user's wallet, in beta on mainnet. Monorepo (Turborepo + npm
-workspaces). Owner: YD811 (Yehor). Site potbot.fun, app app.potbot.fun · MCP: `@potbot/mcp`.
-POTfolio v2 devnet program: `GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK`.
-The legacy group-trading vault (`packages/program`, `pot_vault`, Anchor 0.30, devnet `GJap…AmiK`) is
-history: not the product, not going to mainnet. Sections below about governance/`execute_swap` describe it.
+## What this is
+PotBot v2 — group trading vaults on Solana. A POT is a PDA-owned, non-custodial vault governed
+on-chain. Monorepo (Turborepo + npm workspaces). Owner: YD811 (Yehor). Built for Solana Frontier 2026.
+DApp: potbot.fun · MCP: `@potbot/mcp` · Program ID (devnet): GJap9DjUoKZ9dhXMqGCPTeTzY6kPyBJ51SXL1pi8AmiK.
 
 ## 🔴 Right now — the one thing that matters
-**POTfolio on Solana mainnet after an external audit (target March 2027).** Superteam NL grant
-($1k): $500 received, $500 on mainnet-live.
+**Get the program live on Solana mainnet.** This is the funded grant milestone (Superteam, $1k: 50% on
+approval, 50% on mainnet-live).
+
+Current blocker (from README status): **Jupiter swap CPI needs the executor wallet funded + program
+deployed.** Until that's done, `execute_swap` is the gate.
 
 Order of operations:
-1. Freeze audit scope on a tagged commit (`docs/potfolio/audit-scope.md`, v2 section) once the
-   mainnet price source is decided.
-2. External audit, fixes, re-review. `packages/pot-index/test.sh` green in devnet and mainnet builds.
-3. Fresh mainnet key (never the devnet deployer `64gam…`), Squads multisig, verified build.
-4. One capped flagship basket, first deposit ours, raise caps in steps.
-
-Open founder decisions (do not decide in code): mainnet price source, third multisig signer,
-flagship basket and caps, fee model, launch date.
+1. Finalize + harden the program (see Security below) while still pre-mainnet.
+2. `anchor build` → `anchor test` green.
+3. Fund executor wallet, deploy to mainnet-beta, verify program ID on Explorer.
+4. Create a flagship POT with real capital, run full flow: create → deposit → propose → vote → execute_swap.
 
 ## ⛔ Do NOT (before mainnet is live)
-- Don't add big new features unrelated to the POTfolio audit and mainnet (subscriptions, yield legs, pot_duel) — those are post-launch.
+- Don't add big new features unrelated to the deploy (subscriptions, multi-asset, pot_duel) — those are post-launch.
 - Don't change on-chain account layouts without flagging migration impact first.
 - Don't break mock mode (`apps/web/src/lib/mock-store.ts`) — judges/demos rely on it.
 - Don't commit secrets/keypairs. Executor/mainnet keys stay out of git.

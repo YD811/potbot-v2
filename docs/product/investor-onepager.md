@@ -23,7 +23,7 @@ Assets are going onchain one by one: tokenized stocks, gold, treasuries, crypto.
 | Product | Status |
 |---|---|
 | BAG | Beta on mainnet. 1% fee inside each swap through Jupiter's referral program. External volume still early. |
-| POTfolio v2 | Devnet live (`GZFp…VAK`). 55 program tests. Three security reviews, no critical or high findings. External audit next. |
+| POTfolio v2 | Devnet live (`GZFp…VAK`). 61 program tests (55 LiteSVM integration, 6 unit). Three security reviews, no critical or high findings. External audit next. |
 | Solana Garden, Autopilot, Pocket Garden | Devnet live, submitted to CoinGecko × Superteam Long Tail (Dec 2026). |
 | SDK, `@potbot/mcp` | Published; apps and AI agents can read and build baskets. |
 

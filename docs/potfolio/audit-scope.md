@@ -9,7 +9,7 @@ The sections below describe v1.3. The program going to audit is **v2**, deployed
 - Token-2022 legs with an extension allowlist; ScaledUiAmount handled in NAV; `claim_leg` / `LegClaim` for paused or frozen legs.
 - Exit to SOL: route A (exit to USDC, then swap) and route B (`exit_asset_open` / `exit_asset_close`).
 - Price source on devnet: the program's own **PriceFeed** oracle (`Config.oracle_authority`, a 15% / 10 min move guard) written by an operator from CoinGecko, checked against Jupiter. It replaced the Pyth path on devnet after Hermes started requiring an entitled API key.
-- Tests: 55 in `packages/pot-index/programs/pot_index/tests` (`pot_flow`, `guards`, `invariants`, `token2022`, `exit_asset`, `price_feed`).
+- Tests: 61: 55 LiteSVM tests in `packages/pot-index/programs/pot_index/tests` (`pot_flow`, `guards`, `invariants`, `token2022`, `exit_asset`, `price_feed`) and 6 unit tests in `src/oracle.rs`. 23 instructions.
 
 **Open before the scope freezes:** the mainnet price source (Pyth with paid access, Switchboard, or PriceFeed with its trust model inside the audit). The audit tag is set only after that decision; quotes requested before it should price both oracle paths.
 
