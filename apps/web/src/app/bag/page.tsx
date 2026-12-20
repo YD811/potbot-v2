@@ -117,14 +117,14 @@ export default async function BagPage() {
       </section>
 
       <section className="mt-12">
-        <h2 className="text-2xl font-semibold text-white">BAG Points · Season 0 “Genesis”</h2>
+        <h2 className="text-2xl font-semibold text-white">BAG Points · Beta</h2>
         <ul className="mt-4 space-y-2 text-sm text-pot-muted">
           <li><span className="text-white">Invite:</span> share your link to the PotBot BAG or to any other BAG. Wallets that join through it are linked to you, and you earn +10% of the points they earn. They lose nothing.</li>
           <li><span className="text-white">Create:</span> wallets that join your own BAG without an invite link are linked to you the same way.</li>
-          <li><span className="text-white">Buy:</span> 10 points per $1 bought through potbot.fun/bag, ×2 during Genesis. Confirmed after 7 days if you still hold at least half of what you bought.</li>
+          <li><span className="text-white">Buy:</span> 10 points per $1 bought through potbot.fun/bag (buys made in the Genesis window, which closed on December 3, counted ×2). Confirmed after 7 days if you still hold at least half of what you bought.</li>
           <li><span className="text-white">Hold:</span> 1 point per $1 held per day, up to what you bought through PotBot. ×1.25 for a Full BAG (each leg within 10 percentage points of target).</li>
         </ul>
-        <p className="mt-3 text-xs text-pot-muted">Buy and hold points start when buying opens. Points have no monetary value, are not a token, and carry no promise of any future token, airdrop or payout. Rules may change during the beta; wash trading and multi-wallet farming are excluded.</p>
+        <p className="mt-3 text-xs text-pot-muted">Points have no monetary value, are not a token, and carry no promise of any future token, airdrop or payout. Rules may change during the beta; wash trading and multi-wallet farming are excluded.</p>
       </section>
 
       <section className="mt-12">

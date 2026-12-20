@@ -288,7 +288,7 @@ export function BagDashboard() {
           </section>
 
           <p className="text-xs text-pot-muted">
-            How points work: a buy gives 10 points per $1 (×2 in Genesis), pending for 7 days and confirmed only if you still hold at least half of what you bought. Holding gives 1 point per $1 per day, counted once a day. Selling gives no points. Points have no monetary value, are not a token and carry no promise of any airdrop or payout.
+            How points work: a buy gives 10 points per $1 (×2 for buys in the Genesis window, closed December 3), pending for 7 days and confirmed only if you still hold at least half of what you bought. Holding gives 1 point per $1 per day, counted once a day. Selling gives no points. Points have no monetary value, are not a token and carry no promise of any airdrop or payout.
           </p>
         </div>
       )}

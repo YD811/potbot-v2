@@ -4,10 +4,17 @@ Project root: [`../`](../) · Live site: [potbot.fun](https://potbot.fun) · Rep
 
 ## Start here
 
-- [`potfolio/README.md`](potfolio/README.md) — **POTFolio (v3, Crypto World's Fair 2026)**: the live product. Overview, program reference, fees, keepers, garden mode, operations, FAQ.
+Current products (Dec 2026):
 
-- [`architecture/overview.md`](architecture/overview.md) — read this first. What PotBot is, how the pieces connect.
-- [`hackathon/submission.md`](hackathon/submission.md) — the live Solana Frontier 2026 submission writeup.
+- [`bag/README.md`](bag/README.md) — **BAG**, live on Solana mainnet (unaudited beta): one buy of a basket through Jupiter straight into the user's wallet. Holds nothing.
+- [`potfolio/README.md`](potfolio/README.md) — **POTfolio**, program `pot_index` v2 on devnet, mainnet after the external audit: any basket as one index token. Overview, program reference, fees, keepers, security, audit scope, FAQ.
+- [`long-tail/README.md`](long-tail/README.md), [`autopilot/README.md`](autopilot/README.md), [`pocket-garden/README.md`](pocket-garden/README.md) — Solana Garden, Autopilot and Pocket Garden (CoinGecko × Superteam Long Tail, Dec 2026).
+- [`operations/app-subdomain.md`](operations/app-subdomain.md) — potbot.fun (site) and app.potbot.fun (app) host split.
+
+Everything below the line is the earlier governed-vault product (`pot_vault`, Solana Frontier, spring 2026). It stays for reference; it is not what the site sells today.
+
+- [`architecture/overview.md`](architecture/overview.md) — the governed-vault system overview.
+- [`hackathon/submission.md`](hackathon/submission.md) — the Solana Frontier 2026 submission writeup (archived).
 
 ## Architecture
 

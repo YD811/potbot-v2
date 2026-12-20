@@ -14,7 +14,7 @@ const V2_TX = 'https://explorer.solana.com/tx/4Bnz5QZwc2R6oQ5rCG19efqbMYKdYaiEWr
 const ROWS: { k: string; before: string; after: string }[] = [
   { k: 'Deployed', before: 'Oct 12, 2026, devnet', after: 'Dec 8, 2026, devnet, new address' },
   { k: 'Instructions', before: '18', after: '23 (two of them devnet-only)' },
-  { k: 'Tests', before: '46', after: '56, on the mainnet and the devnet build' },
+  { k: 'Tests', before: '46', after: '61, on the mainnet and the devnet build' },
   { k: 'Prices on devnet', before: 'Pyth Hermes (now needs a paid key)', after: 'Our devnet oracle: CoinGecko and Jupiter, posted onchain before each transaction' },
   { k: 'Prices on mainnet', before: 'Pyth', after: 'Pyth; the devnet oracle is compiled out of the mainnet build' },
   { k: 'Enter with', before: 'USDC', after: 'USDC' },

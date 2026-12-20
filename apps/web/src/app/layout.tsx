@@ -12,6 +12,7 @@ import { Analytics } from '@vercel/analytics/next'
 import { AppProviders } from './providers'
 import { Navbar } from '@/components/Navbar'
 import { BrandWordmark } from '@/components/Brand'
+import { appUrl } from '@/lib/hosts'
 import { OnboardingTutorial } from '@/components/OnboardingTutorial'
 import './globals.css'
 
@@ -81,7 +82,8 @@ const FOOTER_COLUMNS: { title: string; links: { label: string; href: string; ext
   {
     title: 'Product',
     links: [
-      { label: 'POTfolios', href: '/portfolios' },
+      { label: 'POTfolios', href: appUrl('/portfolios') },
+      { label: 'BAG', href: appUrl('/bag') },
       { label: 'How it works', href: '/docs' },
       { label: 'FAQ', href: '/faq' },
     ],
@@ -91,10 +93,17 @@ const FOOTER_COLUMNS: { title: string; links: { label: string; href: string; ext
     links: [
       { label: 'Roadmap', href: '/docs#roadmap' },
       { label: 'Careers', href: '/careers' },
-      { label: 'Security', href: '/mainnet' },
+      { label: 'Security', href: '/security' },
       { label: 'Status', href: '/status' },
       { label: 'Add to your app', href: '/integrate' },
-      { label: "World's Fair", href: '/worldsfair' },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      { label: 'Terms of Use', href: '/terms' },
+      { label: 'Privacy', href: '/privacy' },
+      { label: 'Changelog', href: '/changelog' },
     ],
   },
   {
@@ -135,7 +144,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <footer className="border-t border-pot-border/40 bg-pot-dark/80 mt-16">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
               {/* Links row */}
-              <div className="grid gap-8 mb-8 sm:grid-cols-[1.4fr_1fr_1fr_1fr]">
+              <div className="grid gap-8 mb-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
                 <div>
                   <Link href="/" className="inline-flex items-center" aria-label="PotBot home">
                     <BrandWordmark height={22} />
@@ -186,11 +195,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </p>
                 <p>
                   <span className="font-semibold text-white">Jurisdictions:</span>{' '}
-                  Use of PotBot is restricted in certain jurisdictions. By using this app you confirm compliance with your local laws.{' '}
-                  <Link href="/faq" className="underline hover:text-white">See FAQ</Link>
+                  Use of PotBot is restricted in certain jurisdictions. By using this app you confirm compliance with your local laws and accept the{' '}
+                  <Link href="/terms" className="underline hover:text-white">Terms of Use</Link>.
                 </p>
                 <p className="pt-1 text-pot-muted/70">
                   © 2026 PotBot · Amsterdam · Built on Solana · Open source ·{' '}
+                  <Link href="/terms" className="underline hover:text-white">Terms</Link> ·{' '}
+                  <Link href="/privacy" className="underline hover:text-white">Privacy</Link> ·{' '}
                   <a href="https://github.com/YD811/potbot-v2" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">
                     View code
                   </a>

@@ -48,7 +48,7 @@ const REFERENCE: { t: string; b: string; href: string }[] = [
   { t: 'Fees and economics', b: 'Every fee, where it goes, and the planned mainnet pricing.', href: `${GH}/docs/potfolio/fees-and-economics.md` },
   { t: 'Program reference', b: 'Every instruction of pot_index, its accounts and checks.', href: `${GH}/docs/potfolio/program.md` },
   { t: 'Keepers', b: 'How rebalancing works, the bounds the program enforces, how to run one.', href: `${GH}/docs/potfolio/keepers.md` },
-  { t: 'Security', b: 'Reviews so far, every finding and its status, the checklist before mainnet.', href: '/mainnet' },
+  { t: 'Security', b: 'Reviews so far, every finding and its status, the checklist before mainnet.', href: '/security' },
   { t: 'Technical decisions', b: 'Choices that are not obvious from the code, with the reason and the cost.', href: `${GH}/docs/potfolio/decisions.md` },
   { t: 'Solana Garden', b: 'How every plant is decided, the CoinGecko calls behind it.', href: `${GH}/docs/long-tail/garden.md` },
   { t: 'What changed in v2', b: 'POTfolio v1.2 next to v2.', href: '/changelog' },
