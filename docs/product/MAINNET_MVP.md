@@ -1,60 +1,45 @@
-# POTBOT Mainnet MVP
+# PotBot Mainnet MVP
+
+*Updated 20 Dec 2026. Replaces the earlier single-asset yield POT plan, which is no longer the product.*
 
 ## Product contract
 
-The first mainnet release turns one supported Solana-native asset into a liquid POT share token backed by one allowlisted yield strategy.
+The first mainnet release of the custody program is **POTfolio** (`pot_index` v2): one capped flagship basket of up to 5 assets, held in program-owned vaults, with one SPL index token minted against it.
 
 The complete user flow is:
 
-1. Deposit the supported underlying asset.
-2. Receive POT shares at the current NAV per share.
-3. The vault deploys assets through one allowlisted yield adapter.
-4. Strategy yield increases total assets and therefore NAV per share.
-5. Burn POT shares to redeem the proportional amount of underlying assets.
+1. Deposit USDC (or SOL, swapped to USDC before the deposit).
+2. Receive index tokens at NAV.
+3. Keepers rebalance only toward target weights, inside program-enforced bounds.
+4. Exit any time: in kind for every asset, or to USDC or SOL.
 
-The POT share token represents pro-rata ownership. It is not equity in POTBOT, a stablecoin, a guaranteed-return product, or a lending position.
+The index token represents a pro-rata claim on the basket's assets. It is not equity in PotBot, not a stablecoin and carries no promised return. Yield on legs is a future plan, not part of the MVP.
+
+BAG is already in beta on mainnet and is out of scope here: it holds no funds and needs no audit.
 
 ## P0 scope
 
-- One underlying asset.
-- One independently reviewed yield adapter.
-- Deposit and proportional share minting.
-- Conservative total-assets/NAV accounting with freshness checks.
-- Share burning and underlying redemption.
-- Minimum-shares-out and minimum-assets-out protection.
-- Deposit pause and permissionless emergency redemption.
-- Transparent contract, adapter, oracle, fee, and liquidity information in the UI.
+- `pot_index` v2 at a tagged commit: classic SPL and Token-2022 legs (extension allowlist, ScaledUiAmount in NAV), in-kind exit, exit to USDC, exit to SOL (routes A and B), `claim_leg` for paused or frozen legs.
+- NAV from one price source fixed before the audit and inside its scope. Exit in kind needs no price.
+- Deposit cap per Pot and per wallet; deposit pause; exits never paused.
+- Fresh mainnet upgrade key (never the devnet deployer), Squads multisig on upgrade authority and admin, verified build.
+- Public contract, vault, oracle, fee and cap information in the UI.
 
-## Explicitly out of scope
+## Out of scope for the MVP
 
-- Multi-asset baskets.
-- Tokenized equities and other RWAs.
-- Treating POT shares as collateral in third-party lending protocols.
-- Apple Pay funding until a real on-ramp is integrated.
-- Automatic leverage or recursive borrowing.
-- Multiple simultaneous strategies.
-- Guaranteed APY.
-
-These are roadmap items, not mainnet-MVP claims.
-
-## Product terminology
-
-For the single-asset MVP use **POT share token**, **liquid vault token**, or **yield index token**. Use **basket index token** only after a deployed POT holds and accounts for multiple underlying assets.
+- More than one live flagship basket at launch.
+- Tokenized-stock baskets on mainnet before a legal opinion (in audit scope, listed later).
+- Index token as third-party lending collateral.
+- Staked or lent legs and any yield claims.
+- Managed baskets with a management fee.
 
 ## Mainnet exit criteria
 
-- Share-accounting invariants have property and adversarial test coverage.
-- The adapter cannot transfer assets to arbitrary destinations.
-- Oracle and NAV freshness are enforced.
-- First-depositor inflation and donation attacks are mitigated.
-- Decimal normalization and rounding behavior are documented and tested.
-- Redemptions remain available when deposits and strategy actions are paused.
-- Losses and low strategy liquidity are reflected honestly; no fixed-return language is used.
-- Independent security-review findings are resolved or explicitly accepted.
+- External audit report with no open critical or high findings; fixes re-reviewed.
+- Every test in `packages/pot-index/test.sh` green in both devnet and mainnet feature builds.
+- First deposit is ours; two clean weeks at each cap step before raising it.
+- Runbook in `docs/potfolio/operations.md` executed end to end on devnet with the mainnet feature build.
 
-## Roadmap
+## Open decisions (founder)
 
-1. Single-asset yield POT on mainnet.
-2. Blue-chip crypto baskets with deterministic rebalancing.
-3. Secondary liquidity and selected lending integrations for POT shares.
-4. Tokenized equities and RWAs subject to issuer, oracle, compliance, market-hours, and jurisdiction requirements.
+Mainnet price source, third multisig signer, flagship basket and caps, fee model, launch date (target March 2027).

@@ -2,6 +2,17 @@
 
 Prepared Oct 19, 2026 for audit firms quoting on PotBot POTFolio. Everything referenced is public in this repository.
 
+## v2 update (Dec 20, 2026)
+
+The sections below describe v1.3. The program going to audit is **v2**, deployed on devnet at `GZFpJLLv16nWq6ktVDEbobABKWSxwa5hRTiH1cRWqVAK`. What changed since v1.3:
+
+- Token-2022 legs with an extension allowlist; ScaledUiAmount handled in NAV; `claim_leg` / `LegClaim` for paused or frozen legs.
+- Exit to SOL: route A (exit to USDC, then swap) and route B (`exit_asset_open` / `exit_asset_close`).
+- Price source on devnet: the program's own **PriceFeed** oracle (`Config.oracle_authority`, a 15% / 10 min move guard) written by an operator from CoinGecko, checked against Jupiter. It replaced the Pyth path on devnet after Hermes started requiring an entitled API key.
+- Tests: 55 in `packages/pot-index/programs/pot_index/tests` (`pot_flow`, `guards`, `invariants`, `token2022`, `exit_asset`, `price_feed`).
+
+**Open before the scope freezes:** the mainnet price source (Pyth with paid access, Switchboard, or PriceFeed with its trust model inside the audit). The audit tag is set only after that decision; quotes requested before it should price both oracle paths.
+
 ## What the program does
 
 `pot_index` turns a basket of up to 5 Solana assets into one SPL index token. A creator defines the basket (assets and fixed weights) and can never touch the funds afterwards. Holders deposit USDC and receive index tokens at NAV (Pyth-priced); they redeem any time, in kind for every asset or to USDC, and redemptions cannot be paused. Permissionless keepers rebalance within bounds the program enforces (toward target only, capped per trade, inside the Pyth price band, atomic open and close). Fees are split inside the deposit instruction between creator, referrer and protocol.

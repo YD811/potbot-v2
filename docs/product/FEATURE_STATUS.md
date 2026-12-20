@@ -1,15 +1,18 @@
 # Feature Status Language
 
-Use these labels consistently across the website, README, deck, grant applications, and demos.
+Use these labels consistently across the website, README, decks, grant applications, and demos.
 
-- **Live**: deployed and usable through the public production interface.
+- **Live**: deployed on mainnet and usable through the public production interface.
+- **Beta on mainnet**: deployed on mainnet, public, with limits or early volume (BAG today).
 - **Devnet live**: deployed on Solana devnet and exercised end to end.
 - **Implemented, pending deployment**: code exists but the advertised deployment does not include it.
 - **Prototype**: demonstrable but relies on mocks, stubs, manual execution, or non-production assumptions.
 - **Planned**: specification or roadmap only.
 
-## Current positioning rule
+## Current positioning rule (20 Dec 2026)
 
-The mainnet MVP is a single-asset yield POT with liquid, redeemable shares. Multi-asset baskets, tokenized equities/RWAs, Apple Pay funding, and using POT shares as third-party lending collateral must remain **Planned** until the corresponding providers, programs, and production flows are integrated and verified.
+PotBot is the index layer for tokenized assets: a basket of tokenized stocks, gold and crypto as one SPL token (POTfolio). BAG is **Beta on mainnet**. POTfolio v2, Solana Garden, Autopilot and Pocket Garden are **Devnet live**. POTfolio goes to mainnet only after an external audit (target March 2027).
 
-Governance, MCP, Blinks, Money Tree, Duels, NFTs, and privacy features may remain in the repository, but they are supporting or experimental layers rather than the primary MVP promise.
+Keep **Planned**: index token as lending collateral, staked or lent legs and any yield, managed baskets, private Pots, Seeker app until it is in the dApp Store.
+
+PotBot has no token. Do not describe the legacy group-trading vault (`pot_vault`), governance, Duels or Money Tree as the product; they stay in the repository as history.

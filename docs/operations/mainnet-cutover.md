@@ -1,5 +1,7 @@
 # Mainnet cutover — end-to-end checklist
 
+> **Legacy (Dec 2026).** This checklist is for the old `pot_vault` program and its May 2026 target. It is not the mainnet plan. The current plan is POTfolio (`pot_index` v2) after an external audit: see `docs/product/MAINNET_MVP.md` and `docs/potfolio/operations.md`.
+
 Target: real product users can test on mainnet. Deadline: 2026-05-11
 (Solana Frontier). Everything below assumes you're on your Mac, not in
 this chat session.

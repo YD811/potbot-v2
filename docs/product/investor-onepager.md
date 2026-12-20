@@ -1,60 +1,66 @@
 # PotBot — Investor One-Pager
 
-*June 2026 · potbot.fun · @PotBot_sol · Solana Frontier 2026*
+*December 2026 · potbot.fun · @PotBot_sol · github.com/YD811/potbot-v2*
 
-**Non-custodial group trading vaults on Solana. AI proposes, members vote, the program executes — no one holds the keys.**
+**Everything becomes a token. PotBot makes it one: any basket of tokenized stocks, gold and crypto as one SPL token on Solana that you can hold, send, redeem and plug into any app.**
+
+The full story is in the angel and pre-seed decks. This page is the short version and must match them. Status labels follow `FEATURE_STATUS.md`.
 
 ---
 
 ## Problem
 
-Groups already trade together — in Telegram chats, friend circles, KOL communities. Today they do it through custodial bots and "trusted" wallet holders, and it keeps ending badly: the 2026 Axiom insider front-running scandal, $40M+ in agent/vault drains, and the daily quiet rug of "the guy with the keys disappeared." There is no safe primitive for *a group* to pool capital, decide together, and let software execute — without trusting a person.
+Assets are going onchain one by one: tokenized stocks, gold, treasuries, crypto. Issuance is solved; packaging is not. People do not want forty tokens across ten apps. Wallets and fintechs want one investable product, not 500 listings and 500 price feeds. DeFi can lend against a single token, but not against a diversified basket that lives in someone's account.
 
 ## Solution
 
-A **POT**: a program-owned vault (PDA) on Solana. Members deposit and receive shares; every trade is a proposal; share-weighted votes (5 governance levels, L0 Autocracy → L4 Consensus) gate execution; Jupiter executes swaps inside on-chain risk caps. A bounded **AI agent can only propose** — it has no key that moves funds. Security model borrowed from Morpho Vault V2: **sentinel/guardian role** (can freeze, can never withdraw), **timelocks on loosening risk parameters**, per-protocol and per-asset exposure caps. Member exit is never blockable — even in a frozen pot.
+**POTfolio** (`pot_index` program): a basket of up to 5 assets held in program-owned vaults, with one SPL index token minted against it. Holders deposit USDC and exit any time, in kind for every asset or to USDC (and SOL). The program has no withdraw instruction: neither the creator nor PotBot can take the assets. Tokenized stock legs (Token-2022) are supported.
 
-Consumer-grade onboarding: email login (Privy), no seed phrase, join a pot in under 2 minutes.
+**BAG**: a one-click basket (Bitcoin, Anthropic, gold) bought through Jupiter straight into the user's wallet. No PotBot program holds funds.
+
+## Status (20 Dec 2026)
+
+| Product | Status |
+|---|---|
+| BAG | Beta on mainnet. 1% fee inside each swap through Jupiter's referral program. External volume still early. |
+| POTfolio v2 | Devnet live (`GZFp…VAK`). 55 program tests. Three security reviews, no critical or high findings. External audit next. |
+| Solana Garden, Autopilot, Pocket Garden | Devnet live, submitted to CoinGecko × Superteam Long Tail (Dec 2026). |
+| SDK, `@potbot/mcp` | Published; apps and AI agents can read and build baskets. |
 
 ## Why now
 
-- Custodial trading bots keep burning users → trust-by-architecture is a timely wedge.
-- The category is funded and proven adjacent: Morpho ($10B+ TVL), Squads ($18M raised, $10B+ secured), Midas ($50M raised). **None of them do social + group governance + bounded AI + consumer onboarding.** PotBot owns that gap.
-- Solana agents/MCP ecosystem is exploding — PotBot ships an MCP server (`@potbot/mcp`, 60+ actions) so any AI agent can operate pots within governance bounds.
+- $46.3B tokenized RWAs onchain (Token Terminal, Oct 2026); $5.19B on Solana, an all-time high (RWA.xyz, Oct 2026).
+- Solana carries about 95% of onchain tokenized-stock volume, $10B+ in June 2026 (Solana Compass).
+- Citi base case: $5.5T tokenized securities by 2030.
 
-## Traction
+## Business model
 
-- **Live on devnet** end-to-end: create → deposit → propose → vote → execute, DApp at potbot.fun (mock demo mode works without a wallet).
-- **Security hardening shipped**: sentinel role, risk-param timelocks, exposure caps; 14 program tests green; adversarial AI security review passed (0 critical open); formal audit planned.
-- `@potbot/mcp` published on npm; 2-tier on-chain referral system built; SNS subdomain identity (`name.potbot.sol`) live.
-- Superteam grant recipient; building in public ahead of Solana Frontier 2026.
+| Stream | Today | Target |
+|---|---|---|
+| BAG swap fee | 1% (Jupiter keeps 20%) | unchanged |
+| POTfolio deposit fee | 0.30% (0.12% creator, 0.12% referrer, 0.06% protocol) | fee model for mainnet is an open decision |
+| POTfolio exit fee | 0.50%, stays in the Pot for remaining holders | |
+| Management fee on managed baskets | none | 0.25–1% a year, after mainnet |
+| Partner fee share (wallets, fintechs, creators) | none | with first B2B partners |
 
-## Market
-
-Solana DEX volume routinely exceeds $3–5B/day; trading bots/terminals (Axiom, Trojan, Photon, BullX) capture hundreds of millions in annualized fees from *single-player* flows. PotBot targets the unserved multiplayer slice: trading group chats, KOL communities, DAOs/Superteam circles, and AI-agent operators — plus the next cohort that needs email-grade onboarding.
-
-## Business model (gross protocol revenue — fee switch ships with mainnet)
-
-| Stream | Take |
-|---|---|
-| Protocol swap fee on pot volume | 0.30% |
-| Strategy Vault entry fees | 20% of entry fee (70% creator / 10% referrer) |
-| Performance fee share | 25% of creator perf fee (on profit) |
-| Premium subscriptions (Pro $29 / Pro+ $99) | 100% |
-| Pot creation fee | 0.01 SOL flat |
-
-*Today only the 0.01 SOL creation fee is collected onchain; the swap/entry/perf protocol shares below are the designed fee switch, activating with the mainnet program iteration.*
-
-**Scenarios (monthly run-rate):** Conservative — 50 pots, $150k TVL → ~$0.4k/mo. **Base — 250 pots, $2M TVL → ~$8k/mo (~$95k/yr).** Aggressive — 1,200 pots, $24M TVL → ~$170k/mo (~$2M/yr). Lean cost base: ~$430/mo opex (solo founder + AI tooling).
+Yield on basket legs is a future plan, not a current feature.
 
 ## Roadmap
 
-- **Now:** mainnet deploy (gated only on wallet funding, ~5 SOL), flagship pot with public live TVL.
-- **Q3'26:** Strategy Vaults creator economy (founding-creator program), Kamino/Meteora yield routing, Blinks share cards (deposit/vote in X/TG).
-- **Q4'26:** multi-asset pots, NFT strategy shares, Squads-secured institutional pots, privacy mode (Light Protocol ZK).
+| When | Milestone | Gate |
+|---|---|---|
+| Dec 2026 – Jan 2027 | Angel round $150–200k (SAFE, $5M post-money cap, from $5k). Seeker app on BAG. | Commitments, then funds |
+| Feb 2027 | External audit of POTfolio v2 | No open critical or high findings |
+| Mar 2027 (target) | POTfolio on mainnet: fresh key, Squads multisig, verified build, one capped flagship basket | Two clean weeks per cap step |
+| Q2 2027 | Pre-seed ~$400–500k on mainnet numbers. Jupiter verification, wallet listings, first pool | Lead investor |
+| H2 2027 | Index token as collateral on Kamino and similar platforms, B2B baskets, managed baskets | TVL track record |
 
-## Ask
+## Open decisions
 
-Pre-seed conversation: capital + distribution partners (wallets for Blinks placement, KOLs to seed founding Strategy Vaults). The protocol is mainnet-ready; the next dollar goes to launch, audit, and creator acquisition — not to figuring out what to build.
+Entity that signs the SAFE, final pre-seed size, mainnet price source (Pyth, Switchboard or our PriceFeed inside audit scope), third multisig signer, flagship caps, mainnet fee model. Tracked in the founder's roadmap, not decided here.
 
-*Detail: `docs/product/competitive-analysis.md` (landscape), `docs/product/economics.xlsx` (model), `docs/operations/READINESS.md` (mainnet gate).*
+## Team
+
+Yehor "YD", founder: BD background in the Binance ecosystem and Trust Wallet, co-founder of Y-DAO (Solana builder community, Amsterdam), Superteam Netherlands. Hiring first: CTO / founding engineer (Rust, Anchor, security).
+
+Contact: Telegram @YegorDO · X @CryptoYDao · potbot.fun
