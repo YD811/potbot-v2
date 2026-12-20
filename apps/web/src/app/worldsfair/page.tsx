@@ -147,7 +147,7 @@ export default function WorldsFairPage() {
         </ul>
         <p>
           <Link href="/docs#roadmap" className="text-pot-green underline">Roadmap</Link> ·{' '}
-          <Link href="/mainnet" className="text-pot-green underline">Mainnet plan</Link>
+          <Link href="/security" className="text-pot-green underline">Mainnet plan</Link>
         </p>
       </Section>
 

@@ -76,7 +76,7 @@ export default function SecurityPage() {
       <div className="grid gap-3 sm:grid-cols-3">
         <Stat value="3" label="security reviews" />
         <Stat value="0" label="critical or high findings in the program" />
-        <Stat value="46" label="tests, run against both builds" />
+        <Stat value="61" label="program tests, run against both builds" />
       </div>
 
       <Section title="What the program guarantees">

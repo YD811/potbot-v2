@@ -26,11 +26,11 @@ function LivePriceTicker() {
             <span className="text-pot-muted">SOL</span>
           </div>
         )}
-        {/* Current season: BAG Points on mainnet */}
+        {/* BAG is the live mainnet product */}
         <div className="hidden sm:flex items-center gap-1.5 text-xs">
           <span className="w-px h-3 bg-pot-border" />
-          <Link href={appUrl('/bag#rules')} className="text-pot-muted hover:text-white hover:underline underline-offset-2 transition">
-            Season 0 Genesis: BAG Points are live
+          <Link href={appUrl('/bag')} className="text-pot-muted hover:text-white hover:underline underline-offset-2 transition">
+            BAG is live on Solana mainnet (beta): earn BAG Points
           </Link>
         </div>
       </div>
@@ -44,7 +44,8 @@ function LivePriceTicker() {
 // as a tab inside /pots. FAQ lives in the footer only.
 const NAV_LINKS: { href: string; emoji: string; term: string; hot?: boolean; tag?: string }[] = [
   { href: appUrl('/portfolios'),  emoji: '',     term: 'POTfolios' },
-  { href: '/long-tail',   emoji: '',     term: 'Long Tail' },
+  { href: appUrl('/bag'),         emoji: '',     term: 'BAG' },
+  { href: '/security',    emoji: '',     term: 'Security' },
   { href: '/docs',        emoji: '',     term: 'Docs' },
 ]
 
@@ -125,7 +126,7 @@ export function Navbar() {
               }`}>{navLabel(link)}{link.tag && <span className={`ml-1.5 rounded-full px-1.5 py-0.5 align-middle font-mono text-[9px] uppercase tracking-wider ${link.hot ? 'bg-pot-green/20 text-pot-green' : 'border border-pot-border text-pot-muted'}`}>{link.tag}</span>}</Link>
           ))}
           <div className="pt-2 border-t border-pot-border/50 grid grid-cols-2 gap-x-2">
-            {[['/docs#roadmap', 'Roadmap'], ['/careers', 'Careers'], ['/mainnet', 'Security'], ['/faq', 'FAQ']].map(([href, label]) => (
+            {[['/docs#roadmap', 'Roadmap'], ['/careers', 'Careers'], ['/faq', 'FAQ']].map(([href, label]) => (
               <Link key={href} href={href} onClick={() => setMenuOpen(false)} className="block px-4 py-2 text-sm text-pot-muted hover:text-white transition">{label}</Link>
             ))}
           </div>
