@@ -10,6 +10,15 @@ Use these labels consistently across the website, README, deck, grant applicatio
 
 ## Current positioning rule
 
-The mainnet MVP is a single-asset yield POT with liquid, redeemable shares. Multi-asset baskets, tokenized equities/RWAs, Apple Pay funding, and using POT shares as third-party lending collateral must remain **Planned** until the corresponding providers, programs, and production flows are integrated and verified.
+Updated Dec 20, 2026. The previous rule (a single-asset yield POT as the mainnet MVP) is retired.
 
-Governance, MCP, Blinks, Money Tree, Duels, NFTs, and privacy features may remain in the repository, but they are supporting or experimental layers rather than the primary MVP promise.
+| Product | Label | Notes |
+|---|---|---|
+| BAG (Bitcoin · Anthropic · gold, custom mixes) | **Live** | Solana mainnet, unaudited beta, limit per buy, holds nothing |
+| POTfolio, program `pot_index` v2 | **Devnet live** | Test tokens, CoinGecko PriceFeed oracle on devnet; mainnet after the external audit |
+| Solana Garden, Autopilot, Pocket Garden | **Devnet live** | Data screens work on mainnet prices; buys are devnet |
+| Tokenized stocks as POTfolio legs (Token-2022) | **Implemented, pending deployment** | Covered by program tests; devnet stock legs are classic SPL test mints |
+| Jupiter routing inside POTfolios | **Implemented, pending deployment** | Mainnet build only |
+| Yield on basket assets, private POTfolios, lending collateral | **Planned** | Never describe as live or promise returns |
+
+Governance, Blinks, Money Tree, Duels, NFTs and privacy features from the vault era may remain in the repository, but they are not part of what the site sells today.
