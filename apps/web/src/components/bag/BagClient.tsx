@@ -546,7 +546,7 @@ export function BagClient({ weights, bagSlug, title = 'Buy the BAG' }: BagClient
             )}
           </div>
           <div className="card p-5">
-            <h3 className="font-semibold text-white">BAG Points · Genesis</h3>
+            <h3 className="font-semibold text-white">BAG Points</h3>
             {holdings.points ? (
               <>
                 <p className="mt-2 text-3xl font-semibold text-pot-green">{Math.round(holdings.points.total).toLocaleString('en-US')}</p>

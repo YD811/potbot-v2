@@ -93,7 +93,7 @@ export function BagBuilder() {
         <h2 className="mt-2 font-display text-3xl font-semibold text-white">{saved.name}</h2>
         <WeightBar weights={saved.weights} legend className="mt-4" />
         <p className="mt-4 text-sm text-pot-muted">
-          Share the link. Every wallet that joins is counted for you, and when buying opens their buys on your BAG count for you too.
+          Share the link. Every wallet that joins is counted for you, and their buys on your BAG count for you too.
         </p>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
           <code className="flex-1 truncate rounded-xl border border-pot-border bg-pot-dark px-4 py-3 text-sm text-white">{link}</code>
